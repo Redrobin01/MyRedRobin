@@ -12,7 +12,7 @@
    term within a year of the missed class; 2 swaps per term per student; "owed" = unbook a class now, book the make-up later (for a year); cancel up
    to the deadline. Absent-this-term students don't count towards the max. */
 const PT_DAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const PT_MAX = {Children:16, Adults:15}, PT_LIMIT = Infinity, PT_NOTICE_H = 0; /* Chris 25-Nov: swap right up to the start; adults 15; NO limit on swaps per term (09:59) – only the class maximums matter */
+const PT_MAX = {Children:17, Adults:15}, /* children 17 (Chris, 29-Nov) */ PT_LIMIT = Infinity, PT_NOTICE_H = 0; /* Chris 25-Nov: swap right up to the start; adults 15; NO limit on swaps per term (09:59) – only the class maximums matter */
 let PT = null;
 window.__portal = ()=>PT; /* for testing */
 function ptTerm(){ return (S.settings && S.settings.CurrentTerm) || S.term; }
@@ -90,10 +90,11 @@ function ptKid(sid){ const f = ptFam(); return f && f.kids.find(k=>k.ref===sid);
 function ptUsed(sid){ return PT.swaps.filter(w=>w.sid===sid && w.cur!==false).length; } /* 2 per term: older terms' swaps don't count */
 function ptUsedHtml(sid){ return isFinite(PT_LIMIT) ? (u=>`<span class="ptused${u>=PT_LIMIT?" full":""}">${u>PT_LIMIT?`${u} swaps (limit ${PT_LIMIT})`:`${u} of ${PT_LIMIT} swaps used`}</span>`)(ptUsed(sid)) : ""; } /* nothing shown when there's no limit */
 function ptOptions(kid, cid, skip){ /* classes this student could go to instead of a date in class cid */
-  const own = classById(cid), mine = new Set(PT.swaps.filter(w=>w.sid===kid.ref && w.status==="booked").map(w=>w.to+"|"+w.td)), myCls = new Set(kid.enr.map(x=>x.cid));
-  const until = ptTermEnd() || ptYear(ptMissedOf(cid, skip)) || ptYear(ptToday()); /* swaps last one term (Chris, 26-Nov 09:42) */
+  const own = classById(cid), mine = new Set(PT.swaps.filter(w=>w.sid===kid.ref && w.status==="booked").map(w=>w.to+"|"+w.td)), myCls = new Set(kid.enr.map(x=>x.cid).concat(kid.own||[])); /* own classes in any term (bridge v11) */
+  const cy = ptCarry(cid, ptMissedOf(cid, skip)); /* last week of term: next term's classes too (Chris, 29-Nov) */
+  const until = cy ? cy.nextEnd : (ptTermEnd() || ptYear(ptMissedOf(cid, skip)) || ptYear(ptToday())); /* swaps last one term (Chris, 26-Nov 09:42) */
   const terms = ptActiveTerms(kid);
-  return ptAnyClasses().filter(c=>ptGrp(c)===ptGrp(own) && !myCls.has(c.ClassID) && terms.has(c.Term) && String(c.Term)===String(own.Term)) /* any children's class in a term they're enrolled in; adults: adult classes */
+  return ptAnyClasses().filter(c=>ptGrp(c)===ptGrp(own) && !myCls.has(c.ClassID) && terms.has(c.Term) && (String(c.Term)===String(own.Term) || (cy && String(c.Term)===String(cy.next)))) /* any children's class in a term they're enrolled in; adults: adult classes */
     .flatMap(c=>ptSessions(c.ClassID).map(iso=>({cid:c.ClassID, iso, dt:ptDt(c.ClassID, iso)})))
     .filter(x=>x.iso<=until && ptOpen(x.cid, x.iso) && !mine.has(x.cid+"|"+x.iso) && skip!==x.cid+"|"+x.iso)
     .map(x=>({...x, spaces: ptMax(classById(x.cid)) - ptCount(x.cid, x.iso)})).sort((a,b)=>a.dt-b.dt);
@@ -101,6 +102,16 @@ function ptOptions(kid, cid, skip){ /* classes this student could go to instead 
 function ptMissedOf(cid, skip){ return PT._missed || ""; } /* the missed date the picker is for (set when the picker opens) */
 function ptTermEnd(){ const td = termDates(ptTerm()); return td && isoDate(td.End) ? toIso(isoDate(td.End)) : ""; }
 function ptByWhen(){ const e = ptTermEnd(); return e ? ptD(e, true) : "the end of term"; }
+/* A class missed in the LAST WEEK OF TERM can be swapped into next term too, and a banked one lasts until the end of next term
+   (Chris, 29-Nov). The bridge (v11) sends carry: {term: {from: first day of its last week, next: next term, nextEnd}}. */
+function ptCarry(cid, fd){ const d = typeof APP!=="undefined" && APP.data, c = classById(cid), t = d && d.carry && c && d.carry[c.Term];
+  return t && fd && fd >= t.from ? t : null; }
+function ptByOf(cid, fd){ const t = ptCarry(cid, fd); return t ? t.nextEnd : ptTermEnd(); }
+function ptByWhenOf(cid, fd){ const e = ptByOf(cid, fd); return e ? ptD(e, true) : "the end of term"; }
+function ptCarryNote(cid, fd, opts, mode){ /* last week of term but next term's classes aren't in yet */
+  const t = ptCarry(cid, fd); if(!t) return "";
+  const hasNext = opts.some(o=>{ const c = classById(o.cid); return c && String(c.Term)===String(t.next); });
+  return `<p class="small muted ptcarry">This is the last week of term, so this swap can also be used <b>next term</b>${hasNext?"":` – next term's classes will show here once they're ready${mode==="swap"?". Tap <b>Bank swap for future use</b> to keep it until then":""}`}.</p>`; }
 
 /* ----- screens ----- */
 function ptLogo(){ const img = document.querySelector("header .logo"); return img ? `<img src="${img.src}" alt="" width="56" height="56" class="ptlogo">` : ""; }
@@ -147,7 +158,8 @@ function ptChildren(){
         ${owed?`<span class="ptbadge">${owed} banked swap${owed>1?"s":""} to book</span>`:""}</span>${ptUsedHtml(k.ref)}<span class="ptchev">›</span></button>`; }).join("")}</div></div>`;
 }
 function ptBankH(k){ /* "n banked swaps – book a class" on each child's own page (Chris, 26-Nov 09:50; moved from the first screen 10:20); stays with 0 */
-  const n = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed").length, by = ptTermEnd() ? ptD(ptTermEnd()) : "the end of term";
+  const ws = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed"), n = ws.length;
+  const byIso = ws.map(w=>ptByOf(w.from, w.fd)).filter(Boolean).sort()[0] || ptTermEnd(), by = byIso ? ptD(byIso) : "the end of term"; /* the soonest one */
   return n ? `<div class="ptbanks"><button type="button" class="ptbank" data-pt="bankgo|${esc(k.ref)}"><span class="ptbt"><b>${n} banked swap${n>1?"s":""} – book extra class</b><span>Book by ${esc(by)}</span></span><span class="ptbgo">›</span></button></div>`
     : `<div class="ptbanks"><div class="ptbank zero"><span class="ptbt"><b>0 banked swaps</b></span></div></div>`;
 }
@@ -234,8 +246,9 @@ function ptRules(){
   ptDialog(`<h2>How it works</h2><ul class="ptrl">
     <li>Can't make a class? Swap to any other class <b>this term</b>, as long as there's space.</li>
     <li>Children can go to <b>any other children's class</b>. Adults can go to <b>any other adult class</b>.</li>
-    <!-- class maximums (16 children / 15 adults) are not shown to families, only the spaces left (Chris, 25-Nov 09:25) -->
-    <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Banked swaps last until the end of term and are cleared when the new term starts.</li></ul>
+    <!-- class maximums (17 children / 15 adults) are not shown to families, only the spaces left (Chris, 25-Nov 09:25; children 17 on 29-Nov) -->
+    <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Banked swaps last until the end of term and are cleared when the new term starts.</li>
+    <li>Missing a class in the <b>last week of term</b>? That swap carries over – you can use it this term or any time <b>next term</b>.</li></ul>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
 function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" / "change" (ref = swap id) */
@@ -254,6 +267,7 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const sub = mode==="swap" ? (isFinite(PT_LIMIT) ? `${ptUsed(kid.ref)} of ${PT_LIMIT} swaps used this term` : "") : `Instead of ${w.fd?ptWhen(w.from, w.fd):"a missed class"}`;
   ptDialog(`<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
     ${mode==="swap"?`<button type="button" class="btn ptlater" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}">Bank swap for future use</button><div class="ptor small muted">or choose a class to come to instead</div>`:""}
+    ${ptCarryNote(own, PT._missed, opts, mode)}
     <div class="ptopts">${list||'<p class="muted">No classes with space left this term.</p>'}</div>
     ${opts.length>limit?`<button type="button" class="ptlink" data-pt="more|${mode}|${esc(kid.ref)}|${esc(cid||"")}|${esc(ref)}" style="margin-top:8px">Show later dates (${opts.length-limit} more)</button>`:""}
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
@@ -299,7 +313,7 @@ function ptManage(w){
   ptDialog(`<h2>${esc(nm)}'s swap</h2>
     <div class="ptsum"><div><span class="small muted">Not coming</span><br><b>${w.fd?ptWhenH(w.from, w.fd):"A missed class"}</b></div>
       <div><span class="small muted">Coming instead</span><br><b>${w.status==="booked"&&toC?ptWhenH(w.to, w.td):'<span style="color:var(--warn)">Not booked yet</span>'}</b></div></div>
-    ${w.status==="owed"?`<p class="small muted">Book the swap any time up to ${esc(ptByWhen())}.</p>`:""}
+    ${w.status==="owed"?`<p class="small muted">Book the swap any time up to ${esc(ptByWhenOf(w.from, w.fd))}.</p>`:""}
     ${btns.length?`<div class="ptbtns">${btns.join("")}</div>`:'<p class="small muted">It is too late to change this swap.</p>'}
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
@@ -329,7 +343,7 @@ function ptClick(el){
   if(k==="bankgo"){ const ws = PT.swaps.filter(w=>w.sid===p[1] && w.status==="owed").sort((a,b)=>String(a.fd).localeCompare(String(b.fd)));
     if(!ws.length) return; PT.sid = p[1]; render(); PT._more = false; ptPicker(ptKid(p[1]), "book", ws[0].from, ws[0].id); return; } /* oldest banked swap first */
   if(k==="book"||k==="change"){ const w = PT.swaps.find(x=>x.id===p[1]); PT._more = false; ptPicker(ptKid(w.sid), k, w.from, w.id); return; }
-  if(k==="later"){ const kid = ptKid(p[1]); ptConfirm(`<b>${esc(ptFirst(kid.name))}</b> won't come on <b>${ptWhenH(p[2], p[3])}</b>. The swap will be banked – book a class for it any time up to ${esc(ptByWhen())}.${isFinite(PT_LIMIT)?`<br><span class="small muted">This uses ${ptUsed(kid.ref)+1} of ${PT_LIMIT} swaps this term.</span>`:""}`, "Confirm", `dolater|${kid.ref}|${p[2]}|${p[3]}`, `swap|${kid.ref}|${p[2]}|${p[3]}`); return; }
+  if(k==="later"){ const kid = ptKid(p[1]); ptConfirm(`<b>${esc(ptFirst(kid.name))}</b> won't come on <b>${ptWhenH(p[2], p[3])}</b>. The swap will be banked – book a class for it any time up to ${esc(ptByWhenOf(p[2], p[3]))}${ptCarry(p[2], p[3])?" (as it's the last week of term, it carries over to next term)":""}.${isFinite(PT_LIMIT)?`<br><span class="small muted">This uses ${ptUsed(kid.ref)+1} of ${PT_LIMIT} swaps this term.</span>`:""}`, "Confirm", `dolater|${kid.ref}|${p[2]}|${p[3]}`, `swap|${kid.ref}|${p[2]}|${p[3]}`); return; }
   if(k==="pick"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid), w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref);
     const from = mode==="swap" ? ptWhen(own, ref) : (w.fd ? ptWhen(w.from, w.fd) : "the missed class");
     ptConfirm(`<b>${esc(ptFirst(kid.name))}</b> will come to <b>${ptWhenH(cid, iso)}</b> instead of <b>${esc(from)}</b>.${mode==="swap" && isFinite(PT_LIMIT)?`<br><span class="small muted">This uses ${ptUsed(kid.ref)+1} of ${PT_LIMIT} swaps this term.</span>`:""}`,
@@ -344,6 +358,6 @@ function ptClick(el){
     closeAllDialogs(); render(); toast(`Swap banked for ${ptFirst(kid.name)}.`); return; }
   if(k==="undo"){ const w = PT.swaps.find(x=>x.id===p[1]), kid = ptKid(w.sid); ptConfirm(`Cancel this swap? <b>${esc(ptFirst(kid.name))}</b> will come to <b>${ptWhenH(w.from, w.fd)}</b> as usual.`, "Cancel swap", `doundo|${w.id}`, `manage|${w.id}`); return; }
   if(k==="doundo"){ const w = PT.swaps.find(x=>x.id===p[1]); PT.swaps = PT.swaps.filter(x=>x.id!==p[1]); closeAllDialogs(); render(); if(w) ptCancelPop(w); return; }
-  if(k==="toowed"){ const w = PT.swaps.find(x=>x.id===p[1]); ptConfirm(`Cancel the class on <b>${ptWhenH(w.to, w.td)}</b>? It goes back to a banked swap you can book later this term.`, "Cancel class", `dotoowed|${w.id}`, `manage|${w.id}`); return; }
+  if(k==="toowed"){ const w = PT.swaps.find(x=>x.id===p[1]); ptConfirm(`Cancel the class on <b>${ptWhenH(w.to, w.td)}</b>? It goes back to a banked swap you can book later ${ptCarry(w.from, w.fd)?"this term or next term":"this term"}.`, "Cancel class", `dotoowed|${w.id}`, `manage|${w.id}`); return; }
   if(k==="dotoowed"){ const w = PT.swaps.find(x=>x.id===p[1]), was = Object.assign({}, w); Object.assign(w, {to:"", td:"", status:"owed"}); closeAllDialogs(); render(); ptToOwedPop(was); return; }
 }

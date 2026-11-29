@@ -10,6 +10,10 @@
 // Families are found by their PERSONAL LINK (a random code in the PortalLinks tab) or by typing the
 // email on their registration form. Too many wrong emails from anywhere = a short pause.
 //
+// v11 (29-Nov-2026): (Chris) children's classes now take up to 17 (adults still 15). A class missed in the LAST WEEK OF
+//   TERM (the 7 days up to the term's End) can be swapped into the same term OR the next term, and if it's banked it is
+//   kept into the next term and lasts until the end of that term. The app gets `carry`: per term, the first day of its
+//   last week, the next term and its end. Next term's classes are sent too (once they're in the Classes tab).
 // v10 (27-Nov-2026): "HAVE I PAID?" (Chris, from the adult testers). For each of the family's places this term it sends
 //   the term fee (Classes › Fee), what's been paid (Payments tab, added up by EnrolmentID) and one of:
 //   paid (paid in full, or Carla ticked Fully paid), half (paid at least half the fee and we're still in Block One or half
@@ -56,7 +60,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION       = 'bridge v10 (27-Nov-2026)';
+const VERSION       = 'bridge v11 (29-Nov-2026)';
 const TEST_DOMAIN   = '@redrobin.test';                                // test1@ … test4@ - made-up families for trying things out
 
 // ---------------- web entry points ----------------
@@ -106,10 +110,11 @@ function family_(p) {
   const refs = {}; fam.kids.forEach(function (k) { refs[k.ref] = 1; });
   const swaps = d.swaps.filter(function (w) { return refs[w.sid]; });
   swaps.forEach(function (w) { used[w.from] = 1; if (w.to) used[w.to] = 1; });
-  // classes they could swap into: this term only (v6), same group, with a date still to come
+  // classes they could swap into: this term (v6) or, for last-week-of-term swaps, next term (v11); same group, with a date still to come
+  const nextT = (d.carry[d.term] || {}).next || '';
   const classes = d.all.filter(function (c) {
     if (used[c.ClassID]) return true;
-    if (!groups[groupOf_(c)] || String(c.Term) !== String(d.term)) return false;
+    if (!groups[groupOf_(c)] || (String(c.Term) !== String(d.term) && String(c.Term) !== String(nextT))) return false;
     return (d.sessions[c.ClassID] || []).some(function (x) { return x >= d.today; });
   });
   const sessions = {}, counts = {};
@@ -120,7 +125,7 @@ function family_(p) {
     counts[c.ClassID] = row;
   });
   return {
-    ok: true, version: VERSION, code: myCode, term: d.term, termEnd: d.termEnd, termDates: d.termDates,
+    ok: true, version: VERSION, code: myCode, term: d.term, termEnd: d.termEnd, termDates: d.termDates, carry: d.carry,
     family: { label: fam.label, adult: fam.adult, test: !!fam.test, kids: fam.kids },
     classes: classes.map(function (c) { return { ClassID: c.ClassID, Term: c.Term, Type: c.Type, Day: c.Day, Time: c.Time, Group: c.Group, Fee: c.Fee, Weeks: c.Weeks, Capacity: c.Capacity, Sort: c.Sort }; }),
     sessions: sessions, counts: counts, swaps: swaps, pay: pay_(d, fam)
@@ -157,7 +162,7 @@ function pay_(d, fam) {
 
 function realFamily_(d, email) {
   const kids = d.students.filter(function (s) { return s.emails.indexOf(email) >= 0 && d.enrolByRef[s.ref]; })
-    .map(function (s) { return { ref: s.ref, name: s.name, adult: s.adult, enr: d.enrolByRef[s.ref], terms: Object.keys(d.termsByRef[s.ref] || {}) }; })
+    .map(function (s) { return { ref: s.ref, name: s.name, adult: s.adult, enr: d.enrolByRef[s.ref], terms: Object.keys(d.termsByRef[s.ref] || {}), own: Object.keys(d.ownByRef[s.ref] || {}) }; })
     .sort(function (a, b) { return a.name.localeCompare(b.name); });
   if (!kids.length) return null;
   const adult = kids.every(function (k) { return k.adult; });
@@ -186,7 +191,7 @@ function testFamily_(d, email) {
 // ---------------- saving a swap (v3) ----------------
 
 const SWAP_HEAD = ['SwapID', 'Term', 'EnrolmentID', 'Ref', 'Name', 'FromClass', 'FromDate', 'ToClass', 'ToDate', 'Status', 'Note', 'Created'];
-const MAX_ = { Children: 16, Adults: 15 };
+const MAX_ = { Children: 17, Adults: 15 };   // v11: children 17 (Chris, 29-Nov)
 
 function change_(p) {
   const code = String(p.code || '').trim();
@@ -210,10 +215,11 @@ function change_(p) {
       const c = d.byId[to], own = d.byId[fromCid];
       if (!c || !own || groupOf_(c) !== groupOf_(own)) return 'That class isn\'t available.';
       if (noSwapTo_(c)) return 'That class isn\'t available for swaps.';   // the children's Sunday 3pm GCSE class (Chris, 25-Nov 19:57)
-      if (kid.enr.some(function (x) { return x.cid === to; })) return 'That\'s already one of their own classes.';
+      if (kid.enr.some(function (x) { return x.cid === to; }) || (kid.own || []).indexOf(to) >= 0) return 'That\'s already one of their own classes.';
       if (!isSession(to, td) || started(to, td)) return 'That class has already started or isn\'t running.';
       if ((kid.terms || []).indexOf(c.Term) < 0 && Object.keys(d.termsByRef[kid.ref] || {}).indexOf(c.Term) < 0) return 'They aren\'t booked into that term.';
-      if (String(c.Term) !== String(own.Term)) return 'The new class has to be in the same term as the missed class.';   // v6: swaps last one term
+      const cy = d.carry[own.Term], carries = !!cy && fd >= cy.from && String(c.Term) === String(cy.next);   // v11: last week of term -> next term too
+      if (String(c.Term) !== String(own.Term) && !carries) return 'The new class has to be in the same term as the missed class.';   // v6: swaps last one term
       if (places(to, td) >= maxOf(c)) return 'full';
       return '';
     };
@@ -288,20 +294,25 @@ function data_(fresh) {
     return { term: r.Term, start: iso_(r.Start), end: iso_(r.End), halfStart: iso_(r.HalfTermStart), halfEnd: iso_(r.HalfTermEnd),
       daysOff: String(r.DaysOff || '').split(/[,;]+/).map(iso_).filter(String) };
   }).filter(function (t) { return t.term && t.start && t.end && t.end >= today; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  // v11: a swap from the last week of a term (its End and the 6 days before) can carry over into the next term
+  const carry = {}, allTd = tab('TermDates').map(function (r) { return { term: r.Term, start: iso_(r.Start), end: iso_(r.End) }; })
+    .filter(function (t) { return t.term && t.start && t.end; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  allTd.forEach(function (t, i) { const n = allTd[i + 1]; if (n) carry[t.term] = { from: addDays_(t.end, -6), next: n.term, nextEnd: n.end }; });
   const sessions = {};
   tab('Sessions').forEach(function (s) {
     if (!byId[s.ClassID] || /^cancel/i.test(s.Status)) return; const day = iso_(s.Date); if (!day) return;
     (sessions[s.ClassID] = sessions[s.ClassID] || []).push(day);
   });
   Object.keys(sessions).forEach(function (k) { sessions[k] = sessions[k].filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(); });
-  const base = {}, enrolByRef = {}, enrolById = {}, termsByRef = {};
+  const base = {}, enrolByRef = {}, enrolById = {}, termsByRef = {}, ownByRef = {};
   tab('Enrolments').forEach(function (e) {
     if (!byId[e.ClassID]) return;
     enrolById[e.EnrolmentID] = e;
     if (/^left/i.test(e.Status)) return;
     base[e.ClassID] = (base[e.ClassID] || 0) + 1;                                         // places taken, any term – Absent students still hold their place, like the Rocker (Chris, 25-Nov 20:03)
     const ref = String(e.Ref || '').trim(); if (!ref) return;
-    (termsByRef[ref] = termsByRef[ref] || {})[e.Term] = 1;                                   // terms they're active in: swaps can only go there
+    (termsByRef[ref] = termsByRef[ref] || {})[e.Term] = 1;
+    (ownByRef[ref] = ownByRef[ref] || {})[e.ClassID] = 1;                                     // v11: their own classes in any term (not a swap target)                                   // terms they're active in: swaps can only go there
     if (e.Term !== term) return;
     (enrolByRef[ref] = enrolByRef[ref] || []).push({ eid: e.EnrolmentID, cid: e.ClassID }); // who's in this term's classes
   });
@@ -315,13 +326,15 @@ function data_(fresh) {
     if (!booked && !owed) return; if (booked && !byId[r.ToClass]) return;
     const w = { id: 'R' + r.SwapID, eid: r.EnrolmentID, sid: String(e.Ref).trim(), from: r.FromClass, fd: iso_(r.FromDate) || '',
       to: booked ? r.ToClass : '', td: booked ? (iso_(r.ToDate) || '') : '', status: booked ? 'booked' : 'owed', real: true, cur: e.Term === term };
+    const cy = carry[e.Term]; w.carry = !!cy && !!w.fd && w.fd >= cy.from;                       // v11: missed in the last week of term
+    if (!w.cur && owed && w.carry && String(cy.next) === String(term)) w.cur = true;               // ...so it's kept into the next term
     allSwaps.push(w);
     if (booked) swapDelta[w.to + '|' + w.td] = (swapDelta[w.to + '|' + w.td] || 0) + 1;
     swapDelta[w.from + '|' + w.fd] = (swapDelta[w.from + '|' + w.fd] || 0) - 1;
     if (w.cur || (booked && w.td >= today)) swaps.push(w);   // v6: last term's banked swaps are cleared
   });
   const paid = st.paid || {};   // v10: money paid per EnrolmentID
-  return { td: td, paid: paid, enrolById: enrolById, term: term, termEnd: termEnd, termDates: termDates, today: today, classes: classes, all: all, byId: byId, sessions: sessions, base: base, enrolByRef: enrolByRef, termsByRef: termsByRef, swaps: swaps, allSwaps: allSwaps, swapDelta: swapDelta, students: st.students };
+  return { carry: carry, td: td, paid: paid, enrolById: enrolById, term: term, termEnd: termEnd, termDates: termDates, today: today, classes: classes, all: all, byId: byId, sessions: sessions, base: base, enrolByRef: enrolByRef, termsByRef: termsByRef, ownByRef: ownByRef, swaps: swaps, allSwaps: allSwaps, swapDelta: swapDelta, students: st.students };
 }
 
 // Every student on the two registration forms, with the emails on their row. Columns are found by their heading.
@@ -417,6 +430,7 @@ function codeFor_(email) {
 }
 
 // 16 random letters and digits (no look-alikes) - far too many to guess
+function addDays_(iso, n) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)); return t.toISOString().slice(0, 10); }
 function today_() { return Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd').slice(0, 10); }
 function yearOn_(iso) { const m = String(iso || '').match(/^(\d{4})(-\d{2}-\d{2})/); return m ? (Number(m[1]) + 1) + m[2] : ''; }   // the same date a year later
 
