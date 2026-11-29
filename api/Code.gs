@@ -10,6 +10,9 @@
 // Families are found by their PERSONAL LINK (a random code in the PortalLinks tab) or by typing the
 // email on their registration form. Too many wrong emails from anywhere = a short pause.
 //
+// v12 (29-Nov-2026): CLASS MAXIMUMS FOLLOW THE CLASS SIZE (Chris, 20:03): a children's class takes the number of students in
+//   it (places that aren't Left) + 3, never more than 17 (13 -> 16, 14 -> 17, 15 -> 17); adult classes 16. The Capacity
+//   column still overrides. Each class sent to the app carries its `Max`.
 // v11 (29-Nov-2026): (Chris) children's classes now take up to 17 (adults still 15). A class missed in the LAST WEEK OF
 //   TERM (the 7 days up to the term's End) can be swapped into the same term OR the next term, and if it's banked it is
 //   kept into the next term and lasts until the end of that term. The app gets `carry`: per term, the first day of its
@@ -60,7 +63,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION       = 'bridge v11 (29-Nov-2026)';
+const VERSION       = 'bridge v12 (29-Nov-2026)';
 const TEST_DOMAIN   = '@redrobin.test';                                // test1@ … test4@ - made-up families for trying things out
 
 // ---------------- web entry points ----------------
@@ -127,7 +130,7 @@ function family_(p) {
   return {
     ok: true, version: VERSION, code: myCode, term: d.term, termEnd: d.termEnd, termDates: d.termDates, carry: d.carry,
     family: { label: fam.label, adult: fam.adult, test: !!fam.test, kids: fam.kids },
-    classes: classes.map(function (c) { return { ClassID: c.ClassID, Term: c.Term, Type: c.Type, Day: c.Day, Time: c.Time, Group: c.Group, Fee: c.Fee, Weeks: c.Weeks, Capacity: c.Capacity, Sort: c.Sort }; }),
+    classes: classes.map(function (c) { return { ClassID: c.ClassID, Term: c.Term, Type: c.Type, Day: c.Day, Time: c.Time, Group: c.Group, Fee: c.Fee, Weeks: c.Weeks, Capacity: c.Capacity, Max: maxFor_(d, c), Sort: c.Sort }; }),
     sessions: sessions, counts: counts, swaps: swaps, pay: pay_(d, fam)
   };
 }
@@ -191,7 +194,12 @@ function testFamily_(d, email) {
 // ---------------- saving a swap (v3) ----------------
 
 const SWAP_HEAD = ['SwapID', 'Term', 'EnrolmentID', 'Ref', 'Name', 'FromClass', 'FromDate', 'ToClass', 'ToDate', 'Status', 'Note', 'Created'];
-const MAX_ = { Children: 17, Adults: 15 };   // v11: children 17 (Chris, 29-Nov)
+const MAX_ = { Children: 17, Adults: 16 };   // v12: children = students + 3 up to 17; adults 16 (Chris, 29-Nov 20:03)
+function maxFor_(d, c) {   // the most people in this class on one date (swaps included)
+  const cap = num_(c.Capacity); if (cap > 0) return cap;
+  if (isAdultClass_(c)) return MAX_.Adults;
+  return Math.min((d.base[c.ClassID] || 0) + 3, MAX_.Children);
+}
 
 function change_(p) {
   const code = String(p.code || '').trim();
@@ -210,7 +218,7 @@ function change_(p) {
     const started = function (cid, iso) { return startsAt_(d.byId[cid], iso) <= nowLondon_(); };
     const isSession = function (cid, iso) { return (d.sessions[cid] || []).indexOf(iso) >= 0; };
     const places = function (cid, iso) { return (d.base[cid] || 0) + (d.swapDelta[cid + '|' + iso] || 0); };
-    const maxOf = function (c) { return num_(c.Capacity) || MAX_[groupOf_(c)]; };
+    const maxOf = function (c) { return maxFor_(d, c); };
     const checkTarget = function (kid, fromCid, fd, to, td) {   // can this child come to class `to` on `td` instead?
       const c = d.byId[to], own = d.byId[fromCid];
       if (!c || !own || groupOf_(c) !== groupOf_(own)) return 'That class isn\'t available.';

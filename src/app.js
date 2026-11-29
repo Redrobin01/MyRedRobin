@@ -18,7 +18,7 @@ const isWorkshop = c => /^workshop/i.test(String((c||{}).Type||""));
 function shortDay(d){ const s = String(d||"").trim(); return /^(mon|tue|wed|thu|fri|sat|sun)[a-z]*day$/i.test(s) ? s.slice(0,3) : s; }
 function classLabel(c){ if(!c) return ""; return [shortDay(c.Day), c.Time].filter(x=>String(x||"").trim()).join(" "); }
 function classById(id){ return S.classes.find(c=>c.ClassID===id); }
-function capOf(cid){ const c = classById(cid), n = num(c && c.Capacity); return n>0 ? n : 0; }
+function capOf(cid){ const c = classById(cid), n = num(c && c.Capacity) || num(c && c.Max); return n>0 ? n : 0; } /* bridge v12 sends each class's Max (students + 3 up to 17; adults 16) */
 function termDates(){ return APP.data && APP.data.termEnd ? {End: APP.data.termEnd} : null; }
 function isPhone(){ return window.matchMedia("(max-width:600px)").matches; }
 function openDialog(html){ const m = $("#modal"), layer = document.createElement("div"); layer.className = "overlay";

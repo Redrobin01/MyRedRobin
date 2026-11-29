@@ -12,7 +12,7 @@
    term within a year of the missed class; 2 swaps per term per student; "owed" = unbook a class now, book the make-up later (for a year); cancel up
    to the deadline. Absent-this-term students don't count towards the max. */
 const PT_DAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const PT_MAX = {Children:17, Adults:15}, /* children 17 (Chris, 29-Nov) */ PT_LIMIT = Infinity, PT_NOTICE_H = 0; /* Chris 25-Nov: swap right up to the start; adults 15; NO limit on swaps per term (09:59) – only the class maximums matter */
+const PT_MAX = {Children:17, Adults:16}, /* fallback only: the bridge sends each class's Max (Chris, 29-Nov 20:03) */ PT_LIMIT = Infinity, PT_NOTICE_H = 0; /* Chris 25-Nov: swap right up to the start; adults 15; NO limit on swaps per term (09:59) – only the class maximums matter */
 let PT = null;
 window.__portal = ()=>PT; /* for testing */
 function ptTerm(){ return (S.settings && S.settings.CurrentTerm) || S.term; }
@@ -246,7 +246,7 @@ function ptRules(){
   ptDialog(`<h2>How it works</h2><ul class="ptrl">
     <li>Can't make a class? Swap to any other class <b>this term</b>, as long as there's space.</li>
     <li>Children can go to <b>any other children's class</b>. Adults can go to <b>any other adult class</b>.</li>
-    <!-- class maximums (17 children / 15 adults) are not shown to families, only the spaces left (Chris, 25-Nov 09:25; children 17 on 29-Nov) -->
+    <!-- class maximums (children: students + 3 up to 17; adults 16) are not shown to families, only the spaces left (Chris, 25-Nov 09:25; children 17 on 29-Nov) -->
     <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Banked swaps last until the end of term and are cleared when the new term starts.</li>
     <li>Missing a class in the <b>last week of term</b>? That swap carries over – you can use it this term or any time <b>next term</b>.</li></ul>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
