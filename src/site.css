@@ -177,3 +177,5 @@ button.ptopt:active{transform:scale(.98)}
   .pttop .ptacts > *{font-size:.72rem;padding:4px 7px}
   .pttop .ptacts .ptout{padding:3px 7px}
 }
+/* 30-Nov-2026: shown while the remembered classes are being refreshed */
+.rrupd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;background:#fff;color:#58534c;border:1.5px solid #222;border-radius:999px;padding:6px 14px;font:600 .8rem/1.2 "Nunito",var(--body);box-shadow:0 6px 18px rgba(0,0,0,.15);white-space:nowrap}

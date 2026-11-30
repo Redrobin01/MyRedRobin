@@ -10,6 +10,9 @@
 // Families are found by their PERSONAL LINK (a random code in the PortalLinks tab) or by typing the
 // email on their registration form. Too many wrong emails from anywhere = a short pause.
 //
+// v14 (30-Nov-2026): FASTER LOGIN (Chris, 12:25). warm() is run every 5 minutes by a time trigger, so the remembered
+//   sheets are re-read in the background after Carla changes something, not while a family waits. The Drive "has
+//   anything changed?" check (three files) is remembered for 60 seconds instead of being made on every request.
 // v13 (30-Nov-2026): SWAPS LAST THIS HALF TERM AND THE NEXT (Chris, 30-Nov 10:18): a missed class can be swapped into any
 //   class up to the end of the half term AFTER the one it's in (Block One -> end of Block Two; Block Two -> end of next
 //   term's Block One), and a banked swap is kept until then. Replaces the v11 last-week-of-term carry-over. The app gets
@@ -67,7 +70,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION       = 'bridge v13 (30-Nov-2026)';
+const VERSION       = 'bridge v14 (30-Nov-2026)';
 const TEST_DOMAIN   = '@redrobin.test';                                // test1@ … test4@ - made-up families for trying things out
 
 // ---------------- web entry points ----------------
@@ -387,7 +390,7 @@ function stamp_() {   // when the three spreadsheets were last changed (Drive), 
 }
 function static_(fresh) {
   if (STATIC_ && !fresh) return STATIC_;
-  const cache = CacheService.getScriptCache(), stamp = stamp_();
+  const cache = CacheService.getScriptCache(), stamp = fresh ? stamp_() : stampCached_();
   if (!fresh) {
     const got = cacheGet_(cache, 'static');
     if (got && got.paid && (stamp ? got.stamp === stamp : got.stamp === '')) return (STATIC_ = got);   // unchanged since it was read
@@ -399,10 +402,19 @@ function static_(fresh) {
   const psh = db_().getSheetByName('Payments');
   if (psh) objects_(psh.getDataRange().getDisplayValues()).forEach(function (r) { if (r.EnrolmentID) st.paid[r.EnrolmentID] = (st.paid[r.EnrolmentID] || 0) + num_(r.Amount); });
   cachePut_(cache, 'static', st, stamp ? STATIC_LONG : STATIC_SECS);
+  try { cache.put('stamp1', stamp, 60); } catch (e) {}
   return (STATIC_ = st);
 }
+// v14: the Drive check, remembered for 60 seconds (the warm() trigger and the requests share it)
+function stampCached_() {
+  const cache = CacheService.getScriptCache();
+  try { const s = cache.get('stamp1'); if (s !== null) return s; } catch (e) {}
+  const v = stamp_(); try { cache.put('stamp1', v, 60); } catch (e) {} return v;
+}
+// v14: run every 5 minutes by a time-driven trigger (Triggers › warm › Time-driven › Minutes timer › Every 5 minutes)
+function warm() { try { CacheService.getScriptCache().remove('stamp1'); } catch (e) {} static_(); }
 function restamp_() {   // after the app writes the Swaps tab: the database file changed, but not the remembered sheets
-  try { if (!STATIC_ || !STATIC_.stamp) return; const s = stamp_(); if (s && s.split('|')[1] === STATIC_.stamp.split('|')[1] && s.split('|')[2] === STATIC_.stamp.split('|')[2]) { STATIC_.stamp = s; cachePut_(CacheService.getScriptCache(), 'static', STATIC_, STATIC_LONG); } } catch (e) {}
+  try { if (!STATIC_ || !STATIC_.stamp) return; const s = stamp_(); if (s && s.split('|')[1] === STATIC_.stamp.split('|')[1] && s.split('|')[2] === STATIC_.stamp.split('|')[2]) { STATIC_.stamp = s; cachePut_(CacheService.getScriptCache(), 'static', STATIC_, STATIC_LONG); try { CacheService.getScriptCache().put('stamp1', s, 60); } catch (e) {} } } catch (e) {}
 }
 function cacheGet_(cache, key) {
   try {

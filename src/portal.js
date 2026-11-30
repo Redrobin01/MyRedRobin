@@ -140,7 +140,7 @@ function ptLogin(){
     <p class="small muted ptlhint" style="text-align:left;margin:-4px 0 8px;align-self:stretch">The one you gave on the registration form</p>
     <div class="ptsearch"><input id="pt-q" class="ptsel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com" value="${esc(PT._q||"")}"></div>
     ${PT._err?`<p class="ptnone">${PT._err}</p>`:""}
-    <button type="button" id="pt-go" class="btn primary ptbig" data-pt="login"${ptEmailOk(PT._q)?"":" disabled"}>Log in</button><button type="button" class="ptlink ptrlink" data-pt="rules">How it works</button></div>`;
+    <button type="button" id="pt-go" class="btn primary ptbig" data-pt="login"${ptEmailOk(PT._q)?"":" disabled"}>Log in</button></div>`; /* How it works only after login (Chris, 30-Nov) */
 }
 function ptSearch(){ /* typing in the email box: just enable the button, so the box keeps focus */
   const inp = $("#pt-q"); if(!inp) return; PT._q = inp.value;

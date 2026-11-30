@@ -25,13 +25,13 @@ function openDialog(html){ const m = $("#modal"), layer = document.createElement
   layer.innerHTML = `<div class="dialog" role="dialog" aria-modal="true">${html}</div>`;
   layer.addEventListener("click", e=>{ if(e.target===layer) closeDialog(); }); m.appendChild(layer);
   const f = layer.querySelector("button.primary, button"); f && f.focus({preventScroll:true}); }
-function closeDialog(){ const l = $("#modal").lastElementChild; if(l) l.remove(); }
+function closeDialog(){ const l = $("#modal").lastElementChild; if(l) l.remove(); if(APP.pend && !$("#modal").children.length){ const d = APP.pend; APP.pend = null; freshData(d, true); } }
 function closeAllDialogs(){ $("#modal").innerHTML = ""; }
 function toast(t){ document.querySelectorAll(".toast").forEach(x=>x.remove());
   const d = document.createElement("div"); d.className = "banner info toast"; d.setAttribute("role","status");
   d.style.cssText = "position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2)";
   d.textContent = t; document.body.appendChild(d); setTimeout(()=>d.remove(), 3200); }
-function render(){ $("#main").innerHTML = viewPortal(); }
+function render(){ $("#main").innerHTML = viewPortal() + (APP.stale && APP.state==="in" ? `<div class="rrupd" role="status">Checking for the latest spaces…</div>` : ""); }
 
 let S = { classes:[], settings:{}, term:"", parent:true, byRef:new Map(), enrol:[] };
 const APP = { data:null, state:"start", msg:"", installEvt:null };
@@ -40,17 +40,28 @@ const store = { get(){ try{ return localStorage.getItem(STORE)||""; }catch(e){ r
   set(v){ try{ v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); }catch(e){} } };
 
 /* ----- talking to the bridge ----- */
-async function api(params){
+async function api1(params){
   const u = new URL(CONFIG.api); Object.entries(params).forEach(([k,v])=>u.searchParams.set(k, v));
-  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 25000);
+  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 45000); /* was 25 s (30-Nov): a slow first load could time out */
   try{ const r = await fetch(u, {signal:ctl.signal, redirect:"follow"}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }
   finally{ clearTimeout(t); }
 }
+async function api(params){ /* reading a family is safe to try twice; a change is never sent twice */
+  try{ return await api1(params); }
+  catch(e){ if(params.action!=="family") throw e; await new Promise(r=>setTimeout(r, 1500)); return await api1(params); }
+}
+/* FASTER LOGIN (Chris, 30-Nov): the family's last answer is kept on their phone, shown straight away next time, and
+   replaced as soon as the fresh one arrives. Swaps are always checked again by the bridge when saved, so old numbers can't
+   overbook a class. Cleared on Log out. */
+const SNAP = "rrswaps-snap";
+const snap = { get(code){ try{ const o = JSON.parse(localStorage.getItem(SNAP)||"null"); return o && o.code===code && Date.now()-o.at < 14*864e5 ? o.d : null; }catch(e){ return null; } },
+  set(d){ try{ localStorage.setItem(SNAP, JSON.stringify({code:d.code, at:Date.now(), d})); }catch(e){} },
+  clear(){ try{ localStorage.removeItem(SNAP); }catch(e){} } };
 function useData(d){
   d.family.kids.forEach(k=>{ if(!k.terms) k.terms = [d.term]; }); /* bridge v1 doesn't send the student's terms: this term only */
   APP.data = d; S.classes = d.classes; S.settings = {CurrentTerm:d.term}; S.term = d.term;
   PT = null; ptInit(); APP.state = "in"; if(!APP.asked){ APP.ask = wantInstall(); APP.asked = true; } /* once per visit */
-  store.set(d.code);
+  store.set(d.code); if(!APP.stale) snap.set(d);
   const u = new URL(location.href); if(u.searchParams.get("c")!==d.code){ u.searchParams.set("c", d.code); history.replaceState(null, "", u); } /* so "Add to Home Screen" keeps them logged in */
   personalManifest(d.code);
 }
@@ -71,23 +82,43 @@ function personalManifest(code){
   link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(m));
 }
 async function loadByCode(code){
-  APP.state = "loading"; render();
-  try{ const d = await api({action:"family", code});
-    if(d.ok){ useData(d); render(); return; }
-    forget(); APP.state = "out"; APP.msg = d.error==="badcode" ? "That link isn't working any more. Please type your email instead." : "Something went wrong. Please type your email to log in.";
-  }catch(e){ APP.state = "out"; APP.msg = "Couldn't connect. Please check your internet and try again."; APP.retry = code; }
+  const old = APP.state!=="in" && snap.get(code);
+  if(APP.state==="in" && APP.data) APP.stale = true; /* coming back to the app: refresh quietly behind the screen */
+  else if(old){ try{ APP.stale = true; useData(old); render(); }catch(e){ console.error(e); APP.stale = false; APP.data = null; } }
+  if(!APP.stale){ APP.state = "loading"; render(); }
+  let d; const gen = APP.gen||0;
+  try{ d = await api({action:"family", code}); }
+  catch(e){ if(APP.stale){ APP.stale = false; render(); toast("Couldn't get the latest spaces – please check your internet."); return; }
+    APP.state = "out"; APP.msg = "Couldn't connect. Please check your internet and try again."; APP.retry = code; render(); return; }
+  if((APP.gen||0)!==gen) return; /* a swap was saved meanwhile – that answer is newer */
+  const wasStale = APP.stale; APP.stale = false;
+  if(d.ok){ try{ freshData(d, wasStale); return; }
+    catch(e){ console.error(e); forget(); APP.state = "out"; APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; render(); return; } }
+  forget(); APP.state = "out"; APP.msg = d.error==="badcode" ? "That link isn't working any more. Please type your email instead." : "Something went wrong. Please type your email to log in.";
+  render();
+}
+/* fresh data in: keep the child they were looking at; if a pop-up is open, wait until it closes */
+function freshData(d, keep){
+  if(keep && $("#modal").children.length){ APP.pend = d; render(); return; }
+  const at = keep && PT ? {fam:PT.fam, sid:PT.sid} : null;
+  useData(d);
+  if(at && PT){ if(PT.fams.some(f=>f.key===at.fam)) PT.fam = at.fam; if(at.sid) PT.sid = at.sid; }
   render();
 }
 async function loginByEmail(email){
   const b = $("#pt-go"); if(b){ b.disabled = true; b.textContent = "Logging in…"; }
-  try{ const d = await api({action:"family", email:ptEmailNorm(email)});
-    if(d.ok){ PT && (PT._err = ""); useData(d); render(); window.scrollTo(0,0); return; }
+  let d;
+  try{ d = await api({action:"family", email:ptEmailNorm(email)}); }catch(e){ d = null; }
+  if(!d) APP.msg = "Couldn't connect. Please check your internet and try again.";
+  else if(d.ok){ try{ PT && (PT._err = ""); useData(d); render(); window.scrollTo(0,0); return; }
+    catch(e){ console.error(e); forget(); APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; } }
+  else {
     APP.msg = d.error==="busy" ? "Too many tries just now. Please wait a few minutes and try again."
-      : `We can't find <b>${esc(ptEmailNorm(email))}</b>. Please use the email address you gave on the registration form, or contact Carla.`;
-  }catch(e){ APP.msg = "Couldn't connect. Please check your internet and try again."; }
+      : d.error==="server" ? "Sorry – something went wrong on our side. Please try again in a minute."
+      : `We can't find <b>${esc(ptEmailNorm(email))}</b>. Please use the email address you gave on the registration form, or contact Carla.`; }
   APP.state = "out"; render(); const i = $("#pt-q"); if(i) i.focus();
 }
-function forget(){ store.set(""); APP.data = null; PT = null; const u = new URL(location.href); u.searchParams.delete("c"); history.replaceState(null, "", u); personalManifest(""); }
+function forget(){ store.set(""); snap.clear(); APP.stale = false; APP.pend = null; APP.data = null; PT = null; const u = new URL(location.href); u.searchParams.delete("c"); history.replaceState(null, "", u); personalManifest(""); }
 
 /* ----- the portal screens, fed from the bridge instead of the Rocker ----- */
 function ptInit(){
@@ -216,7 +247,7 @@ async function saveChange(el, k, p){
     refreshQuietly();
   }catch(e){ undoBusy(); toast("Couldn't connect – nothing was saved. Please check your internet and try again."); }
 }
-function refreshFrom(d){ if(!d || !d.ok) return; const sid = PT && PT.sid, all = PT && PT.all; useData(d); if(PT){ PT.sid = sid; PT.all = all || {}; } $("#main").innerHTML = viewPortal(); }
+function refreshFrom(d){ if(!d || !d.ok) return; APP.gen = (APP.gen||0)+1; APP.stale = false; APP.pend = null; const sid = PT && PT.sid, all = PT && PT.all; useData(d); if(PT){ PT.sid = sid; PT.all = all || {}; } $("#main").innerHTML = viewPortal(); }
 async function refreshQuietly(){ try{ const d = await api({action:"family", code:APP.data.code}); refreshFrom(d); }catch(e){} }
 function rrClick(el){
   const k = el.dataset.rr;
