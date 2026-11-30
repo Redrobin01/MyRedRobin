@@ -1,6 +1,6 @@
 /* ---------- My Red Robin – the parents' app (started as Red Robin Swaps) (24-Nov-2026) ----------
    The screens come from the Rocker's Portal tab (portal.js, unchanged). This file supplies what the Rocker would:
-   the family's data (from the bridge script that runs as Carla), the login by personal link or email,
+   the family's data (from the bridge script that runs as Carla), the login by email (remembered on the phone),
    "remember me" on this phone, and the add-to-home-screen help. Swaps are a DEMO for now: nothing is saved. */
 
 /* ----- small helpers the portal screens use (same as in the Rocker) ----- */
@@ -62,7 +62,11 @@ function useData(d){
   APP.data = d; S.classes = d.classes; S.settings = {CurrentTerm:d.term}; S.term = d.term;
   PT = null; ptInit(); APP.state = "in"; if(!APP.asked){ APP.ask = wantInstall(); APP.asked = true; } /* once per visit */
   store.set(d.code); if(!APP.stale) snap.set(d);
-  const u = new URL(location.href); if(u.searchParams.get("c")!==d.code){ u.searchParams.set("c", d.code); history.replaceState(null, "", u); } /* so "Add to Home Screen" keeps them logged in */
+  /* NO PERSONAL LINKS (Chris, 30-Nov 12:36): families log in with their email once and the phone remembers them.
+     The code is only a remembered login: it goes in the address only on iPhones/iPads, where "Add to Home Screen" needs it,
+     and a code in the address is only accepted inside the home-screen app – a copied or forwarded link just shows the login. */
+  const u = new URL(location.href), want = phoneKind()==="ios" ? d.code : null;
+  if((u.searchParams.get("c")||null)!==want){ want ? u.searchParams.set("c", want) : u.searchParams.delete("c"); history.replaceState(null, "", u); }
   personalManifest(d.code);
 }
 /* Home-screen icon opens logged in (Chris, 28-Nov: a tester on the home screen had to type her email again).
@@ -273,7 +277,9 @@ document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ hiddenA
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 (function start(){
-  const u = new URL(location.href), code = (u.searchParams.get("c") || store.get() || "").trim();
+  const u = new URL(location.href), homeApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+  const code = (store.get() || (homeApp ? u.searchParams.get("c") : "") || "").trim(); /* a link with ?c= only works in the home-screen app */
+  if(!homeApp && u.searchParams.has("c") && !store.get()){ u.searchParams.delete("c"); history.replaceState(null, "", u); }
   if(code) loadByCode(code); else { APP.state = "out"; render(); }
 })();
 
