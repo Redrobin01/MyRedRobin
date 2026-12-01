@@ -246,3 +246,5 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 /* heading and main instruction a little less bold, and told apart (Chris, 01-Dec 10:46) */
 .ptdlg:has(.ptopts) h2{font-weight:700}
 .ptdlg .ptmain{font-weight:600;font-size:1.22rem}
+/* child's page: plenty of space under the name, so "Choose a class to swap" sits mid-page (Chris, 01-Dec 10:55) */
+.ptbody .ptask{margin-top:44px}
