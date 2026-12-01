@@ -231,3 +231,6 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 /* Choose a class: date labels smaller and tucked onto their classes, more space above than below (Chris, 01-Dec 10:28) */
 .ptdlg .ptday{font-size:.76rem;padding:2px 10px;margin:14px 0 -7px}
 .ptdlg .ptday:first-child{margin-top:0}
+/* date labels as plain dark-turquoise headings, no pill, so they don't look like buttons (Chris, 01-Dec 10:30) */
+.ptdlg .ptday{background:none;padding:0 2px;font-size:.85rem;margin:14px 0 -6px}
+.ptdlg .ptday:first-child{margin-top:0}
