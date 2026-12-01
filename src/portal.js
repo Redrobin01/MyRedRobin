@@ -290,7 +290,7 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const g = groups.find(x=>x.k===blk);
   const free = os=>os.filter(o=>o.spaces>0).length, pill = n=>n ? `<span class="ptsp">${n} class${n>1?"es":""}</span>` : `<span class="ptsp">Full</span>`;
   const dm = iso=>ptD(iso).replace(/^\S+ /,""), range = b=>`${dm(b.start)} – ${dm(b.end)}`; /* "02-Nov – 13-Dec" */
-  let step, list;
+  let step, list, back = false; /* back: this screen has a ‹ Back button */
   if(!g){ /* step 1: which half term */
     step = 1; const curI = ptCurBlock(bl); /* in half term: the coming block is "next" */
     list = groups.map(x=>{ const b = x.b, n = free(x.opts), now = b && b.start<=today && today<=b.end;
@@ -314,18 +314,21 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
           ? `<button type="button" class="ptopt" data-pt="pick|${mode}|${esc(kid.ref)}|${esc(own)}|${esc(ref)}|${esc(o.cid)}|${o.iso}">${lbl}<span class="ptsp">${o.spaces} space${o.spaces>1?"s":""}</span></button>`
           : `<div class="ptopt full">${lbl}<span class="ptsp">Full</span></div>`); }).join("");
     }
-    var crumb = `<div class="ptcrumb">${groups.length>1 || step===3 && weeks.length>1 ? `<button type="button" class="ptlink ptback" data-pt="pnav|${step===3 && weeks.length>1 ? g.k : ""}||${base}">‹ Back</button>` : ""}${step===3 ? "" : `<span class="ptwhere">${esc(g.b?g.b.name:"Other dates")}</span>`}</div>`; /* no label on Choose a class – the date headings say it (Chris, 01-Dec 10:31) */
+    back = groups.length>1 || step===3 && weeks.length>1;
+    var crumb = `<div class="ptcrumb">${back ? `<button type="button" class="ptlink ptback" data-pt="pnav|${step===3 && weeks.length>1 ? g.k : ""}||${base}">‹ Back</button>` : ""}${step===3 ? "" : `<span class="ptwhere">${esc(g.b?g.b.name:"Other dates")}</span>`}</div>`; /* no label on Choose a class – the date headings say it (Chris, 01-Dec 10:31) */
   }
   const nm = ptFirst(kid.name);
   const title = mode==="swap" ? `Swap ${nm}'s class on ${ptD(ref)}` : mode==="book" ? `Book ${nm}'s swap` : `Change ${nm}'s swap`;
   const sub = mode==="swap" ? (isFinite(PT_LIMIT) ? `${ptUsed(kid.ref)} of ${PT_LIMIT} swaps used this term` : "") : `Instead of ${w.fd?ptWhen(w.from, w.fd):"a missed class"}`;
   const ask = step===1 ? "Which half term?" : step===2 ? "Which week?" : "Which class?";
+  /* first screen (no Back): main instruction big at the top, swap window small under it, Bank swap at the bottom (Chris, 01-Dec 10:40) */
+  const first = !back;
   ptDialog(`<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
-    ${mode==="swap" && step===1?`<button type="button" class="btn ptlater" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}">Bank swap for future use</button><div class="ptor small muted">or choose a class to come to instead</div>`:""}
-    ${step===1 || !opts.length ? ptCarryNote(own, PT._missed, opts, mode) : ""}
+    ${first ? `<div class="ptmain">Choose a class to come to</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
     ${step>1 && typeof crumb!=="undefined" ? crumb : ""}
-    ${opts.length ? `<div class="ptask">${ask}</div>` : ""}
+    ${opts.length && !first ? `<div class="ptask">${ask}</div>` : ""}
     <div class="ptopts ptst${step}">${list||'<p class="muted">No classes with space left.</p>'}</div>
+    ${mode==="swap" && first ? `<div class="ptor small muted">or</div><button type="button" class="btn ptlater ptbankb" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}">Bank swap for future use</button>` : ""}
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
 function ptDing(){ /* a soft two-note chime, made in the browser (no sound file); silently skipped if sound isn't allowed */

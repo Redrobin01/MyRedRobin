@@ -236,3 +236,9 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptdlg .ptday:first-child{margin-top:0}
 /* step questions (Which half term? / Which week? / Which class?) a little bigger (Chris, 01-Dec 10:34) */
 .ptdlg .ptask{font-size:1.15rem}
+/* Swap page: "Choose a class to come to" is the main instruction; Bank swap is the secondary action at the bottom (Chris, 01-Dec 10:40) */
+.ptdlg .ptmain{font-family:"Nunito", var(--body);font-weight:800;font-size:1.3rem;line-height:1.25;color:var(--ink);margin:14px 0 2px}
+.ptdlg .ptmain + .ptcarry{font-size:.78rem;margin:0 0 12px}
+.ptdlg .ptmain ~ .ptopts{margin-top:10px}
+.ptdlg .ptor{text-align:center;margin:22px 0 0}
+.ptdlg .ptor + .ptlater.ptbankb{margin:6px auto 4px}
