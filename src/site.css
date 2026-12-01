@@ -223,3 +223,8 @@ button.ptopt:active{transform:scale(.98)}
 button.ptbpill{cursor:pointer;font:inherit;font-family:"Nunito", var(--body);font-size:.82rem;font-weight:800;border-radius:14px;background:#f9d65f;border-color:#d9ad2b;box-shadow:0 2px 6px rgba(160,120,0,.25)}
 button.ptbpill:active{transform:scale(.97)}
 .ptbpill span{font-size:.72rem;font-weight:700;opacity:.8}
+/* banked swaps under the name, a smaller box than the date boxes (Chris, 01-Dec 10:20) */
+.ptshb{flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 8px}
+.ptbpill{align-items:flex-start;border-radius:10px;padding:6px 14px;font-size:.88rem}
+button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
+.ptbpill span{font-size:.75rem}
