@@ -872,11 +872,14 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptshb .ptbpill, .ptshb button.ptbpill{margin:0;align-self:flex-start;font-size:.78rem;padding:4px 10px;border-radius:8px}
 .ptshb .ptbpill span{font-size:.7rem}
 /* banked-swaps box (0 or more) shifted slightly left so its words read in line with the name (Chris, 01-Dec 11:00) */
-.ptshb .ptbpill, .ptshb button.ptbpill{margin-left:-6px}
+.ptshb .ptbpill, .ptshb button.ptbpill{margin-left:-3px} /* -6px went too far on iPhone (Chris's screenshot 11:12) */
 /* child's page, classes in a half term: space under the banked box; half-term name as a plain heading, not a pill (Chris, 01-Dec 11:14) */
 .ptbody .ptcrumb{margin:44px 0 0}
 .ptbody .ptwhere{background:none;padding:0;border-radius:0;color:var(--ink);font-size:1rem;font-weight:800}
 .ptbody .ptintro{margin:2px 0 12px}
+.ptbody .ptwhere{color:var(--teal-ink)} /* dark turquoise (Chris, 11:16) */
+/* class rows you can swap: charcoal outline + red left stripe like the other boxes; no paler outline on iPhone's sticky hover (11:16) */
+.ptbody button.ptrow:not(.dim):not(.out):not(.in), .ptbody button.ptrow:not(.dim):not(.out):not(.in):hover{border-color:#3b3b3b;border-left:6px solid var(--accent)}
 
 </style>
 </head>
