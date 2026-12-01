@@ -277,7 +277,7 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
     step = 1; let curI = bl.findIndex(b=>b.start<=today && today<=b.end); if(curI<0){ const j = bl.findIndex(b=>b.start>today); curI = j<0 ? bl.length : j-1; } /* in half term: the coming block is "next" */
     list = groups.map(x=>{ const b = x.b, n = free(x.opts), now = b && b.start<=today && today<=b.end;
       const tag = !b ? "" : now ? "This half term" : curI+1===+x.k ? "Next half term" : "";
-      return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?b.name:"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(tag)}</b> · `:""}${esc(range(b))}</span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
+      return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?b.name:"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(tag)}</b>`:""}<span class="ptnw">${esc(range(b))}</span></span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
   } else {
     const weeks = []; g.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = weeks.find(y=>y.m===m); if(!x) weeks.push(x = {m, opts:[]}); x.opts.push(o); });
     const wk = pk.wk && weeks.some(x=>x.m===pk.wk) ? pk.wk : weeks.length===1 ? weeks[0].m : null, x = weeks.find(y=>y.m===wk);

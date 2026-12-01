@@ -192,3 +192,11 @@ button.ptopt:active{transform:scale(.98)}
 .ptcrumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 0}
 .ptcrumb .ptback{margin:0}
 .ptwhere{font-family:"Nunito", var(--body);font-weight:800;font-size:.9rem;color:var(--teal-ink);background:var(--teal-soft);padding:4px 12px;border-radius:999px}
+/* picker boxes: a little smaller, more space between, charcoal outline (Chris, 01-Dec 09:39) */
+.ptdlg .ptopts{gap:12px}
+.ptdlg .ptopt{padding:8px 12px 8px 14px;font-size:1rem;border:2.5px solid #3b3b3b;border-left:6px solid var(--accent);border-radius:12px}
+.ptdlg button.ptopt:hover{border-color:#1f1f1f;border-left-color:var(--accent)}
+.ptdlg .ptopt.full{border-color:#c9c4bb;border-left-color:#c9c4bb}
+.ptdlg .ptday{margin-top:6px}
+.ptdlg .ptsub{font-size:.78rem}
+.ptnw{display:block;white-space:nowrap}

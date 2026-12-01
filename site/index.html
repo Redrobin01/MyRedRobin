@@ -812,6 +812,14 @@ button.ptopt:active{transform:scale(.98)}
 .ptcrumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 0}
 .ptcrumb .ptback{margin:0}
 .ptwhere{font-family:"Nunito", var(--body);font-weight:800;font-size:.9rem;color:var(--teal-ink);background:var(--teal-soft);padding:4px 12px;border-radius:999px}
+/* picker boxes: a little smaller, more space between, charcoal outline (Chris, 01-Dec 09:39) */
+.ptdlg .ptopts{gap:12px}
+.ptdlg .ptopt{padding:8px 12px 8px 14px;font-size:1rem;border:2.5px solid #3b3b3b;border-left:6px solid var(--accent);border-radius:12px}
+.ptdlg button.ptopt:hover{border-color:#1f1f1f;border-left-color:var(--accent)}
+.ptdlg .ptopt.full{border-color:#c9c4bb;border-left-color:#c9c4bb}
+.ptdlg .ptday{margin-top:6px}
+.ptdlg .ptsub{font-size:.78rem}
+.ptnw{display:block;white-space:nowrap}
 
 </style>
 </head>
@@ -1101,7 +1109,7 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
     step = 1; let curI = bl.findIndex(b=>b.start<=today && today<=b.end); if(curI<0){ const j = bl.findIndex(b=>b.start>today); curI = j<0 ? bl.length : j-1; } /* in half term: the coming block is "next" */
     list = groups.map(x=>{ const b = x.b, n = free(x.opts), now = b && b.start<=today && today<=b.end;
       const tag = !b ? "" : now ? "This half term" : curI+1===+x.k ? "Next half term" : "";
-      return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?b.name:"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(tag)}</b> · `:""}${esc(range(b))}</span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
+      return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?b.name:"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(tag)}</b>`:""}<span class="ptnw">${esc(range(b))}</span></span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
   } else {
     const weeks = []; g.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = weeks.find(y=>y.m===m); if(!x) weeks.push(x = {m, opts:[]}); x.opts.push(o); });
     const wk = pk.wk && weeks.some(x=>x.m===pk.wk) ? pk.wk : weeks.length===1 ? weeks[0].m : null, x = weeks.find(y=>y.m===wk);
