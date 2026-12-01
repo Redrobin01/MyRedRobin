@@ -248,3 +248,6 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptdlg .ptmain{font-weight:600;font-size:1.22rem}
 /* child's page: plenty of space under the name, so "Choose a class to swap" sits mid-page (Chris, 01-Dec 10:55) */
 .ptbody .ptask{margin-top:44px}
+/* banked-swaps box a bit smaller, flush with the left of the name (Chris, 01-Dec 10:55) */
+.ptshb .ptbpill, .ptshb button.ptbpill{margin:0;align-self:flex-start;font-size:.78rem;padding:4px 10px;border-radius:8px}
+.ptshb .ptbpill span{font-size:.7rem}
