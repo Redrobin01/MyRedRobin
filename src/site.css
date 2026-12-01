@@ -242,3 +242,4 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptdlg .ptmain ~ .ptopts{margin-top:10px}
 .ptdlg .ptor{text-align:center;margin:22px 0 0}
 .ptdlg .ptor + .ptlater.ptbankb{margin:6px auto 4px}
+.ptdlg .ptmain{margin-top:30px} /* more space under the page heading (Chris, 01-Dec 10:45) */
