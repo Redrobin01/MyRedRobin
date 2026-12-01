@@ -164,13 +164,17 @@ function ptBankH(k){ /* "n banked swaps – book a class" on each child's own pa
   return n ? `<div class="ptbanks"><button type="button" class="ptbank" data-pt="bankgo|${esc(k.ref)}"><span class="ptbt"><b>${n} banked swap${n>1?"s":""} – book extra class</b><span>Book by ${esc(by)}</span></span><span class="ptbgo">›</span></button></div>`
     : `<div class="ptbanks"><div class="ptbank zero"><span class="ptbt"><b>0 banked swaps</b></span></div></div>`;
 }
+function ptPlaces(k){ return k.enr.concat(k.next||[]); } /* this term's places and next term's (bridge v15) */
+function ptEidOf(k, cid){ return (ptPlaces(k).find(x=>x.cid===cid)||{}).eid; }
+function ptCurBlock(bl){ const t = ptToday(); let i = bl.findIndex(b=>b.start<=t && t<=b.end); if(i<0){ const j = bl.findIndex(b=>b.start>t); i = j<0 ? bl.length : j-1; } return i; }
+/* CHILD'S PAGE IN TWO STEPS (Chris, 01-Dec 09:48): this half term / next half term › their classes in it, so they can also swap ahead */
 function ptStudent(){
   const f = ptFam(), k = ptKid(PT.sid); if(!k){ PT.sid = null; return ptChildren(); }
   const rows = [], now = Date.now();
-  k.enr.forEach(({cid})=>{ const c = classById(cid);
+  ptPlaces(k).forEach(({cid})=>{ const c = classById(cid); if(!c) return;
     ptSessions(cid).filter(iso=>ptDt(cid, iso) + ptMins(c)*60e3 > now).forEach(iso=>{
       const w = PT.swaps.find(w=>w.sid===k.ref && w.from===cid && w.fd===iso), when = ptWhenH(cid, iso);
-      rows.push({dt:ptDt(cid, iso), own:true, html: w ? (w.status==="booked"
+      rows.push({dt:ptDt(cid, iso), iso, own:true, html: w ? (w.status==="booked"
         ? `<button type="button" class="ptrow out" data-pt="manage|${w.id}"><span class="ptd"><s>${when}</s></span><span class="ptst">Swapped to ${esc(ptD(w.td))}</span></button>`
         : `<button type="button" class="ptrow out" data-pt="manage|${w.id}"><span class="ptd"><s>${when}</s></span><span class="ptst warn">Not coming · swap to book</span></button>`)
         : ptOpen(cid, iso) ? `<button type="button" class="ptrow" data-pt="swap|${esc(k.ref)}|${esc(cid)}|${iso}"><span class="ptd">${when}</span><span class="ptgo">Swap ›</span></button>`
@@ -178,19 +182,33 @@ function ptStudent(){
     });
   });
   PT.swaps.filter(w=>w.sid===k.ref && w.status==="booked" && w.to && classById(w.to) && ptDt(w.to, w.td) + ptMins(classById(w.to))*60e3 > now).forEach(w=>{
-    rows.push({dt:ptDt(w.to, w.td), html:`<button type="button" class="ptrow in" data-pt="manage|${w.id}"><span class="ptd">${ptWhenH(w.to, w.td)}</span><span class="ptst good">${w.fd?`Swapped from ${esc(ptD(w.fd))}`:"Swapped"}</span></button>`});
+    rows.push({dt:ptDt(w.to, w.td), iso:w.td, html:`<button type="button" class="ptrow in" data-pt="manage|${w.id}"><span class="ptd">${ptWhenH(w.to, w.td)}</span><span class="ptst good">${w.fd?`Swapped from ${esc(ptD(w.fd))}`:"Swapped"}</span></button>`});
   });
   rows.sort((a,b)=>a.dt-b.dt);
-  const ownRows = rows.filter(r=>r.own), cut = ownRows.length>4 ? ownRows[3].dt : Infinity, first = rows.filter(r=>r.dt<=cut),
-    more = rows.length - first.length, showAll = PT.all[k.ref] || more<=1, shown = showAll ? rows : first;
-  const owed = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed");
+  /* this half term and the next one only */
+  const bl = ptBlocks(), cur = ptCurBlock(bl), groups = [];
+  [cur, cur+1].forEach((i, n)=>{ const b = bl[i]; if(!b) return; const rs = rows.filter(r=>r.iso>=b.start && r.iso<=b.end); if(rs.length) groups.push({k:String(i), b, tag:n===0 && b.start<=ptToday() ? "This half term" : n===1 || cur<0 ? "Next half term" : "", rows:rs}); });
+  if(!bl.length) groups.push({k:"x", b:null, rows});
+  const dm = iso=>ptD(iso).replace(/^\S+ /,"");
+  if(PT.sblk && !groups.some(g=>g.k===PT.sblk)) PT.sblk = null;
+  const g = groups.find(x=>x.k===PT.sblk) || (groups.length===1 ? groups[0] : null);
+  const back = g && groups.length>1
+    ? `<button type="button" class="ptlink ptback" data-pt="sblk|">‹ Back</button>`
+    : `<button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>`;
+  let body;
+  if(!g){
+    body = `<div class="ptask">Which half term?</div><div class="ptlist ptsteps">${groups.map(x=>{ const n = x.rows.filter(r=>r.own).length;
+      return `<button type="button" class="ptopt ptstep" data-pt="sblk|${x.k}"><span class="ptot">${esc(x.b.name)}<span class="ptsub">${x.tag?`<b>${esc(x.tag)}</b>`:""}<span class="ptnw">${esc(dm(x.b.start))} – ${esc(dm(x.b.end))}</span></span></span><span class="ptsp">${n} class${n===1?"":"es"}</span><span class="ptchev">›</span></button>`; }).join("")}</div>`;
+  } else {
+    body = `${g.b?`<div class="ptcrumb"><span class="ptwhere">${esc(g.b.name)}</span></div>`:""}
+      <p class="small muted ptintro">Tap a class to swap it.</p>
+      <div class="ptlist">${g.rows.map(r=>r.html).join("")}</div>`;
+  }
   return ptTop("Class swaps") + `<div class="ptbody">
-    <button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>
+    ${back}
     <div class="ptsh"><div><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3><span class="small muted">${k.enr.map(x=>ptLblH(x.cid)).join(" · ")}</span></div>${ptUsedHtml(k.ref)}</div>
     ${ptBankH(k)}
-    <p class="small muted ptintro">Tap a class to swap it.</p>
-    <div class="ptlist">${shown.map(r=>r.html).join("")||'<p class="small muted">No more classes this term.</p>'}</div>
-    ${more>1?`<button type="button" class="ptlink ptmore" data-pt="all|${esc(k.ref)}">${showAll?"Show fewer":`Show all dates this term (${more} more)`}</button>`:""}</div>`;
+    ${groups.length ? body : '<p class="small muted">No more classes this term.</p>'}</div>`;
 }
 function viewPortal(){
   if(!PT) ptInit();
@@ -274,7 +292,7 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const dm = iso=>ptD(iso).replace(/^\S+ /,""), range = b=>`${dm(b.start)} – ${dm(b.end)}`; /* "02-Nov – 13-Dec" */
   let step, list;
   if(!g){ /* step 1: which half term */
-    step = 1; let curI = bl.findIndex(b=>b.start<=today && today<=b.end); if(curI<0){ const j = bl.findIndex(b=>b.start>today); curI = j<0 ? bl.length : j-1; } /* in half term: the coming block is "next" */
+    step = 1; const curI = ptCurBlock(bl); /* in half term: the coming block is "next" */
     list = groups.map(x=>{ const b = x.b, n = free(x.opts), now = b && b.start<=today && today<=b.end;
       const tag = !b ? "" : now ? "This half term" : curI+1===+x.k ? "Next half term" : "";
       return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?b.name:"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(tag)}</b>`:""}<span class="ptnw">${esc(range(b))}</span></span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
@@ -370,8 +388,9 @@ function ptClick(el){
     PT.fams = PT.fams.filter(x=>x.key!==f.key).concat([f]); PT.fam = f.key; PT._err = "";
     PT.sid = null; render(); window.scrollTo(0,0); return; } /* then "Select child" – one card for most, several for families */
   if(k==="logout"){ PT.fam = null; PT.sid = null; PT._q = ""; PT._err = ""; closeAllDialogs(); render(); return; }
-  if(k==="kids"){ PT.sid = null; render(); return; }
-  if(k==="kid"){ PT.sid = p[1]; render(); window.scrollTo(0,0); return; }
+  if(k==="kids"){ PT.sblk = null; PT.sid = null; render(); return; }
+  if(k==="sblk"){ PT.sblk = p[1]||null; render(); window.scrollTo(0,0); return; } /* child's page: pick a half term / back */
+  if(k==="kid"){ PT.sblk = null; PT.sid = p[1]; render(); window.scrollTo(0,0); return; }
   if(k==="all"){ PT.all[p[1]] = !PT.all[p[1]]; render(); return; }
   if(k==="swap"){ const kid = ptKid(p[1]); ptPickReset();
     if(ptUsed(kid.ref)>=PT_LIMIT){ ptDialog(`<h2>No swaps left</h2><p>${esc(ptFirst(kid.name))} has used both swaps this term. Please contact Carla if you need to miss this class.</p><div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
@@ -390,11 +409,11 @@ function ptClick(el){
       "Confirm swap", `do|${mode}|${sid}|${own}|${ref}|${cid}|${iso}`, `pback|${mode}|${sid}|${mode==="swap"?own:""}|${ref}`); return; }
   if(k==="do"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid);
     if(ptCount(cid, iso) >= ptMax(classById(cid)) || !ptOpen(cid, iso)){ toast("Sorry – that class is no longer available."); ptPicker(kid, mode, own, ref); return; }
-    if(mode==="swap") PT.swaps.push({id:"D"+PT.seq++, sid, eid:(kid.enr.find(x=>x.cid===own)||{}).eid, from:own, fd:ref, to:cid, td:iso, status:"booked"});
+    if(mode==="swap") PT.swaps.push({id:"D"+PT.seq++, sid, eid:ptEidOf(kid, own), from:own, fd:ref, to:cid, td:iso, status:"booked"});
     else Object.assign(PT.swaps.find(x=>x.id===ref), {to:cid, td:iso, status:"booked"});
     const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref), fromH = mode==="swap" ? ptWhenH(own, ref) : (w && w.fd ? ptWhenH(w.from, w.fd) : "The missed class");
     closeAllDialogs(); render(); ptCelebrate(fromH, ptWhenH(cid, iso)); return; } /* Chris, 24-Nov 22:12: a fun "Swap confirmed" pop-up + ding, then back to the child's classes */
-  if(k==="dolater"){ const kid = ptKid(p[1]); PT.swaps.push({id:"D"+PT.seq++, sid:kid.ref, eid:(kid.enr.find(x=>x.cid===p[2])||{}).eid, from:p[2], fd:p[3], to:"", td:"", status:"owed"});
+  if(k==="dolater"){ const kid = ptKid(p[1]); PT.swaps.push({id:"D"+PT.seq++, sid:kid.ref, eid:ptEidOf(kid, p[2]), from:p[2], fd:p[3], to:"", td:"", status:"owed"});
     closeAllDialogs(); render(); toast(`Swap banked for ${ptFirst(kid.name)}.`); return; }
   if(k==="undo"){ const w = PT.swaps.find(x=>x.id===p[1]), kid = ptKid(w.sid); ptConfirm(`Cancel this swap? <b>${esc(ptFirst(kid.name))}</b> will come to <b>${ptWhenH(w.from, w.fd)}</b> as usual.`, "Cancel swap", `doundo|${w.id}`, `manage|${w.id}`); return; }
   if(k==="doundo"){ const w = PT.swaps.find(x=>x.id===p[1]); PT.swaps = PT.swaps.filter(x=>x.id!==p[1]); closeAllDialogs(); render(); if(w) ptCancelPop(w); return; }

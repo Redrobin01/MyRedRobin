@@ -70,7 +70,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION       = 'bridge v14 (30-Nov-2026)';
+const VERSION       = 'bridge v15 (01-Dec-2026)';
 const TEST_DOMAIN   = '@redrobin.test';                                // test1@ … test4@ - made-up families for trying things out
 
 // ---------------- web entry points ----------------
@@ -115,7 +115,7 @@ function family_(p) {
   if (!fam && !isTest && email) { d = data_(true); fam = realFamily_(d, who); }   // v7: a new registration since the 5-minute store was made
   if (!fam) { if (email) failed_(); return { ok: false, error: code ? 'badcode' : 'notfound' }; }
   const myCode = code || codeFor_(who);
-  const used = {}; fam.kids.forEach(function (k) { k.enr.forEach(function (x) { used[x.cid] = 1; }); });
+  const used = {}; fam.kids.forEach(function (k) { k.enr.concat(k.next || []).forEach(function (x) { used[x.cid] = 1; }); });
   const groups = {}; Object.keys(used).forEach(function (cid) { groups[groupOf_(d.byId[cid])] = 1; });
   const refs = {}; fam.kids.forEach(function (k) { refs[k.ref] = 1; });
   const swaps = d.swaps.filter(function (w) { return refs[w.sid]; });
@@ -172,7 +172,7 @@ function pay_(d, fam) {
 
 function realFamily_(d, email) {
   const kids = d.students.filter(function (s) { return s.emails.indexOf(email) >= 0 && d.enrolByRef[s.ref]; })
-    .map(function (s) { return { ref: s.ref, name: s.name, adult: s.adult, enr: d.enrolByRef[s.ref], terms: Object.keys(d.termsByRef[s.ref] || {}), own: Object.keys(d.ownByRef[s.ref] || {}) }; })
+    .map(function (s) { return { ref: s.ref, name: s.name, adult: s.adult, enr: d.enrolByRef[s.ref], next: d.nextByRef[s.ref] || [], terms: Object.keys(d.termsByRef[s.ref] || {}), own: Object.keys(d.ownByRef[s.ref] || {}) }; })
     .sort(function (a, b) { return a.name.localeCompare(b.name); });
   if (!kids.length) return null;
   const adult = kids.every(function (k) { return k.adult; });
@@ -193,7 +193,8 @@ function testFamily_(d, email) {
   };
   const f = fams[email.split('@')[0]]; if (!f) return null;
   const kids = f[2].filter(function (k) { return k[1]; }).map(function (k, i) {
-    return { ref: 'T' + f[3] + i, name: k[0], adult: f[1], enr: [{ eid: 'TE' + f[3] + i, cid: k[1].ClassID }], terms: [d.term] };
+    const nx = d.all.filter(function (c) { return d.nextTerm && c.Term === d.nextTerm && c.Day === k[1].Day && c.Time === k[1].Time && c.Group === k[1].Group; })[0];   // v15: the same class next term
+    return { ref: 'T' + f[3] + i, name: k[0], adult: f[1], enr: [{ eid: 'TE' + f[3] + i, cid: k[1].ClassID }], next: nx ? [{ eid: 'TN' + f[3] + i, cid: nx.ClassID }] : [], terms: nx ? [d.term, d.nextTerm] : [d.term] };
   });
   return kids.length ? { label: f[0], adult: f[1], test: true, kids: kids } : null;
 }
@@ -248,9 +249,10 @@ function change_(p) {
     };
     const stamp = Utilities.formatDate(new Date(), 'Europe/London', 'dd-MMM-yyyy HH:mm');
     if (op === 'swap' || op === 'later') {
-      const kid = fam.kids.filter(function (k) { return k.enr.some(function (x) { return x.eid === p.eid; }); })[0];
+      const placesOf = function (k) { return k.enr.concat(k.next || []); };   // v15: this term's or next term's place
+      const kid = fam.kids.filter(function (k) { return placesOf(k).some(function (x) { return x.eid === p.eid; }); })[0];
       if (!kid) return fail('bad', 'That child isn\'t in this family.');
-      const enr = kid.enr.filter(function (x) { return x.eid === p.eid; })[0], from = enr.cid, fd = String(p.fd || '');
+      const enr = placesOf(kid).filter(function (x) { return x.eid === p.eid; })[0], from = enr.cid, fd = String(p.fd || '');
       if (p.from && p.from !== from) return fail('bad', 'That isn\'t their class.');
       if (!isSession(from, fd) || started(from, fd)) return fail('closed', 'That class has already started, so it can\'t be swapped.');
       if (d.allSwaps.some(function (w) { return w.eid === p.eid && w.fd === fd; })) return fail('dup', 'That class has already been swapped.');
@@ -320,7 +322,8 @@ function data_(fresh) {
     (sessions[s.ClassID] = sessions[s.ClassID] || []).push(day);
   });
   Object.keys(sessions).forEach(function (k) { sessions[k] = sessions[k].filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(); });
-  const base = {}, enrolByRef = {}, enrolById = {}, termsByRef = {}, ownByRef = {};
+  const base = {}, enrolByRef = {}, enrolById = {}, termsByRef = {}, ownByRef = {}, nextByRef = {};
+  const nextT = (carry[term] || {}).next || '';   // v15: next term's places too, so a family can swap ahead (Chris, 01-Dec)
   tab('Enrolments').forEach(function (e) {
     if (!byId[e.ClassID]) return;
     enrolById[e.EnrolmentID] = e;
@@ -329,7 +332,7 @@ function data_(fresh) {
     const ref = String(e.Ref || '').trim(); if (!ref) return;
     (termsByRef[ref] = termsByRef[ref] || {})[e.Term] = 1;
     (ownByRef[ref] = ownByRef[ref] || {})[e.ClassID] = 1;                                     // v11: their own classes in any term (not a swap target)                                   // terms they're active in: swaps can only go there
-    if (e.Term !== term) return;
+    if (e.Term !== term) { if (nextT && e.Term === nextT) (nextByRef[ref] = nextByRef[ref] || []).push({ eid: e.EnrolmentID, cid: e.ClassID }); return; }
     (enrolByRef[ref] = enrolByRef[ref] || []).push({ eid: e.EnrolmentID, cid: e.ClassID }); // who's in this term's classes
   });
   // swaps already in the Swaps tab (made by Carla from WhatsApp): they change the numbers, and the family's own are shown.
@@ -350,7 +353,7 @@ function data_(fresh) {
     if (w.cur || (booked && w.td >= today)) swaps.push(w);   // v6: last term's banked swaps are cleared
   });
   const paid = st.paid || {};   // v10: money paid per EnrolmentID
-  return { carry: carry, blocks: blocks, td: td, paid: paid, enrolById: enrolById, term: term, termEnd: termEnd, termDates: termDates, today: today, classes: classes, all: all, byId: byId, sessions: sessions, base: base, enrolByRef: enrolByRef, termsByRef: termsByRef, ownByRef: ownByRef, swaps: swaps, allSwaps: allSwaps, swapDelta: swapDelta, students: st.students };
+  return { carry: carry, blocks: blocks, td: td, paid: paid, enrolById: enrolById, term: term, termEnd: termEnd, termDates: termDates, today: today, classes: classes, all: all, byId: byId, sessions: sessions, base: base, enrolByRef: enrolByRef, termsByRef: termsByRef, ownByRef: ownByRef, swaps: swaps, allSwaps: allSwaps, swapDelta: swapDelta, students: st.students, nextByRef: nextByRef, nextTerm: nextT };
 }
 
 // Every student on the two registration forms, with the emails on their row. Columns are found by their heading.

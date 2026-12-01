@@ -200,3 +200,12 @@ button.ptopt:active{transform:scale(.98)}
 .ptdlg .ptday{margin-top:6px}
 .ptdlg .ptsub{font-size:.78rem}
 .ptnw{display:block;white-space:nowrap}
+/* child's page: half-term boxes and class rows with the same outline (Chris, 01-Dec 09:48) */
+.ptbody .ptlist{gap:12px}
+.ptbody .ptopt.ptstep{display:flex;width:100%;padding:8px 12px 8px 14px;font-size:1rem;border:2.5px solid #3b3b3b;border-left:6px solid var(--accent);border-radius:12px;background:#fff}
+.ptbody .ptrow{padding:9px 12px;border:2.5px solid #3b3b3b;border-radius:12px;background:#fff}
+.ptbody .ptrow.dim{border-color:#c9c4bb;background:#f6f5f2}
+.ptbody .ptrow.out{border-color:#9a958d}
+.ptbody .ptrow.in{border-color:var(--good)}
+.ptbody .ptask{margin-top:14px}
+.ptbody .ptcrumb{margin:12px 0 2px}

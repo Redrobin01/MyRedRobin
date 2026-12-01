@@ -233,11 +233,11 @@ function saving(){ return !CONFIG.demo && APP.data && !APP.data.family.test; }
 async function saveChange(el, k, p){
   let req, done;
   if(k==="do"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid);
-    if(mode==="swap"){ req = {op:"swap", eid:(kid.enr.find(x=>x.cid===own)||{}).eid, from:own, fd:ref, to:cid, td:iso}; }
+    if(mode==="swap"){ req = {op:"swap", eid:ptEidOf(kid, own), from:own, fd:ref, to:cid, td:iso}; }
     else req = {op:"book", id:ref, to:cid, td:iso};
     const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref), fromH = mode==="swap" ? ptWhenH(own, ref) : (w && w.fd ? ptWhenH(w.from, w.fd) : "The missed class"), toH = ptWhenH(cid, iso);
     done = ()=>ptCelebrate(fromH, toH); }
-  if(k==="dolater"){ const kid = ptKid(p[1]); req = {op:"later", eid:(kid.enr.find(x=>x.cid===p[2])||{}).eid, from:p[2], fd:p[3]}; done = ()=>toast(`Swap banked for ${ptFirst(kid.name)}.`); }
+  if(k==="dolater"){ const kid = ptKid(p[1]); req = {op:"later", eid:ptEidOf(kid, p[2]), from:p[2], fd:p[3]}; done = ()=>toast(`Swap banked for ${ptFirst(kid.name)}.`); }
   if(k==="doundo"){ const w = Object.assign({}, PT.swaps.find(x=>x.id===p[1])); req = {op:"cancel", id:p[1]}; done = ()=>ptCancelPop(w); }
   if(k==="dotoowed"){ const w = Object.assign({}, PT.swaps.find(x=>x.id===p[1])); req = {op:"toowed", id:p[1]}; done = ()=>ptToOwedPop(w); }
   const btns = [...document.querySelectorAll("#modal button")], label = el.textContent;
@@ -251,7 +251,7 @@ async function saveChange(el, k, p){
     refreshQuietly();
   }catch(e){ undoBusy(); toast("Couldn't connect – nothing was saved. Please check your internet and try again."); }
 }
-function refreshFrom(d){ if(!d || !d.ok) return; APP.gen = (APP.gen||0)+1; APP.stale = false; APP.pend = null; const sid = PT && PT.sid, all = PT && PT.all; useData(d); if(PT){ PT.sid = sid; PT.all = all || {}; } $("#main").innerHTML = viewPortal(); }
+function refreshFrom(d){ if(!d || !d.ok) return; APP.gen = (APP.gen||0)+1; APP.stale = false; APP.pend = null; const sid = PT && PT.sid, all = PT && PT.all, sblk = PT && PT.sblk; useData(d); if(PT){ PT.sid = sid; PT.all = all || {}; PT.sblk = sblk; } $("#main").innerHTML = viewPortal(); }
 async function refreshQuietly(){ try{ const d = await api({action:"family", code:APP.data.code}); refreshFrom(d); }catch(e){} }
 function rrClick(el){
   const k = el.dataset.rr;
