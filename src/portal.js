@@ -319,7 +319,7 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const nm = ptFirst(kid.name);
   const title = mode==="swap" ? `Swap ${nm}'s class on ${ptD(ref)}` : mode==="book" ? `Book ${nm}'s swap` : `Change ${nm}'s swap`;
   const sub = mode==="swap" ? (isFinite(PT_LIMIT) ? `${ptUsed(kid.ref)} of ${PT_LIMIT} swaps used this term` : "") : `Instead of ${w.fd?ptWhen(w.from, w.fd):"a missed class"}`;
-  const ask = step===1 ? "Which half term?" : step===2 ? "Which week?" : "Choose a class";
+  const ask = step===1 ? "Which half term?" : step===2 ? "Which week?" : "Which class?";
   ptDialog(`<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
     ${mode==="swap" && step===1?`<button type="button" class="btn ptlater" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}">Bank swap for future use</button><div class="ptor small muted">or choose a class to come to instead</div>`:""}
     ${step===1 || !opts.length ? ptCarryNote(own, PT._missed, opts, mode) : ""}
