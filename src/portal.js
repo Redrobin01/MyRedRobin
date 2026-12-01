@@ -162,7 +162,7 @@ function ptBankH(k){ /* "n banked swaps – book a class" on each child's own pa
   const ws = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed"), n = ws.length;
   const byIso = ws.map(w=>ptByOf(w.from, w.fd)).filter(Boolean).sort()[0] || ptTermEnd(), by = byIso ? ptD(byIso) : "the end of term"; /* the soonest one */
   /* a small yellow pill next to the name (Chris, 01-Dec 10:18: the big box was too dominant) */
-  return n ? `<button type="button" class="ptbpill go" data-pt="bankgo|${esc(k.ref)}"><b>${n} banked swap${n>1?"s":""} ›</b><span>Book by ${esc(by)}</span></button>`
+  return n ? `<button type="button" class="ptbpill go" data-pt="bankgo|${esc(k.ref)}"><b>${n} banked swap${n>1?"s":""} ›</b><span>Valid until ${esc(by)}</span></button>`
     : `<span class="ptbpill">0 banked swaps</span>`;
 }
 function ptPlaces(k){ return k.enr.concat(k.next||[]); } /* this term's places and next term's (bridge v15) */
@@ -266,7 +266,7 @@ function ptRules(){
     <li>Can't make a class? Swap to any other class with space – <b>this half term or next half term</b>.</li>
     <li>Children can go to <b>any other children's class</b>. Adults can go to <b>any other adult class</b>.</li>
     <!-- class maximums (children: students + 3 up to 17; adults 16) are not shown to families, only the spaces left (Chris, 25-Nov 09:25; children 17 on 29-Nov) -->
-    <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Your swap lasts until the end of the next half term. Your <b>Book by</b> date is shown on the app.</li></ul>
+    <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Your swap lasts until the end of the next half term. Your <b>Valid until</b> date (the last day you can come to a class with it) is shown on the app.</li></ul>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
 /* PICKER IN THREE STEPS (Chris, 01-Dec-2026): half term (e.g. Autumn Block Two / Spring Block One) › week beginning › the classes that week.
