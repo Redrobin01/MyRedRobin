@@ -216,3 +216,10 @@ button.ptopt:active{transform:scale(.98)}
   .dialog:has(.ptopts) .ptopts{max-height:none;overflow:visible}
   .dialog:has(.ptopts) .ptfoot{margin-top:auto;padding-top:10px}
 }
+/* child's page: name with a small banked-swaps pill beside it (Chris, 01-Dec 10:18) */
+.ptshb{align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+.ptshb .pth{font-family:"Nunito", var(--body);font-weight:800;font-size:1.35rem}
+.ptbpill{display:inline-flex;flex-direction:column;align-items:flex-end;padding:5px 12px;border-radius:999px;background:#fbe39a;color:#5b4300;font-family:"Nunito", var(--body);font-size:.82rem;font-weight:800;line-height:1.2;border:1.5px solid #e9c75a;white-space:nowrap}
+button.ptbpill{cursor:pointer;font:inherit;font-family:"Nunito", var(--body);font-size:.82rem;font-weight:800;border-radius:14px;background:#f9d65f;border-color:#d9ad2b;box-shadow:0 2px 6px rgba(160,120,0,.25)}
+button.ptbpill:active{transform:scale(.97)}
+.ptbpill span{font-size:.72rem;font-weight:700;opacity:.8}

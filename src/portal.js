@@ -161,8 +161,9 @@ function ptChildren(){
 function ptBankH(k){ /* "n banked swaps – book a class" on each child's own page (Chris, 26-Nov 09:50; moved from the first screen 10:20); stays with 0 */
   const ws = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed"), n = ws.length;
   const byIso = ws.map(w=>ptByOf(w.from, w.fd)).filter(Boolean).sort()[0] || ptTermEnd(), by = byIso ? ptD(byIso) : "the end of term"; /* the soonest one */
-  return n ? `<div class="ptbanks"><button type="button" class="ptbank" data-pt="bankgo|${esc(k.ref)}"><span class="ptbt"><b>${n} banked swap${n>1?"s":""} – book extra class</b><span>Book by ${esc(by)}</span></span><span class="ptbgo">›</span></button></div>`
-    : `<div class="ptbanks"><div class="ptbank zero"><span class="ptbt"><b>0 banked swaps</b></span></div></div>`;
+  /* a small yellow pill next to the name (Chris, 01-Dec 10:18: the big box was too dominant) */
+  return n ? `<button type="button" class="ptbpill go" data-pt="bankgo|${esc(k.ref)}"><b>${n} banked swap${n>1?"s":""} · Book ›</b><span>by ${esc(by)}</span></button>`
+    : `<span class="ptbpill">0 banked swaps</span>`;
 }
 function ptPlaces(k){ return k.enr.concat(k.next||[]); } /* this term's places and next term's (bridge v15) */
 function ptEidOf(k, cid){ return (ptPlaces(k).find(x=>x.cid===cid)||{}).eid; }
@@ -206,8 +207,7 @@ function ptStudent(){
   }
   return ptTop("Class swaps") + `<div class="ptbody">
     ${back}
-    <div class="ptsh"><div><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3><span class="small muted">${k.enr.map(x=>ptLblH(x.cid)).join(" · ")}</span></div>${ptUsedHtml(k.ref)}</div>
-    ${ptBankH(k)}
+    <div class="ptsh ptshb"><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3>${ptBankH(k)}${ptUsedHtml(k.ref)}</div>
     ${groups.length ? body : '<p class="small muted">No more classes this term.</p>'}</div>`;
 }
 function viewPortal(){
