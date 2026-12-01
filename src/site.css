@@ -253,3 +253,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptshb .ptbpill span{font-size:.7rem}
 /* banked-swaps box (0 or more) shifted slightly left so its words read in line with the name (Chris, 01-Dec 11:00) */
 .ptshb .ptbpill, .ptshb button.ptbpill{margin-left:-6px}
+/* child's page, classes in a half term: space under the banked box; half-term name as a plain heading, not a pill (Chris, 01-Dec 11:14) */
+.ptbody .ptcrumb{margin:44px 0 0}
+.ptbody .ptwhere{background:none;padding:0;border-radius:0;color:var(--ink);font-size:1rem;font-weight:800}
+.ptbody .ptintro{margin:2px 0 12px}
