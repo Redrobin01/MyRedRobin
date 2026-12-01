@@ -800,13 +800,26 @@ button.ptopt:active{transform:scale(.98)}
 /* 30-Nov-2026: shown while the remembered classes are being refreshed */
 .rrupd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;background:#fff;color:#58534c;border:1.5px solid #222;border-radius:999px;padding:6px 14px;font:600 .8rem/1.2 "Nunito",var(--body);box-shadow:0 6px 18px rgba(0,0,0,.15);white-space:nowrap}
 
+/* picker in three steps (01-Dec-2026): half term › week beginning › classes */
+.ptask{font-family:"Nunito", var(--body);font-weight:800;font-size:1rem;color:var(--ink);margin:12px 0 6px}
+.ptopt.ptstep{align-items:center}
+.ptopt.ptstep .ptot{flex:1;min-width:0}
+.ptsub{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:2px}
+.ptsub b{color:var(--teal-ink);font-weight:800}
+.ptchev{font-size:1.4rem;line-height:1;color:var(--muted);margin-left:2px}
+.ptopt.ptstep.none{opacity:.7}
+.ptopt.ptstep.none .ptsp{color:var(--muted);background:#e9e6e0}
+.ptcrumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 0}
+.ptcrumb .ptback{margin:0}
+.ptwhere{font-family:"Nunito", var(--body);font-weight:800;font-size:.9rem;color:var(--teal-ink);background:var(--teal-soft);padding:4px 12px;border-radius:999px}
+
 </style>
 </head>
 <body class="parentmode">
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.16", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.17", "demo": false};
 </script>
 <script>
 
@@ -1062,25 +1075,59 @@ function ptRules(){
     <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Your swap lasts until the end of the next half term. Your <b>Book by</b> date is shown on the app.</li></ul>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
+/* PICKER IN THREE STEPS (Chris, 01-Dec-2026): half term (e.g. Autumn Block Two / Spring Block One) › week beginning › the classes that week.
+   PT._pk = {blk, wk}: where the family is in the steps (kept when they go Back from Check and confirm). */
+function ptMonday(iso){ const d = isoDate(iso); d.setDate(d.getDate() - (d.getDay()+6)%7); return toIso(d); }
+function ptBlocks(){ const d = typeof APP!=="undefined" && APP.data, bl = (d && d.blocks) || [], seen = {};
+  return bl.map(b=>{ const m = String(b.term).match(/(Autumn|Spring|Summer)/i), t = m ? m[1][0].toUpperCase()+m[1].slice(1).toLowerCase() : String(b.term), n = seen[b.term] = (seen[b.term]||0)+1;
+    return {...b, name:`${t} ${n===1?"Block One":n===2?"Block Two":"Block "+n}`}; }); }
+function ptPickReset(){ PT._pk = {blk:null, wk:null}; PT._more = false; }
 function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" / "change" (ref = swap id) */
   const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref);
   const own = mode==="swap" ? cid : w.from;
   PT._missed = mode==="swap" ? ref : (w.fd || "");
   const opts = ptOptions(kid, own, mode==="change" ? w.to+"|"+w.td : "");
-  const limit = PT._more ? opts.length : Math.min(opts.length, 12);
-  let prev = ""; const list = opts.slice(0, limit).map(o=>{ const day = ptD(o.iso), c = classById(o.cid), hd = day!==prev ? `<div class="ptday">${esc(day)}</div>` : ""; prev = day;
-    const lbl = `<span class="ptot">${esc(ptD(o.iso))} · ${esc(ptTime(c))}${ptLenH(o.cid)}</span>`;
-    return hd + (o.spaces>0
-      ? `<button type="button" class="ptopt" data-pt="pick|${mode}|${esc(kid.ref)}|${esc(own)}|${esc(ref)}|${esc(o.cid)}|${o.iso}">${lbl}<span class="ptsp">${o.spaces} space${o.spaces>1?"s":""}</span></button>`
-      : `<div class="ptopt full">${lbl}<span class="ptsp">Full</span></div>`); }).join("");
+  const pk = PT._pk || (PT._pk = {blk:null, wk:null}), base = `${mode}|${esc(kid.ref)}|${esc(cid||"")}|${esc(ref)}`;
+  /* group the classes by half term, then by week (Monday) */
+  const bl = ptBlocks(), today = ptToday(), blkOf = iso=>{ const i = bl.findIndex(b=>b.start<=iso && iso<=b.end); return i<0 ? "x" : String(i); };
+  const groups = []; opts.forEach(o=>{ const k = blkOf(o.iso); let g = groups.find(x=>x.k===k); if(!g) groups.push(g = {k, b:bl[+k], opts:[]}); g.opts.push(o); });
+  if(pk.blk!==null && !groups.some(g=>g.k===pk.blk)) pk.blk = pk.wk = null;
+  const blk = pk.blk!==null ? pk.blk : groups.length===1 ? groups[0].k : null; /* only one half term with classes: straight to its weeks */
+  const g = groups.find(x=>x.k===blk);
+  const free = os=>os.filter(o=>o.spaces>0).length, pill = n=>n ? `<span class="ptsp">${n} class${n>1?"es":""}</span>` : `<span class="ptsp">Full</span>`;
+  const dm = iso=>ptD(iso).replace(/^\S+ /,""), range = b=>`${dm(b.start)} – ${dm(b.end)}`; /* "02-Nov – 13-Dec" */
+  let step, list;
+  if(!g){ /* step 1: which half term */
+    step = 1; let curI = bl.findIndex(b=>b.start<=today && today<=b.end); if(curI<0){ const j = bl.findIndex(b=>b.start>today); curI = j<0 ? bl.length : j-1; } /* in half term: the coming block is "next" */
+    list = groups.map(x=>{ const b = x.b, n = free(x.opts), now = b && b.start<=today && today<=b.end;
+      const tag = !b ? "" : now ? "This half term" : curI+1===+x.k ? "Next half term" : "";
+      return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?b.name:"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(tag)}</b> · `:""}${esc(range(b))}</span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
+  } else {
+    const weeks = []; g.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = weeks.find(y=>y.m===m); if(!x) weeks.push(x = {m, opts:[]}); x.opts.push(o); });
+    const wk = pk.wk && weeks.some(x=>x.m===pk.wk) ? pk.wk : weeks.length===1 ? weeks[0].m : null, x = weeks.find(y=>y.m===wk);
+    if(!x){ /* step 2: which week */
+      step = 2;
+      list = weeks.map(y=>{ const n = free(y.opts); return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${g.k}|${y.m}|${base}"><span class="ptot">Week beginning ${esc(dm(y.m))}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
+    } else { /* step 3: the classes that week, by day */
+      step = 3; let prev = "";
+      list = x.opts.map(o=>{ const day = ptD(o.iso), c = classById(o.cid), hd = day!==prev ? `<div class="ptday">${esc(day)}</div>` : ""; prev = day;
+        const lbl = `<span class="ptot">${esc(ptTime(c))}${ptLenH(o.cid)}</span>`;
+        return hd + (o.spaces>0
+          ? `<button type="button" class="ptopt" data-pt="pick|${mode}|${esc(kid.ref)}|${esc(own)}|${esc(ref)}|${esc(o.cid)}|${o.iso}">${lbl}<span class="ptsp">${o.spaces} space${o.spaces>1?"s":""}</span></button>`
+          : `<div class="ptopt full">${lbl}<span class="ptsp">Full</span></div>`); }).join("");
+    }
+    var crumb = `<div class="ptcrumb">${groups.length>1 || step===3 && weeks.length>1 ? `<button type="button" class="ptlink ptback" data-pt="pnav|${step===3 && weeks.length>1 ? g.k : ""}||${base}">‹ Back</button>` : ""}<span class="ptwhere">${esc(g.b?g.b.name:"Other dates")}${step===3?` · w/b ${esc(dm(x.m))}`:""}</span></div>`;
+  }
   const nm = ptFirst(kid.name);
   const title = mode==="swap" ? `Swap ${nm}'s class on ${ptD(ref)}` : mode==="book" ? `Book ${nm}'s swap` : `Change ${nm}'s swap`;
   const sub = mode==="swap" ? (isFinite(PT_LIMIT) ? `${ptUsed(kid.ref)} of ${PT_LIMIT} swaps used this term` : "") : `Instead of ${w.fd?ptWhen(w.from, w.fd):"a missed class"}`;
+  const ask = step===1 ? "Which half term?" : step===2 ? "Which week?" : "Choose a class";
   ptDialog(`<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
-    ${mode==="swap"?`<button type="button" class="btn ptlater" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}">Bank swap for future use</button><div class="ptor small muted">or choose a class to come to instead</div>`:""}
-    ${ptCarryNote(own, PT._missed, opts, mode)}
-    <div class="ptopts">${list||'<p class="muted">No classes with space left.</p>'}</div>
-    ${opts.length>limit?`<button type="button" class="ptlink" data-pt="more|${mode}|${esc(kid.ref)}|${esc(cid||"")}|${esc(ref)}" style="margin-top:8px">Show later dates (${opts.length-limit} more)</button>`:""}
+    ${mode==="swap" && step===1?`<button type="button" class="btn ptlater" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}">Bank swap for future use</button><div class="ptor small muted">or choose a class to come to instead</div>`:""}
+    ${step===1 || !opts.length ? ptCarryNote(own, PT._missed, opts, mode) : ""}
+    ${step>1 && typeof crumb!=="undefined" ? crumb : ""}
+    ${opts.length ? `<div class="ptask">${ask}</div>` : ""}
+    <div class="ptopts ptst${step}">${list||'<p class="muted">No classes with space left.</p>'}</div>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
 function ptDing(){ /* a soft two-note chime, made in the browser (no sound file); silently skipped if sound isn't allowed */
@@ -1146,19 +1193,21 @@ function ptClick(el){
   if(k==="kids"){ PT.sid = null; render(); return; }
   if(k==="kid"){ PT.sid = p[1]; render(); window.scrollTo(0,0); return; }
   if(k==="all"){ PT.all[p[1]] = !PT.all[p[1]]; render(); return; }
-  if(k==="swap"){ const kid = ptKid(p[1]); PT._more = false;
+  if(k==="swap"){ const kid = ptKid(p[1]); ptPickReset();
     if(ptUsed(kid.ref)>=PT_LIMIT){ ptDialog(`<h2>No swaps left</h2><p>${esc(ptFirst(kid.name))} has used both swaps this term. Please contact Carla if you need to miss this class.</p><div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
     ptPicker(kid, "swap", p[2], p[3]); return; }
+  if(k==="pnav"){ const [ , blk, wk, mode, sid, cid, ref] = p; PT._pk = {blk: blk===""?null:blk, wk: wk||null}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* move between the picker's steps */
+  if(k==="pback"){ const [ , mode, sid, cid, ref] = p; ptPicker(ptKid(sid), mode, cid, ref); return; } /* Back from Check and confirm: same step as before */
   if(k==="more"){ PT._more = true; ptPicker(ptKid(p[2]), p[1], p[3], p[4]); return; }
   if(k==="manage"){ ptManage(PT.swaps.find(w=>w.id===p[1])); return; }
   if(k==="bankgo"){ const ws = PT.swaps.filter(w=>w.sid===p[1] && w.status==="owed").sort((a,b)=>String(a.fd).localeCompare(String(b.fd)));
-    if(!ws.length) return; PT.sid = p[1]; render(); PT._more = false; ptPicker(ptKid(p[1]), "book", ws[0].from, ws[0].id); return; } /* oldest banked swap first */
-  if(k==="book"||k==="change"){ const w = PT.swaps.find(x=>x.id===p[1]); PT._more = false; ptPicker(ptKid(w.sid), k, w.from, w.id); return; }
-  if(k==="later"){ const kid = ptKid(p[1]); ptConfirm(`<b>${esc(ptFirst(kid.name))}</b> won't come on <b>${ptWhenH(p[2], p[3])}</b>. The swap will be banked – book a class for it any time up to ${esc(ptByWhenOf(p[2], p[3]))}.${isFinite(PT_LIMIT)?`<br><span class="small muted">This uses ${ptUsed(kid.ref)+1} of ${PT_LIMIT} swaps this term.</span>`:""}`, "Confirm", `dolater|${kid.ref}|${p[2]}|${p[3]}`, `swap|${kid.ref}|${p[2]}|${p[3]}`); return; }
+    if(!ws.length) return; PT.sid = p[1]; render(); ptPickReset(); ptPicker(ptKid(p[1]), "book", ws[0].from, ws[0].id); return; } /* oldest banked swap first */
+  if(k==="book"||k==="change"){ const w = PT.swaps.find(x=>x.id===p[1]); ptPickReset(); ptPicker(ptKid(w.sid), k, w.from, w.id); return; }
+  if(k==="later"){ const kid = ptKid(p[1]); ptConfirm(`<b>${esc(ptFirst(kid.name))}</b> won't come on <b>${ptWhenH(p[2], p[3])}</b>. The swap will be banked – book a class for it any time up to ${esc(ptByWhenOf(p[2], p[3]))}.${isFinite(PT_LIMIT)?`<br><span class="small muted">This uses ${ptUsed(kid.ref)+1} of ${PT_LIMIT} swaps this term.</span>`:""}`, "Confirm", `dolater|${kid.ref}|${p[2]}|${p[3]}`, `pback|swap|${kid.ref}|${p[2]}|${p[3]}`); return; }
   if(k==="pick"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid), w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref);
     const from = mode==="swap" ? ptWhen(own, ref) : (w.fd ? ptWhen(w.from, w.fd) : "the missed class");
     ptConfirm(`<b>${esc(ptFirst(kid.name))}</b> will come to <b>${ptWhenH(cid, iso)}</b> instead of <b>${esc(from)}</b>.${mode==="swap" && isFinite(PT_LIMIT)?`<br><span class="small muted">This uses ${ptUsed(kid.ref)+1} of ${PT_LIMIT} swaps this term.</span>`:""}`,
-      "Confirm swap", `do|${mode}|${sid}|${own}|${ref}|${cid}|${iso}`, mode==="swap" ? `swap|${sid}|${own}|${ref}` : `${mode}|${ref}`); return; }
+      "Confirm swap", `do|${mode}|${sid}|${own}|${ref}|${cid}|${iso}`, `pback|${mode}|${sid}|${mode==="swap"?own:""}|${ref}`); return; }
   if(k==="do"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid);
     if(ptCount(cid, iso) >= ptMax(classById(cid)) || !ptOpen(cid, iso)){ toast("Sorry – that class is no longer available."); ptPicker(kid, mode, own, ref); return; }
     if(mode==="swap") PT.swaps.push({id:"D"+PT.seq++, sid, eid:(kid.enr.find(x=>x.cid===own)||{}).eid, from:own, fd:ref, to:cid, td:iso, status:"booked"});

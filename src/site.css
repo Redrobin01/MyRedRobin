@@ -179,3 +179,16 @@ button.ptopt:active{transform:scale(.98)}
 }
 /* 30-Nov-2026: shown while the remembered classes are being refreshed */
 .rrupd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;background:#fff;color:#58534c;border:1.5px solid #222;border-radius:999px;padding:6px 14px;font:600 .8rem/1.2 "Nunito",var(--body);box-shadow:0 6px 18px rgba(0,0,0,.15);white-space:nowrap}
+
+/* picker in three steps (01-Dec-2026): half term › week beginning › classes */
+.ptask{font-family:"Nunito", var(--body);font-weight:800;font-size:1rem;color:var(--ink);margin:12px 0 6px}
+.ptopt.ptstep{align-items:center}
+.ptopt.ptstep .ptot{flex:1;min-width:0}
+.ptsub{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:2px}
+.ptsub b{color:var(--teal-ink);font-weight:800}
+.ptchev{font-size:1.4rem;line-height:1;color:var(--muted);margin-left:2px}
+.ptopt.ptstep.none{opacity:.7}
+.ptopt.ptstep.none .ptsp{color:var(--muted);background:#e9e6e0}
+.ptcrumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 0}
+.ptcrumb .ptback{margin:0}
+.ptwhere{font-family:"Nunito", var(--body);font-weight:800;font-size:.9rem;color:var(--teal-ink);background:var(--teal-soft);padding:4px 12px;border-radius:999px}
