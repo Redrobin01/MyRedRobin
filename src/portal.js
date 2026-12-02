@@ -229,10 +229,10 @@ function ptTermDates(){ /* term dates from the TermDates tab (sent by the bridge
   const body = list.length ? list.map(t=>{ const rows = [];
       if(t.halfStart && t.halfEnd){
         const end1 = add(t.halfStart, -1), start2 = add(t.halfEnd, 1);
-        rows.push(row("Block One", `${long(t.start)} – ${long(end1)}${weeks(t.start, end1)}`));
+        rows.push(row("Half Term 1", `${long(t.start)} – ${long(end1)}${weeks(t.start, end1)}`));
         (t.daysOff||[]).filter(d=>d<t.halfStart).forEach(d=>rows.push(row("Bank Holiday Closure", long(d))));
-        rows.push(row("Half Term", `${long(t.halfStart)} – ${long(t.halfEnd)}`));
-        rows.push(row("Block Two", `${long(start2)} – ${long(t.end)}${weeks(start2, t.end)}`));
+        rows.push(row("Half Term Break", `${long(t.halfStart)} – ${long(t.halfEnd)}`));
+        rows.push(row("Half Term 2", `${long(start2)} – ${long(t.end)}${weeks(start2, t.end)}`));
         (t.daysOff||[]).filter(d=>d>t.halfEnd).forEach(d=>rows.push(row("Bank Holiday Closure", long(d))));
       } else { rows.push(row("Term", `${long(t.start)} – ${long(t.end)}`)); (t.daysOff||[]).forEach(d=>rows.push(row("Bank Holiday Closure", long(d)))); }
       return `<div class="tdterm"><h3>${esc(name(t))}</h3>${rows.join("")}</div>`; }).join("")
@@ -252,11 +252,11 @@ function ptPaid(){ /* "Have I paid?" (Chris, 27-Nov – from the adult testers):
     const sk = x.skip>0 && x.toPay-x.skip>0.005 ? `<div class="pyd pysk">Or ${gbp(x.toPay-x.skip)} if you're taking your free skip this term.</div>` : ""; /* adults: one free skip a term (Chris, 27-Nov 21:00) */
     const usedSkip = x.skip>0 && x.paid<x.fee-0.005 && x.paid>=x.fee-x.skip-0.005; /* adults who paid one class less have used their skip (Chris, 21:03) */
     const line = x.status==="paid" ? `<div class="pyst good">✓ Fully paid for ${esc(season)} Term${usedSkip?` <span class="pysk2">(${esc(season)} term skip used)</span>`:""}</div><div class="pyd">${gbp(x.paid)} paid</div>`
-      : x.status==="half" ? `<div class="pyst good">✓ Block One paid</div><div class="pyd">${gbp(x.paid)} paid. Block Two${b2?` (from ${esc(long(b2))})`:""}: <b>${gbp(x.toPay)}</b> to pay.</div>${sk}`
+      : x.status==="half" ? `<div class="pyst good">✓ Half Term 1 paid</div><div class="pyd">${gbp(x.paid)} paid. Half Term 2${b2?` (from ${esc(long(b2))})`:""}: <b>${gbp(x.toPay)}</b> to pay.</div>${sk}`
       : `<div class="pyst bad">${gbp(x.toPay)} still to pay</div><div class="pyd">${x.paid>0?`Paid ${gbp(x.paid)} of ${gbp(x.fee)}`:`Term fee ${gbp(x.fee)} – nothing paid yet`}</div>${sk}`;
     return `<div class="pycard"><div class="pyh"><b>${esc(nm)}</b><span>${ptLblH(x.cid)}</span></div>${line}</div>`; }).join("");
   const owe = list.filter(x=>x.status==="owing").reduce((n,x)=>n+x.toPay, 0), later = list.filter(x=>x.status==="half").reduce((n,x)=>n+x.toPay, 0);
-  const total = list.length>1 ? `<div class="pytot ${owe?"bad":"good"}"><div>${owe ? `Family total still to pay: <b>${gbp(owe)}</b>` : "✓ All paid up for now"}</div>${later?`<span>Plus ${gbp(later)} for Block Two</span>`:""}</div>` : "";
+  const total = list.length>1 ? `<div class="pytot ${owe?"bad":"good"}"><div>${owe ? `Family total still to pay: <b>${gbp(owe)}</b>` : "✓ All paid up for now"}</div>${later?`<span>Plus ${gbp(later)} for Half Term 2</span>`:""}</div>` : "";
   ptDialog(`<h2>Have I paid?</h2><p class="pyterm">${esc(termName)}</p>${cards || '<p class="muted">Nothing to show for this term.</p>'}${total}
     <p class="small muted pynote">Paid in the last few days? It can take a little while to show here. Any questions, please contact Carla.</p>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
@@ -274,7 +274,7 @@ function ptRules(){
 function ptMonday(iso){ const d = isoDate(iso); d.setDate(d.getDate() - (d.getDay()+6)%7); return toIso(d); }
 function ptBlocks(){ const d = typeof APP!=="undefined" && APP.data, bl = (d && d.blocks) || [], seen = {};
   return bl.map(b=>{ const m = String(b.term).match(/(Autumn|Spring|Summer)/i), t = m ? m[1][0].toUpperCase()+m[1].slice(1).toLowerCase() : String(b.term), n = seen[b.term] = (seen[b.term]||0)+1;
-    return {...b, name:`${t} ${n===1?"Block One":n===2?"Block Two":"Block "+n}`}; }); }
+    return {...b, name:`${t} Half Term ${n}`}; }); }
 function ptPickReset(){ PT._pk = {blk:null, wk:null}; PT._more = false; }
 function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" / "change" (ref = swap id) */
   const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref);
