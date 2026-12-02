@@ -891,7 +891,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.07", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.08", "demo": false};
 </script>
 <script>
 
@@ -1056,7 +1056,7 @@ function ptChildren(){
 }
 function ptBankH(k){ /* "n banked swaps – book a class" on each child's own page (Chris, 26-Nov 09:50; moved from the first screen 10:20); stays with 0 */
   const ws = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed"), n = ws.length;
-  const byIso = ws.map(w=>ptByOf(w.from, w.fd)).filter(Boolean).sort()[0] || ptTermEnd(), by = byIso ? ptD(byIso) : "the end of term"; /* the soonest one */
+  const byIso = ws.map(w=>ptByOf(w.from, w.fd||w.wd)).filter(Boolean).sort()[0] || ptTermEnd(), by = byIso ? ptD(byIso) : "the end of term"; /* the soonest one */
   /* a small yellow pill next to the name (Chris, 01-Dec 10:18: the big box was too dominant) */
   return n ? `<button type="button" class="ptbpill go" data-pt="bankgo|${esc(k.ref)}"><b>${n} banked swap${n>1?"s":""} ›</b><span>Valid until ${esc(by)}</span></button>`
     : `<span class="ptbpill">0 banked swaps</span>`;
@@ -1175,7 +1175,7 @@ function ptPickReset(){ PT._pk = {blk:null, wk:null}; PT._more = false; }
 function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" / "change" (ref = swap id) */
   const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref);
   const own = mode==="swap" ? cid : w.from;
-  PT._missed = mode==="swap" ? ref : (w.fd || "");
+  PT._missed = mode==="swap" ? ref : (w.fd || w.wd || ""); /* wd: banked with no missed date – counts from the day it was banked (bridge v16) */
   const opts = ptOptions(kid, own, mode==="change" ? w.to+"|"+w.td : "");
   const pk = PT._pk || (PT._pk = {blk:null, wk:null}), base = `${mode}|${esc(kid.ref)}|${esc(cid||"")}|${esc(ref)}`;
   /* group the classes by half term, then by week (Monday) */
@@ -1268,7 +1268,7 @@ function ptManage(w){
   ptDialog(`<h2>${esc(nm)}'s swap</h2>
     <div class="ptsum"><div><span class="small muted">Not coming</span><br><b>${w.fd?ptWhenH(w.from, w.fd):"A missed class"}</b></div>
       <div><span class="small muted">Coming instead</span><br><b>${w.status==="booked"&&toC?ptWhenH(w.to, w.td):'<span style="color:var(--warn)">Not booked yet</span>'}</b></div></div>
-    ${w.status==="owed"?`<p class="small muted">Book the swap any time up to ${esc(ptByWhenOf(w.from, w.fd))}.</p>`:""}
+    ${w.status==="owed"?`<p class="small muted">Book the swap any time up to ${esc(ptByWhenOf(w.from, w.fd||w.wd))}.</p>`:""}
     ${btns.length?`<div class="ptbtns">${btns.join("")}</div>`:'<p class="small muted">It is too late to change this swap.</p>'}
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
@@ -1316,7 +1316,7 @@ function ptClick(el){
     closeAllDialogs(); render(); toast(`Swap banked for ${ptFirst(kid.name)}.`); return; }
   if(k==="undo"){ const w = PT.swaps.find(x=>x.id===p[1]), kid = ptKid(w.sid); ptConfirm(`Cancel this swap? <b>${esc(ptFirst(kid.name))}</b> will come to <b>${ptWhenH(w.from, w.fd)}</b> as usual.`, "Cancel swap", `doundo|${w.id}`, `manage|${w.id}`); return; }
   if(k==="doundo"){ const w = PT.swaps.find(x=>x.id===p[1]); PT.swaps = PT.swaps.filter(x=>x.id!==p[1]); closeAllDialogs(); render(); if(w) ptCancelPop(w); return; }
-  if(k==="toowed"){ const w = PT.swaps.find(x=>x.id===p[1]); ptConfirm(`Cancel the class on <b>${ptWhenH(w.to, w.td)}</b>? It goes back to a banked swap you can book any time up to ${esc(ptByWhenOf(w.from, w.fd))}.`, "Cancel class", `dotoowed|${w.id}`, `manage|${w.id}`); return; }
+  if(k==="toowed"){ const w = PT.swaps.find(x=>x.id===p[1]); ptConfirm(`Cancel the class on <b>${ptWhenH(w.to, w.td)}</b>? It goes back to a banked swap you can book any time up to ${esc(ptByWhenOf(w.from, w.fd||w.wd))}.`, "Cancel class", `dotoowed|${w.id}`, `manage|${w.id}`); return; }
   if(k==="dotoowed"){ const w = PT.swaps.find(x=>x.id===p[1]), was = Object.assign({}, w); Object.assign(w, {to:"", td:"", status:"owed"}); closeAllDialogs(); render(); ptToOwedPop(was); return; }
 }
 

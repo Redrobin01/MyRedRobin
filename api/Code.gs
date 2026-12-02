@@ -70,7 +70,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION       = 'bridge v15 (01-Dec-2026)';
+const VERSION       = 'bridge v16 (02-Dec-2026)';
 const TEST_DOMAIN   = '@redrobin.test';                                // test1@ … test4@ - made-up families for trying things out
 
 // ---------------- web entry points ----------------
@@ -193,7 +193,10 @@ function testFamily_(d, email) {
   };
   const f = fams[email.split('@')[0]]; if (!f) return null;
   const kids = f[2].filter(function (k) { return k[1]; }).map(function (k, i) {
-    const nx = d.all.filter(function (c) { return d.nextTerm && c.Term === d.nextTerm && c.Day === k[1].Day && c.Time === k[1].Time && c.Group === k[1].Group; })[0];   // v15: the same class next term
+    const nx = d.all.filter(function (c) { return d.nextTerm && c.Term === d.nextTerm && c.Day === k[1].Day && c.Time === k[1].Time && c.Group === k[1].Group; })[0];   // v16 (02-Dec-2026): BANKED SWAPS WITH NO MISSED DATE (Chris, 08:10). Carla banks swaps families say they already have
+//   (from before the app) in the Rocker with the missed date "Not known" (FromDate blank). Families see them and can book
+//   (and later change) a class with them; the window (this half term or the next) counts from the day it was banked (Created).
+// v15: the same class next term
     return { ref: 'T' + f[3] + i, name: k[0], adult: f[1], enr: [{ eid: 'TE' + f[3] + i, cid: k[1].ClassID }], next: nx ? [{ eid: 'TN' + f[3] + i, cid: nx.ClassID }] : [], terms: nx ? [d.term, d.nextTerm] : [d.term] };
   });
   return kids.length ? { label: f[0], adult: f[1], test: true, kids: kids } : null;
@@ -264,7 +267,7 @@ function change_(p) {
       const kid = kids[String(w.Ref).trim()], fd = iso_(w.FromDate), td = iso_(w.ToDate);
       if (op === 'book') {
         if (/^booked/i.test(w.Status) && td && started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be changed.');
-        const why = checkTarget(kid, w.FromClass, fd, p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why);
+        const why = checkTarget(kid, w.FromClass, fd || iso_(w.Created), p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why);
         sh.getRange(w._row, 8, 1, 4).setValues([[p.to, ukDate_(p.td), 'Booked', noteAdd_(w.Note, 'changed in the app ' + stamp)]]);
       } else if (op === 'toowed') {
         if (!/^booked/i.test(w.Status) || started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be cancelled.');
@@ -345,7 +348,8 @@ function data_(fresh) {
     if (!booked && !owed) return; if (booked && !byId[r.ToClass]) return;
     const w = { id: 'R' + r.SwapID, eid: r.EnrolmentID, sid: String(e.Ref).trim(), from: r.FromClass, fd: iso_(r.FromDate) || '',
       to: booked ? r.ToClass : '', td: booked ? (iso_(r.ToDate) || '') : '', status: booked ? 'booked' : 'owed', real: true, cur: e.Term === term };
-    const win = window_(blocks, w.fd); w.by = win ? win.by : '';                                  // v13: usable up to the end of the next half term
+    w.wd = w.fd || iso_(r.Created);                                                                // v16: a banked swap with no missed date counts from the day it was banked
+    const win = window_(blocks, w.wd); w.by = win ? win.by : '';                                  // v13: usable up to the end of the next half term
     if (!w.cur && owed && w.by && w.by >= today) w.cur = true;                                     // ...so a banked one is kept until then
     allSwaps.push(w);
     if (booked) swapDelta[w.to + '|' + w.td] = (swapDelta[w.to + '|' + w.td] || 0) + 1;
