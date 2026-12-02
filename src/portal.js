@@ -199,7 +199,7 @@ function ptStudent(){
   let body;
   if(!g){
     body = `<div class="ptask">Find a class to swap from below</div><div class="ptlist ptsteps">${groups.map(x=>{ const n = x.rows.filter(r=>r.own).length;
-      return `<button type="button" class="ptopt ptstep" data-pt="sblk|${x.k}"><span class="ptot">${esc(x.b.name)}<span class="ptsub">${x.tag?`<b>${esc(x.tag)}</b>`:""}<span class="ptnw">${esc(dm(x.b.start))} – ${esc(dm(x.b.end))}</span></span></span><span class="ptsp">${n} class${n===1?"":"es"}</span><span class="ptchev">›</span></button>`; }).join("")}</div>`;
+      return `<button type="button" class="ptopt ptstep" data-pt="sblk|${x.k}"><span class="ptot">${esc(x.tag||x.b.name)}<span class="ptsub">${x.tag?`<b>${esc(x.b.name)}</b>`:""}<span class="ptnw">${esc(dm(x.b.start))} – ${esc(dm(x.b.end))}</span></span></span><span class="ptsp">${n} class${n===1?"":"es"}</span><span class="ptchev">›</span></button>`; }).join("")}</div>`;
   } else {
     body = `${g.b?`<div class="ptcrumb"><span class="ptwhere">${esc(g.b.name)}</span></div>`:""}
       <p class="small muted ptintro">Tap a class to swap it.</p>
@@ -295,7 +295,7 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
     step = 1; const curI = ptCurBlock(bl); /* in half term: the coming block is "next" */
     list = groups.map(x=>{ const b = x.b, n = free(x.opts), now = b && b.start<=today && today<=b.end;
       const tag = !b ? "" : now ? "This half term" : curI+1===+x.k ? "Next half term" : "";
-      return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?b.name:"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(tag)}</b>`:""}<span class="ptnw">${esc(range(b))}</span></span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
+      return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?(tag||b.name):"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(b.name)}</b>`:""}<span class="ptnw">${esc(range(b))}</span></span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
   } else {
     const weeks = []; g.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = weeks.find(y=>y.m===m); if(!x) weeks.push(x = {m, opts:[]}); x.opts.push(o); });
     const wk = pk.wk && weeks.some(x=>x.m===pk.wk) ? pk.wk : weeks.length===1 ? weeks[0].m : null, x = weeks.find(y=>y.m===wk);
