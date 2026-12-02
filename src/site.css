@@ -267,3 +267,14 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 /* "Bank swap for future use" a bit more prominent: full width, thicker red outline, bigger text (Chris, 02-Dec 08:19) */
 .ptdlg .ptor + .ptlater.ptbankb{display:block;width:100%;margin:8px 0 4px;padding:12px 16px;font-size:1.02rem;font-weight:800;border:2.5px solid var(--accent);color:var(--accent);background:#fff;border-radius:12px}
 .ptdlg .ptor + .ptlater.ptbankb:hover{background:var(--accent);color:#fff}
+/* Swap page made to match the child's page "Choose a class to swap" (Chris, 02-Dec 09:38): ‹ Back at the top, title like the
+   child's name, "Choose a class to come to" like "Choose a class to swap", boxes in the same font, full width */
+.ptdlg{font-family:var(--body)}
+.ptdlg h2, .ptdlg .ptask, .ptdlg .ptmain, .ptdlg .ptday, .ptdlg .ptwhere{font-family:"Nunito", var(--body)}
+.ptdlg .ptdback{margin:0 0 10px}
+.ptdlg:has(.ptopts) h2{font-weight:800;font-size:1.35rem;line-height:1.2}
+.ptdlg .ptmain{font-weight:800;font-size:1rem;line-height:1.4;margin:44px 0 0}
+.ptdlg .ptmain + .ptcarry{margin:0 0 8px}
+.ptdlg .ptopts{padding:0 0 6px}
+.ptdlg .ptopt, .ptdlg .ptopt .ptot, .ptdlg .ptopt .ptsub, .ptdlg .ptopt .ptsp, .ptdlg .ptor, .ptdlg .ptcarry{font-family:var(--body)}
+.ptdlg .ptopt .ptsub{font-size:.8rem}

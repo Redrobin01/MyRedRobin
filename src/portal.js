@@ -323,13 +323,13 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const ask = step===1 ? "Which half term?" : step===2 ? "Which week?" : "Which class?";
   /* first screen (no Back): main instruction big at the top, swap window small under it, Bank swap at the bottom (Chris, 01-Dec 10:40) */
   const first = !back;
-  ptDialog(`<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
+  ptDialog(`${first ? `<button type="button" class="ptlink ptback ptdback" data-close>‹ Back</button>` : ""}<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
     ${first ? `<div class="ptmain">Choose a class to come to</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
     ${step>1 && typeof crumb!=="undefined" ? crumb : ""}
     ${opts.length && !first ? `<div class="ptask">${ask}</div>` : ""}
     <div class="ptopts ptst${step}">${list||'<p class="muted">No classes with space left.</p>'}</div>
     ${mode==="swap" && first ? `<div class="ptor small muted">or</div><button type="button" class="btn ptlater ptbankb" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}">Bank swap for future use</button>` : ""}
-    <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
+    ${first ? "" : `<div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`}`); /* first screen: ‹ Back at the top instead of Close, like the child's page (Chris, 02-Dec 09:38) */
 }
 function ptDing(){ /* a soft two-note chime, made in the browser (no sound file); silently skipped if sound isn't allowed */
   try{ const A = window.AudioContext || window.webkitAudioContext; if(!A) return; const ac = ptDing.ac || (ptDing.ac = new A()); if(ac.state==="suspended") ac.resume();
