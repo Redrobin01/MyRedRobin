@@ -905,7 +905,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.11", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.12", "demo": false};
 </script>
 <script>
 
@@ -1108,7 +1108,7 @@ function ptStudent(){
     : `<button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>`;
   let body;
   if(!g){
-    body = `<div class="ptask">Choose a class to swap</div><div class="ptlist ptsteps">${groups.map(x=>{ const n = x.rows.filter(r=>r.own).length;
+    body = `<div class="ptask">Find a class to swap from below</div><div class="ptlist ptsteps">${groups.map(x=>{ const n = x.rows.filter(r=>r.own).length;
       return `<button type="button" class="ptopt ptstep" data-pt="sblk|${x.k}"><span class="ptot">${esc(x.b.name)}<span class="ptsub">${x.tag?`<b>${esc(x.tag)}</b>`:""}<span class="ptnw">${esc(dm(x.b.start))} – ${esc(dm(x.b.end))}</span></span></span><span class="ptsp">${n} class${n===1?"":"es"}</span><span class="ptchev">›</span></button>`; }).join("")}</div>`;
   } else {
     body = `${g.b?`<div class="ptcrumb"><span class="ptwhere">${esc(g.b.name)}</span></div>`:""}

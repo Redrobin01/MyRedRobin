@@ -198,7 +198,7 @@ function ptStudent(){
     : `<button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>`;
   let body;
   if(!g){
-    body = `<div class="ptask">Choose a class to swap</div><div class="ptlist ptsteps">${groups.map(x=>{ const n = x.rows.filter(r=>r.own).length;
+    body = `<div class="ptask">Find a class to swap from below</div><div class="ptlist ptsteps">${groups.map(x=>{ const n = x.rows.filter(r=>r.own).length;
       return `<button type="button" class="ptopt ptstep" data-pt="sblk|${x.k}"><span class="ptot">${esc(x.b.name)}<span class="ptsub">${x.tag?`<b>${esc(x.tag)}</b>`:""}<span class="ptnw">${esc(dm(x.b.start))} – ${esc(dm(x.b.end))}</span></span></span><span class="ptsp">${n} class${n===1?"":"es"}</span><span class="ptchev">›</span></button>`; }).join("")}</div>`;
   } else {
     body = `${g.b?`<div class="ptcrumb"><span class="ptwhere">${esc(g.b.name)}</span></div>`:""}
