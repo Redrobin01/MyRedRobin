@@ -261,8 +261,9 @@ function ptPaid(){ /* "Have I paid?" (Chris, 27-Nov – from the adult testers):
 }
 function ptRules(){
   ptDialog(`<h2>How swaps work</h2><ul class="ptrl">
-    <li>Can't make a class? Swap to any other class with space – <b>this half term or next half term</b>.</li>
-    <li>Children can go to <b>any other children's class</b>. Adults can go to <b>any other adult class</b>.</li>
+    <li>Can't make a class? <b>Book or bank your swap any time before the start of the lesson.</b></li>
+    <li>Swaps can be made to any other class with space <b>this half term or next half term</b>.</li>
+    <!-- "Children can go to any other children's class…" dropped: the app only shows the right group anyway (Chris, 03-Dec 09:45) -->
     <!-- class maximums (children: students + 3 up to 17; adults 16) are not shown to families, only the spaces left (Chris, 25-Nov 09:25; children 17 on 29-Nov) -->
     <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Your swap lasts until the end of the next half term. Your <b>Valid until</b> date (the last day you can come to a class with it) is shown on the app.</li></ul>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
