@@ -303,3 +303,4 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptcur{color:var(--teal-ink);font-size:.95rem}
 .ptbody .ptnextbtn + .ptcur{margin-top:18px}
 .ptnw2{white-space:nowrap} /* keep "Wed 13-Jan" together */
+.ptbody .ptcur:has(+ .ptcurn){margin-bottom:0} .ptbody .ptcurn{margin:1px 0 10px;font-size:.85rem;font-weight:600;color:var(--muted)} /* half-term name under "Next half term classes" (Chris, 03-Dec 05:12) */

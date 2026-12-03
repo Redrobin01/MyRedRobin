@@ -199,7 +199,7 @@ function ptStudent(){
   const body = `<div class="ptask">Choose a class to swap from below</div>
     ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : '<p class="small muted ptnone">No more classes this half term.</p>'}
     ${nextG ? `<button type="button" class="ptnextbtn${open?" open":""}" data-pt="snext"><span>${open?"Hide next half term classes":"Swap a class from next half term"}</span><span class="ptchev">${open?"˄":"›"}</span></button>
-      ${open ? `<h4 class="ptcur">Next half term classes</h4><div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
+      ${open ? `<h4 class="ptcur">Next half term classes</h4>${nextG.b ? `<div class="ptcurn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
   return ptTop("Class swaps") + `<div class="ptbody">
     ${back}
     <div class="ptsh ptshb"><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3>${ptBankH(k)}${ptUsedHtml(k.ref)}</div>

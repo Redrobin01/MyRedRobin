@@ -923,6 +923,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptcur{color:var(--teal-ink);font-size:.95rem}
 .ptbody .ptnextbtn + .ptcur{margin-top:18px}
 .ptnw2{white-space:nowrap} /* keep "Wed 13-Jan" together */
+.ptbody .ptcur:has(+ .ptcurn){margin-bottom:0} .ptbody .ptcurn{margin:1px 0 10px;font-size:.85rem;font-weight:600;color:var(--muted)} /* half-term name under "Next half term classes" (Chris, 03-Dec 05:12) */
 
 </style>
 </head>
@@ -930,7 +931,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.23", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.24", "demo": false};
 </script>
 <script>
 
@@ -1134,7 +1135,7 @@ function ptStudent(){
   const body = `<div class="ptask">Choose a class to swap from below</div>
     ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : '<p class="small muted ptnone">No more classes this half term.</p>'}
     ${nextG ? `<button type="button" class="ptnextbtn${open?" open":""}" data-pt="snext"><span>${open?"Hide next half term classes":"Swap a class from next half term"}</span><span class="ptchev">${open?"˄":"›"}</span></button>
-      ${open ? `<h4 class="ptcur">Next half term classes</h4><div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
+      ${open ? `<h4 class="ptcur">Next half term classes</h4>${nextG.b ? `<div class="ptcurn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
   return ptTop("Class swaps") + `<div class="ptbody">
     ${back}
     <div class="ptsh ptshb"><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3>${ptBankH(k)}${ptUsedHtml(k.ref)}</div>
