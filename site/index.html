@@ -1011,13 +1011,24 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptkids{gap:10px}
 .ptbody .ptkcard .pth{font-size:1.15rem}
 
+/* 0.18.38 (Chris, 03-Dec-2026 09:33): a slimmer name card on the child's page, and "Choose a class to swap from below" moved up,
+   to leave room for more classes next term */
+.ptbody .ptkcard{gap:10px;margin:4px 0 0;padding:6px 14px 6px 7px;border-radius:18px}
+.ptbody .ptkcard .ptkrobin{width:36px;height:36px}
+.ptbody .ptkcard .ptkmain{gap:2px}
+.ptbody .ptkcard .pth{font-size:1.02rem;line-height:1.15}
+.ptbody .ptkcard .ptknone{font-size:.78rem}
+.ptbody .ptkcard .ptkbank{padding:3px 10px;font-size:.78rem;margin:1px 0 0}
+.ptbody .ptkcard .ptkvalid{font-size:.68rem}
+.ptbody .ptkcard + .ptask{margin-top:22px}
+
 </style>
 </head>
 <body class="parentmode">
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.37", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.38", "demo": false};
 </script>
 <script>
 

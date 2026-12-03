@@ -390,3 +390,14 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptkid .ptkbadge{margin-top:4px;padding:3px 10px;font-family:"Nunito", var(--body);font-size:.78rem;font-weight:800;color:#1f5f7e;background:#b9d8e8;border:1.5px solid #1e1e1e;border-radius:999px}
 .ptbody .ptkids{gap:10px}
 .ptbody .ptkcard .pth{font-size:1.15rem}
+
+/* 0.18.38 (Chris, 03-Dec-2026 09:33): a slimmer name card on the child's page, and "Choose a class to swap from below" moved up,
+   to leave room for more classes next term */
+.ptbody .ptkcard{gap:10px;margin:4px 0 0;padding:6px 14px 6px 7px;border-radius:18px}
+.ptbody .ptkcard .ptkrobin{width:36px;height:36px}
+.ptbody .ptkcard .ptkmain{gap:2px}
+.ptbody .ptkcard .pth{font-size:1.02rem;line-height:1.15}
+.ptbody .ptkcard .ptknone{font-size:.78rem}
+.ptbody .ptkcard .ptkbank{padding:3px 10px;font-size:.78rem;margin:1px 0 0}
+.ptbody .ptkcard .ptkvalid{font-size:.68rem}
+.ptbody .ptkcard + .ptask{margin-top:22px}
