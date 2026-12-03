@@ -285,6 +285,6 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .pthh{display:flex;flex-direction:column;gap:3px;margin:0 0 10px;padding-left:10px;border-left:5px solid var(--teal)}
 .ptbody .pthh h4{margin:0;font-family:var(--body);font-weight:700;font-size:.9rem;letter-spacing:normal;text-transform:none;color:var(--accent)} /* no capitals, same font as the boxes (Chris, 03-Dec 04:58) */
 .ptbody .pthn{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ptbody .pthn b{font-family:var(--body);font-weight:400;font-size:1.08rem;color:var(--teal-ink);line-height:1.25} /* not bold (Chris, 03-Dec 04:58) */
+.ptbody .pthn b{font-family:var(--body);font-weight:600;font-size:1.08rem;color:var(--teal-ink);line-height:1.25} /* semi-bold (Chris, 03-Dec 04:59 – 400 too light, 800 too bold) */
 .ptbody .pthn span{font-size:.78rem;font-weight:600;color:var(--muted);white-space:nowrap}
 .ptbody .pthalf .ptlist{gap:8px}
