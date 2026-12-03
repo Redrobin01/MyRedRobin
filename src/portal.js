@@ -264,13 +264,13 @@ function ptRules(){
     <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Your swap lasts until the end of the next half term. Your <b>Valid until</b> date (the last day you can come to a class with it) is shown on the app.</li></ul>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
-/* PICKER IN THREE STEPS (Chris, 01-Dec-2026): half term (e.g. Autumn Block Two / Spring Block One) › week beginning › the classes that week.
+/* PICKER (Chris, 01-Dec-2026; half-term step removed 03-Dec): week beginning (next half term behind a button) › the classes that week.
    PT._pk = {blk, wk}: where the family is in the steps (kept when they go Back from Check and confirm). */
 function ptMonday(iso){ const d = isoDate(iso); d.setDate(d.getDate() - (d.getDay()+6)%7); return toIso(d); }
 function ptBlocks(){ const d = typeof APP!=="undefined" && APP.data, bl = (d && d.blocks) || [], seen = {};
   return bl.map(b=>{ const m = String(b.term).match(/(Autumn|Spring|Summer)/i), t = m ? m[1][0].toUpperCase()+m[1].slice(1).toLowerCase() : String(b.term), n = seen[b.term] = (seen[b.term]||0)+1;
     return {...b, name:`${t} Half Term ${n}`}; }); }
-function ptPickReset(){ PT._pk = {blk:null, wk:null}; PT._more = false; }
+function ptPickReset(){ PT._pk = {blk:null, wk:null, next:false}; PT._more = false; }
 function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" / "change" (ref = swap id) */
   const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref);
   const own = mode==="swap" ? cid : w.from;
@@ -280,42 +280,43 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   /* group the classes by half term, then by week (Monday) */
   const bl = ptBlocks(), today = ptToday(), blkOf = iso=>{ const i = bl.findIndex(b=>b.start<=iso && iso<=b.end); return i<0 ? "x" : String(i); };
   const groups = []; opts.forEach(o=>{ const k = blkOf(o.iso); let g = groups.find(x=>x.k===k); if(!g) groups.push(g = {k, b:bl[+k], opts:[]}); g.opts.push(o); });
+  /* NO HALF-TERM STEP (Chris, 03-Dec-2026 05:16): the first screen lists this half term's "Week beginning" buttons straight away;
+     next half term's weeks are behind "Swap to a class from next half term" (pk.next), like the child's page. Tap a week › its classes. */
   if(pk.blk!==null && !groups.some(g=>g.k===pk.blk)) pk.blk = pk.wk = null;
-  const blk = pk.blk!==null ? pk.blk : groups.length===1 ? groups[0].k : null; /* only one half term with classes: straight to its weeks */
-  const g = groups.find(x=>x.k===blk);
   const free = os=>os.filter(o=>o.spaces>0).length, pill = n=>n ? `<span class="ptsp">${n} class${n>1?"es":""}</span>` : `<span class="ptsp">Full</span>`;
-  const dm = iso=>ptD(iso).replace(/^\S+ /,""), range = b=>`${dm(b.start)} – ${dm(b.end)}`; /* "02-Nov – 13-Dec" */
+  const dm = iso=>ptD(iso).replace(/^\S+ /,"");
+  const sun = m=>{ const d = isoDate(m); d.setDate(d.getDate()+6); return toIso(d); };
+  const weeksOf = gr=>{ const ws = []; gr.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = ws.find(y=>y.m===m); if(!x) ws.push(x = {m, opts:[]}); x.opts.push(o); }); return ws; };
+  const part = (gr, y)=>{ if(!gr.b || (y.m>=gr.b.start && sun(y.m)<=gr.b.end)) return ""; /* the half term starts or ends mid-week: say which days (Chris, 01-Dec 09:44) */
+    const ds = [...new Set(y.opts.slice().sort((a,b)=>a.dt-b.dt).map(o=>PT_DAY[isoDate(o.iso).getDay()]))];
+    return `<span class="ptsub">${esc(ds.length>1 ? ds.slice(0,-1).join(", ")+" & "+ds[ds.length-1] : ds[0])} only</span>`; };
+  const weekBtns = gr=>weeksOf(gr).map(y=>{ const n = free(y.opts); return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${gr.k}|${y.m}|${base}"><span class="ptot">Week beginning ${esc(dm(y.m))}${part(gr, y)}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
+  const g = pk.blk!==null && pk.wk ? groups.find(x=>x.k===pk.blk) : null, x = g && weeksOf(g).find(y=>y.m===pk.wk);
   let step, list, back = false; /* back: this screen has a ‹ Back button */
-  if(!g){ /* step 1: which half term */
-    step = 1; const curI = ptCurBlock(bl); /* in half term: the coming block is "next" */
-    list = groups.map(x=>{ const b = x.b, n = free(x.opts), now = b && b.start<=today && today<=b.end;
-      const tag = !b ? "" : now ? "This half term" : curI+1===+x.k ? "Next half term" : "";
-      return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${x.k}||${base}"><span class="ptot">${esc(b?(tag||b.name):"Other dates")}${b?`<span class="ptsub">${tag?`<b>${esc(b.name)}</b>`:""}<span class="ptnw">${esc(range(b))}</span></span>`:""}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
-  } else {
-    const weeks = []; g.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = weeks.find(y=>y.m===m); if(!x) weeks.push(x = {m, opts:[]}); x.opts.push(o); });
-    const wk = pk.wk && weeks.some(x=>x.m===pk.wk) ? pk.wk : weeks.length===1 ? weeks[0].m : null, x = weeks.find(y=>y.m===wk);
-    if(!x){ /* step 2: which week */
-      step = 2;
-      const sun = m=>{ const d = isoDate(m); d.setDate(d.getDate()+6); return toIso(d); };
-      const part = y=>{ if(!g.b || (y.m>=g.b.start && sun(y.m)<=g.b.end)) return ""; /* the half term starts or ends mid-week: say which days (Chris, 01-Dec 09:44) */
-        const ds = [...new Set(y.opts.slice().sort((a,b)=>a.dt-b.dt).map(o=>PT_DAY[isoDate(o.iso).getDay()]))];
-        return `<span class="ptsub">${esc(ds.length>1 ? ds.slice(0,-1).join(", ")+" & "+ds[ds.length-1] : ds[0])} only</span>`; };
-      list = weeks.map(y=>{ const n = free(y.opts); return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${g.k}|${y.m}|${base}"><span class="ptot">Week beginning ${esc(dm(y.m))}${part(y)}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
-    } else { /* step 3: the classes that week, by day */
-      step = 3; let prev = "";
-      list = x.opts.map(o=>{ const day = ptD(o.iso), c = classById(o.cid), hd = day!==prev ? `<div class="ptday">${esc(day)}</div>` : ""; prev = day;
-        const lbl = `<span class="ptot">${esc(ptTime(c))}${ptLenH(o.cid)}</span>`;
-        return hd + (o.spaces>0
-          ? `<button type="button" class="ptopt" data-pt="pick|${mode}|${esc(kid.ref)}|${esc(own)}|${esc(ref)}|${esc(o.cid)}|${o.iso}">${lbl}<span class="ptsp">${o.spaces} space${o.spaces>1?"s":""}</span></button>`
-          : `<div class="ptopt full">${lbl}<span class="ptsp">Full</span></div>`); }).join("");
-    }
-    back = groups.length>1 || step===3 && weeks.length>1;
-    var crumb = `<div class="ptcrumb">${back ? `<button type="button" class="ptlink ptback" data-pt="pnav|${step===3 && weeks.length>1 ? g.k : ""}||${base}">‹ Back</button>` : ""}${step===3 ? "" : `<span class="ptwhere">${esc(g.b?g.b.name:"Other dates")}</span>`}</div>`; /* no label on Choose a class – the date headings say it (Chris, 01-Dec 10:31) */
+  if(!x){ /* first screen: this half term's weeks, then next half term's behind a button */
+    step = 1; pk.blk = pk.wk = null;
+    /* the swap window is the missed class's half term and the one after (so swapping ahead, e.g. a January class, gives Spring 1 + Spring 2):
+       the first half term with classes is listed, the second is behind the button. Its name is shown when it isn't today's half term. */
+    const kn = y=>y.k==="x" ? 1e9 : +y.k, srt = groups.slice().sort((p, q)=>kn(p) - kn(q)), curG = srt[0], nextG = srt[1], rest = srt.slice(2);
+    const curI = ptCurBlock(bl), showNext = !!nextG && pk.next;
+    list = (curG ? (curG.b && +curG.k!==curI ? `<div class="ptcurn ptcurn0">${esc(curG.b.name)}</div>` : "") + weekBtns(curG) : "")
+      + (nextG && !showNext ? `<button type="button" class="ptnextbtn ptdnext" data-pt="pknext|${base}"><span>Swap to a class from next half term</span><span class="ptchev">›</span></button>` : "")
+      + (showNext ? `<h4 class="ptcur">Next half term classes</h4>${nextG.b?`<div class="ptcurn">${esc(nextG.b.name)}</div>`:""}${weekBtns(nextG)}` : "")
+      + (showNext || !nextG ? rest.map(y=>weekBtns(y)).join("") : ""); /* dates outside the known half terms (shouldn't happen) go last */
+  } else { /* the classes that week, by day */
+    step = 3; let prev = "";
+    list = x.opts.map(o=>{ const day = ptD(o.iso), c = classById(o.cid), hd = day!==prev ? `<div class="ptday">${esc(day)}</div>` : ""; prev = day;
+      const lbl = `<span class="ptot">${esc(ptTime(c))}${ptLenH(o.cid)}</span>`;
+      return hd + (o.spaces>0
+        ? `<button type="button" class="ptopt" data-pt="pick|${mode}|${esc(kid.ref)}|${esc(own)}|${esc(ref)}|${esc(o.cid)}|${o.iso}">${lbl}<span class="ptsp">${o.spaces} space${o.spaces>1?"s":""}</span></button>`
+        : `<div class="ptopt full">${lbl}<span class="ptsp">Full</span></div>`); }).join("");
+    back = true;
+    var crumb = `<div class="ptcrumb"><button type="button" class="ptlink ptback" data-pt="pnav|||${base}">‹ Back</button></div>`;
   }
   const nm = ptFirst(kid.name);
   const title = mode==="swap" ? `Swap ${nm}'s class on ${ptD(ref)}` : mode==="book" ? `Book ${nm}'s swap` : `Change ${nm}'s swap`;
   const sub = mode==="swap" ? (isFinite(PT_LIMIT) ? `${ptUsed(kid.ref)} of ${PT_LIMIT} swaps used this term` : "") : `Instead of ${w.fd?ptWhen(w.from, w.fd):"a missed class"}`;
-  const ask = step===1 ? "Which half term?" : step===2 ? "Which week?" : "Which class?";
+  const ask = step===1 ? "Which week?" : "Which class?";
   /* first screen (no Back): main instruction big at the top, swap window small under it, Bank swap at the bottom (Chris, 01-Dec 10:40) */
   const first = !back;
   ptDialog(`${first ? `<button type="button" class="ptlink ptback ptdback" data-close>‹ Back</button>` : ""}<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
@@ -394,7 +395,8 @@ function ptClick(el){
   if(k==="swap"){ const kid = ptKid(p[1]); ptPickReset();
     if(ptUsed(kid.ref)>=PT_LIMIT){ ptDialog(`<h2>No swaps left</h2><p>${esc(ptFirst(kid.name))} has used both swaps this term. Please contact Carla if you need to miss this class.</p><div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
     ptPicker(kid, "swap", p[2], p[3]); return; }
-  if(k==="pnav"){ const [ , blk, wk, mode, sid, cid, ref] = p; PT._pk = {blk: blk===""?null:blk, wk: wk||null}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* move between the picker's steps */
+  if(k==="pnav"){ const [ , blk, wk, mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), blk: blk===""?null:blk, wk: wk||null}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* keeps pk.next */
+  if(k==="pknext"){ const [ , mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), next:true}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* show next half term's weeks */ /* move between the picker's steps */
   if(k==="pback"){ const [ , mode, sid, cid, ref] = p; ptPicker(ptKid(sid), mode, cid, ref); return; } /* Back from Check and confirm: same step as before */
   if(k==="more"){ PT._more = true; ptPicker(ptKid(p[2]), p[1], p[3], p[4]); return; }
   if(k==="manage"){ ptManage(PT.swaps.find(w=>w.id===p[1])); return; }
