@@ -70,7 +70,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION       = 'bridge v18 (03-Dec-2026)';
+const VERSION = 'bridge v20 (03-Dec-2026)';
 const TEST_DOMAIN   = '@redrobin.test';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
@@ -394,6 +394,21 @@ function students_() {
       out.push({ ref: 'A' + i, name: String(r[cN]).trim(), adult: true, emails: [r[cE], r[cOld]].map(normEmail_).filter(String) });
     });
   }
+  // v19 (Chris, 03-Dec-2026): the emails on the student's household card in the Rocker (Contacts: Email and Email2 – the
+  // main and second person) can sign in too, as well as the ones on the registration form. Linked through Students.Refs.
+  try {
+    const tabRows = function (name) { const sh = db_().getSheetByName(name); return sh ? objects_(sh.getDataRange().getDisplayValues()) : []; };
+    const gone = function (v) { return !!String(v || '').trim(); };   // archived or deleted
+    const byC = {};
+    tabRows('Contacts').forEach(function (c) { if (c.ContactID && !gone(c.Archived)) byC[c.ContactID] = [c.Email, c.Email2].map(normEmail_).filter(function (e) { return e.indexOf('@') > 0; }); });
+    const byRef = {}; out.forEach(function (o) { (byRef[o.ref] = byRef[o.ref] || []).push(o); });
+    tabRows('Students').forEach(function (st) {
+      if (gone(st.Archived) || !byC[st.ContactID]) return;
+      String(st.Refs || '').split(/[,;\s]+/).filter(String).forEach(function (ref) {
+        (byRef[ref] || []).forEach(function (o) { byC[st.ContactID].forEach(function (e) { if (o.emails.indexOf(e) < 0) o.emails.push(e); }); });
+      });
+    });
+  } catch (e) { Logger.log('Contacts emails not read: ' + e); }
   return out;
 }
 
@@ -526,17 +541,7 @@ function sendOtp_(email) {
   if (n >= 5) return { ok: false, error: 'codelimit' };
   const otp = String(Math.floor(100000 + Math.random() * 900000));
   const pretty = otp.slice(0, 3) + ' ' + otp.slice(3);
-  MailApp.sendEmail({
-    to: email, name: 'Red Robin Art Academy',
-    subject: 'Your My Red Robin code: ' + pretty,
-    body: 'Your code for My Red Robin is ' + pretty + '\n\nType it into the app to sign in. It works for ' + OTP_MINS + ' minutes.\n\nIf you didn\'t ask for this, you can ignore this email.\n\nRed Robin Art Academy',
-    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:16px;color:#1e1e1e;line-height:1.5">' +
-      '<p>Your code for <b>My Red Robin</b> is</p>' +
-      '<p style="font-size:32px;font-weight:bold;letter-spacing:4px;margin:8px 0 16px">' + pretty + '</p>' +
-      '<p>Type it into the app to sign in. It works for ' + OTP_MINS + ' minutes.</p>' +
-      '<p style="color:#777;font-size:13px">If you didn\'t ask for this, you can ignore this email.</p>' +
-      '<p>Red Robin Art Academy</p></div>'
-  });
+  mailCode_(email, pretty);   // v20: sent through Carla's own Gmail (see mailCode_ below), not MailApp
   c.put(key, JSON.stringify({ c: otp, t: 0, at: now }), OTP_MINS * 60);
   c.put('otpn_' + email, String(n + 1), 3600);
   return { ok: false, error: 'code', to: email };
@@ -590,3 +595,46 @@ function iso_(v) {   // 07-Sep-2026, 2026-09-07 or 07/09/2026 -> 2026-09-07
   if ((m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[a-z]*[-\s](\d{4})/)) && MON_.indexOf(m[2].toLowerCase()) >= 0) return m[3] + '-' + z(MON_.indexOf(m[2].toLowerCase()) + 1) + '-' + z(m[1]);
   return '';
 }
+// v20 (03-Dec-2026): the code email goes out through the Gmail of the account that owns this script
+// (Gmail advanced service, "send email" permission only - it cannot read any mail), the same route as an
+// ordinary email Carla sends. MailApp emails from the new redrobinart.co.uk Workspace were rejected by Gmail
+// as spam ("Message rejected", Email Log Search 03-Dec 16:41) while normal emails from the same account arrived.
+// Needs: Services > Gmail API (identifier Gmail) and "https://www.googleapis.com/auth/gmail.send" in oauthScopes.
+function mailCode_(email, pretty) {
+  const me = Session.getEffectiveUser().getEmail();
+  const subject = 'Your My Red Robin code: ' + pretty;
+  const text = 'Your code for My Red Robin is ' + pretty + '\n\nType it into the app to sign in. It works for ' + OTP_MINS +
+    ' minutes.\n\nIf you didn\'t ask for this, you can ignore this email.\n\nRed Robin Art Academy';
+  const html = '<div style="font-family:Arial,sans-serif;font-size:16px;color:#1e1e1e;line-height:1.5">' +
+    '<p>Your code for <b>My Red Robin</b> is</p>' +
+    '<p style="font-size:32px;font-weight:bold;letter-spacing:4px;margin:8px 0 16px">' + pretty + '</p>' +
+    '<p>Type it into the app to sign in. It works for ' + OTP_MINS + ' minutes.</p>' +
+    '<p style="color:#777;font-size:13px">If you didn\'t ask for this, you can ignore this email.</p>' +
+    '<p>Red Robin Art Academy</p></div>';
+  const b64 = function (s) { return Utilities.base64Encode(s, Utilities.Charset.UTF_8); };
+  const boundary = 'rr' + Utilities.getUuid().replace(/-/g, '');
+  const raw = [
+    'From: "Red Robin Art Academy" <' + me + '>',
+    'To: ' + email,
+    'Subject: =?UTF-8?B?' + b64(subject) + '?=',
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/alternative; boundary="' + boundary + '"',
+    '',
+    '--' + boundary,
+    'Content-Type: text/plain; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(text),
+    '--' + boundary,
+    'Content-Type: text/html; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(html),
+    '--' + boundary + '--',
+    ''
+  ].join('\r\n');
+  Gmail.Users.Messages.send({ raw: Utilities.base64EncodeWebSafe(raw, Utilities.Charset.UTF_8) }, 'me');
+}
+
+// v20: run once from the editor after pasting, to approve "Send email on your behalf" and send a test code to Chris.
+function testCodeEmail() { mailCode_('chrisbterry@gmail.com', '000 000'); Logger.log('Test code email sent. ' + VERSION); }
