@@ -401,3 +401,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptkcard .ptkbank{padding:3px 10px;font-size:.78rem;margin:1px 0 0}
 .ptbody .ptkcard .ptkvalid{font-size:.68rem}
 .ptbody .ptkcard + .ptask{margin-top:22px}
+
+/* 0.18.40 (Chris, 03-Dec-2026 10:24): new starters (a place next term only) can sign in – "Starts Sat 09-Jan" */
+.ptbody .ptkid .ptkstart{background:var(--butter);color:var(--butter-ink)}
+.ptbody .ptkstartp{font-family:var(--body);font-size:.95rem;color:var(--ink);margin:6px 0 0}

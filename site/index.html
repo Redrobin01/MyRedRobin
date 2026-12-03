@@ -1022,13 +1022,17 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptkcard .ptkvalid{font-size:.68rem}
 .ptbody .ptkcard + .ptask{margin-top:22px}
 
+/* 0.18.40 (Chris, 03-Dec-2026 10:24): new starters (a place next term only) can sign in – "Starts Sat 09-Jan" */
+.ptbody .ptkid .ptkstart{background:var(--butter);color:var(--butter-ink)}
+.ptbody .ptkstartp{font-family:var(--body);font-size:.95rem;color:var(--ink);margin:6px 0 0}
+
 </style>
 </head>
 <body class="parentmode">
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.39", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.40", "demo": false};
 </script>
 <script>
 
@@ -1188,7 +1192,7 @@ function ptChildren(){
   return ptTop("Class swaps") + `<div class="ptbody"><h3 class="pth">${f.adult?"Select student":"Select child"}</h3>
     <div class="ptkids">${f.kids.map(k=>{ const owed = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed").length;
       return `<button type="button" class="ptkid" data-pt="kid|${esc(k.ref)}"><img class="ptkrobin" src="icons/logo-round.png" alt="" aria-hidden="true">
-        <span class="ptkn"><b>${esc(k.adult?k.name:ptFirst(k.name))}</b><span class="small muted">${k.enr.map(x=>ptLblH(x.cid)).join(" · ")}</span>
+        <span class="ptkn"><b>${esc(k.adult?k.name:ptFirst(k.name))}</b><span class="small muted">${(k.enr.length ? k.enr : (k.next||[])).map(x=>ptLblH(x.cid)).join(" · ")}</span>${ptStartsH(k)?`<span class="ptbadge ptkbadge ptkstart">${esc(ptStartsH(k))}</span>`:""}
         ${owed?`<span class="ptbadge ptkbadge">${owed} banked swap${owed>1?"s":""} to book</span>`:""}</span>${ptUsedHtml(k.ref)}<span class="ptchev">›</span></button>`; }).join("")}</div></div>`;
 }
 function ptBankH(k){ /* "n banked swaps – book a class" on each child's own page (Chris, 26-Nov 09:50; moved from the first screen 10:20); stays with 0 */
@@ -1199,6 +1203,9 @@ function ptBankH(k){ /* "n banked swaps – book a class" on each child's own pa
   return n ? `<button type="button" class="ptkbank" data-pt="bankgo|${esc(k.ref)}"><b>${n} banked swap${n>1?"s":""}</b><span class="ptkdot">·</span><span>tap to book</span></button><div class="ptkvalid">Valid until ${esc(by)}</div>`
     : `<div class="ptknone">No banked swaps</div>`;
 }
+function ptStartsH(k){ /* a new starter (a place next term only, bridge v17): "Starts Sat 09-Jan" */
+  if(k.enr.length || !(k.next||[]).length) return ""; const d = (k.next||[]).map(x=>ptSessions(x.cid)[0]).filter(Boolean).sort()[0];
+  return d ? `Starts ${ptD(d)}` : "Starts next term"; }
 function ptPlaces(k){ return k.enr.concat(k.next||[]); } /* this term's places and next term's (bridge v15) */
 function ptEidOf(k, cid){ return (ptPlaces(k).find(x=>x.cid===cid)||{}).eid; }
 function ptCurBlock(bl){ const t = ptToday(); let i = bl.findIndex(b=>b.start<=t && t<=b.end); if(i<0){ const j = bl.findIndex(b=>b.start>t); i = j<0 ? bl.length : j-1; } return i; }
@@ -1233,7 +1240,7 @@ function ptStudent(){
      The button toggles them open and closed. Opens by itself when there's nothing left this half term. */
   const open = !!nextG && (!!PT.snext || !curG);
   const body = `<div class="ptask">Choose a class to swap from below</div>
-    ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : '<p class="small muted ptnone">No more classes this half term.</p>'}
+    ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : (ptStartsH(k) ? `<p class="ptnone ptkstartp">Welcome! ${k.adult?"Your":esc(ptFirst(k.name))+"'s"} classes start on <b>${esc(ptStartsH(k).replace(/^Starts /,""))}</b>.</p>` : '<p class="small muted ptnone">No more classes this half term.</p>')}
     ${nextG ? `<button type="button" class="ptnextbtn${open ? " open" : ""}" data-pt="snext" aria-expanded="${open}"><span>Choose a class from next half term</span></button>
       ${open ? `${nextG.b ? `<div class="ptcurn ptnextn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
   return ptTop("Class swaps") + `<div class="ptbody">

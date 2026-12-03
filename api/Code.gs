@@ -70,7 +70,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION       = 'bridge v16 (02-Dec-2026)';
+const VERSION       = 'bridge v17 (03-Dec-2026)';
 const TEST_DOMAIN   = '@redrobin.test';                                // test1@ … test4@ - made-up families for trying things out
 
 // ---------------- web entry points ----------------
@@ -171,8 +171,9 @@ function pay_(d, fam) {
 }
 
 function realFamily_(d, email) {
-  const kids = d.students.filter(function (s) { return s.emails.indexOf(email) >= 0 && d.enrolByRef[s.ref]; })
-    .map(function (s) { return { ref: s.ref, name: s.name, adult: s.adult, enr: d.enrolByRef[s.ref], next: d.nextByRef[s.ref] || [], terms: Object.keys(d.termsByRef[s.ref] || {}), own: Object.keys(d.ownByRef[s.ref] || {}) }; })
+  // v17 (Chris, 03-Dec-2026): students with a place next term only (new starters) can sign in too – they see when their classes start
+  const kids = d.students.filter(function (s) { return s.emails.indexOf(email) >= 0 && (d.enrolByRef[s.ref] || d.nextByRef[s.ref]); })
+    .map(function (s) { return { ref: s.ref, name: s.name, adult: s.adult, enr: d.enrolByRef[s.ref] || [], next: d.nextByRef[s.ref] || [], terms: Object.keys(d.termsByRef[s.ref] || {}), own: Object.keys(d.ownByRef[s.ref] || {}) }; })
     .sort(function (a, b) { return a.name.localeCompare(b.name); });
   if (!kids.length) return null;
   const adult = kids.every(function (k) { return k.adult; });
