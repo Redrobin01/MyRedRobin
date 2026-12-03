@@ -137,7 +137,7 @@ function ptByEmail(email){ /* everyone this term registered with this email -> o
 function ptLogin(){
   return `<div class="ptlogin">${ptLogo()}<h3>Red Robin Art Academy</h3><p class="small muted">Class Swaps And Term Dates</p>
     <label class="ptlbl" for="pt-q">Your email address</label>
-    <p class="small muted ptlhint" style="text-align:left;margin:-4px 0 8px;align-self:stretch">The one you gave on the registration form</p>
+    <p class="small muted ptlhint" style="text-align:left;margin:-4px 0 8px;align-self:stretch">The one you gave on the Google registration form</p>
     <div class="ptsearch"><input id="pt-q" class="ptsel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com" value="${esc(PT._q||"")}"></div>
     ${PT._err?`<p class="ptnone">${PT._err}</p>`:""}
     <button type="button" id="pt-go" class="btn primary ptbig" data-pt="login"${ptEmailOk(PT._q)?"":" disabled"}>Log in</button></div>`; /* How it works only after login (Chris, 30-Nov) */
@@ -393,7 +393,7 @@ function ptClick(el){
   if(k==="paid"){ ptPaid(); return; } /* Chris, 27-Nov */ /* Chris, 26-Nov 11:27 */
   if(k==="parent"||k==="exit"){ ptOuterHash(k==="parent" ? "parent" : "portal"); return; } /* the link's own href changes the hash */
   if(k==="login"){ const inp = $("#pt-q"); if(inp) PT._q = inp.value; const f = ptByEmail(PT._q);
-    if(!f){ PT._err = `We can't find <b>${esc(ptEmailNorm(PT._q))}</b>. Please use the email address you gave on the registration form, or contact Carla.`; render(); const i = $("#pt-q"); if(i) i.focus(); return; }
+    if(!f){ PT._err = `We can't find <b>${esc(ptEmailNorm(PT._q))}</b>. Please use the email address you gave on the Google registration form, or contact Carla.`; render(); const i = $("#pt-q"); if(i) i.focus(); return; }
     PT.fams = PT.fams.filter(x=>x.key!==f.key).concat([f]); PT.fam = f.key; PT._err = "";
     PT.sid = null; render(); window.scrollTo(0,0); return; } /* then "Select child" – one card for most, several for families */
   if(k==="logout"){ PT.fam = null; PT.sid = null; PT._q = ""; PT._err = ""; closeAllDialogs(); render(); return; }

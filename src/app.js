@@ -121,8 +121,16 @@ async function loginByEmail(email){
     APP.msg = d.error==="busy" ? "Too many tries just now. Please wait a few minutes and try again."
       : d.error==="codelimit" ? "Too many codes asked for. Please wait an hour and try again, or contact Carla."
       : d.error==="server" ? "Sorry – something went wrong on our side. Please try again in a minute."
-      : `We can't find <b>${esc(ptEmailNorm(email))}</b>. Please use the email address you gave on the registration form, or contact Carla.`; }
+      : `We can't find <b>${esc(ptEmailNorm(email))}</b>. Please use the email address you gave on the Google registration form, or contact Carla.`; }
   APP.state = "out"; render(); const i = $("#pt-q"); if(i) i.focus();
+  if(d && !d.ok && (d.error==="notfound" || !d.error)) formNeeded(email); /* 03-Dec 10:58: not found = usually no Google registration form yet */
+}
+function formNeeded(email){ /* pop-up when the email isn't on a registration form (Chris, 03-Dec-2026 10:58) */
+  ptDialog(`<h2>Registration form needed</h2>
+    <p>Please fill out the <b>Google registration form</b> to access this app.</p>
+    <p>Then sign in here with the same email address you put on the form. Carla may need a day or so to add you.</p>
+    <p class="small muted">Already filled it in? Check you're using the email address you gave on the form (<b>${esc(ptEmailNorm(email))}</b> isn't on it), or contact Carla.</p>
+    <div class="ptfoot"><button type="button" class="btn primary" data-close>OK</button></div>`);
 }
 /* ----- ONE-TIME EMAIL CODE (bridge v18, 03-Dec-2026): after the email, type the 6-digit code that was emailed -----
    Only the first time on each phone: after that the saved link code signs them in, as before. */
