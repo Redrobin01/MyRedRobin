@@ -1001,13 +1001,23 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptkrobin{width:46px;height:46px}
 .ptbody .ptkbank{white-space:nowrap;gap:5px;padding:5px 11px;font-size:.84rem}
 
+/* 0.18.37 (Chris, 03-Dec-2026 09:27): Select child – the same card look as the child's page (robin instead of the initial,
+   black outline); the name on the child's page a little smaller */
+.ptbody .ptkid{gap:12px;padding:11px 14px 11px 11px;background:#fff;border:2.5px solid #1e1e1e;border-radius:22px}
+.ptbody .ptkid:hover{border-color:#1e1e1e;background:#fff}
+.ptbody .ptkid .ptkrobin{width:46px;height:46px;border-radius:50%;flex:none;display:block}
+.ptbody .ptkid .ptkn b{font-family:"Nunito", var(--body);font-weight:800;font-size:1.12rem;color:#1e1e1e}
+.ptbody .ptkid .ptkbadge{margin-top:4px;padding:3px 10px;font-family:"Nunito", var(--body);font-size:.78rem;font-weight:800;color:#1f5f7e;background:#b9d8e8;border:1.5px solid #1e1e1e;border-radius:999px}
+.ptbody .ptkids{gap:10px}
+.ptbody .ptkcard .pth{font-size:1.15rem}
+
 </style>
 </head>
 <body class="parentmode">
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.36", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.37", "demo": false};
 </script>
 <script>
 
@@ -1166,9 +1176,9 @@ function ptChildren(){
   const f = ptFam();
   return ptTop("Class swaps") + `<div class="ptbody"><h3 class="pth">${f.adult?"Select student":"Select child"}</h3>
     <div class="ptkids">${f.kids.map(k=>{ const owed = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed").length;
-      return `<button type="button" class="ptkid" data-pt="kid|${esc(k.ref)}"><span class="ptav">${esc(ptFirst(k.name).slice(0,1))}</span>
+      return `<button type="button" class="ptkid" data-pt="kid|${esc(k.ref)}"><img class="ptkrobin" src="icons/logo-round.png" alt="" aria-hidden="true">
         <span class="ptkn"><b>${esc(k.adult?k.name:ptFirst(k.name))}</b><span class="small muted">${k.enr.map(x=>ptLblH(x.cid)).join(" · ")}</span>
-        ${owed?`<span class="ptbadge">${owed} banked swap${owed>1?"s":""} to book</span>`:""}</span>${ptUsedHtml(k.ref)}<span class="ptchev">›</span></button>`; }).join("")}</div></div>`;
+        ${owed?`<span class="ptbadge ptkbadge">${owed} banked swap${owed>1?"s":""} to book</span>`:""}</span>${ptUsedHtml(k.ref)}<span class="ptchev">›</span></button>`; }).join("")}</div></div>`;
 }
 function ptBankH(k){ /* "n banked swaps – book a class" on each child's own page (Chris, 26-Nov 09:50; moved from the first screen 10:20); stays with 0 */
   const ws = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed"), n = ws.length;

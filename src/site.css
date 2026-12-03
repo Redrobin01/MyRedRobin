@@ -380,3 +380,13 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptkcard{padding:11px 12px 11px 11px}
 .ptbody .ptkrobin{width:46px;height:46px}
 .ptbody .ptkbank{white-space:nowrap;gap:5px;padding:5px 11px;font-size:.84rem}
+
+/* 0.18.37 (Chris, 03-Dec-2026 09:27): Select child – the same card look as the child's page (robin instead of the initial,
+   black outline); the name on the child's page a little smaller */
+.ptbody .ptkid{gap:12px;padding:11px 14px 11px 11px;background:#fff;border:2.5px solid #1e1e1e;border-radius:22px}
+.ptbody .ptkid:hover{border-color:#1e1e1e;background:#fff}
+.ptbody .ptkid .ptkrobin{width:46px;height:46px;border-radius:50%;flex:none;display:block}
+.ptbody .ptkid .ptkn b{font-family:"Nunito", var(--body);font-weight:800;font-size:1.12rem;color:#1e1e1e}
+.ptbody .ptkid .ptkbadge{margin-top:4px;padding:3px 10px;font-family:"Nunito", var(--body);font-size:.78rem;font-weight:800;color:#1f5f7e;background:#b9d8e8;border:1.5px solid #1e1e1e;border-radius:999px}
+.ptbody .ptkids{gap:10px}
+.ptbody .ptkcard .pth{font-size:1.15rem}
