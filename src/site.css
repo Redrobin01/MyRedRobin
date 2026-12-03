@@ -323,3 +323,43 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
    and more room above "Next half term classes" so the two half terms read as separate blocks. */
 .ptdlg .ptmain.ptnotitle{margin-top:14px}
 .ptdlg .ptopts h4.ptcur{margin-top:28px}
+
+/* 0.18.29 (Chris, 03-Dec-2026 09:01): next half term behind a toggle button again (child's page and picker); Bank swap at the top of the picker */
+.ptbody .ptnextbtn .ptchev, .ptdlg .ptnextbtn .ptchev{display:inline-block;transition:transform .15s}
+.ptbody .ptnextbtn.open .ptchev, .ptdlg .ptnextbtn.open .ptchev{transform:rotate(90deg)}
+.ptbody .ptnextbtn.open, .ptdlg .ptnextbtn.open{background:#fff}
+.ptbody .ptcurn.ptnextn{margin:10px 0 6px}
+.ptdlg .ptnextbtn.ptdnext{margin-top:28px}
+.ptdlg .ptcurn.ptnextn{margin:8px 0 0}
+.ptdlg .ptlater.ptbankb.ptbanktop{display:block;width:100%;margin:6px 0 0;padding:12px 16px;font-size:1.02rem;font-weight:800;border:2.5px solid var(--accent);color:var(--accent);background:#fff;border-radius:12px}
+.ptdlg .ptlater.ptbankb.ptbanktop:hover{background:var(--accent);color:#fff}
+.ptdlg .ptor.ptortop{text-align:center;margin:10px 0 0}
+.ptdlg .ptortop + .ptmain.ptnotitle{margin-top:0}
+
+/* 0.18.32 (Chris, 03-Dec-2026 09:07): Bank swap button in the logo's spirit – crisp white and black, the robin itself,
+   a pop of turquoise (offset shadow) and a red chevron */
+.ptdlg .ptlater.ptbankb.ptbanktop{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 8px;padding:7px 16px 7px 7px;text-align:left;
+  font-family:"Nunito", var(--body);font-size:1rem;font-weight:800;color:#1e1e1e;
+  background:#fff;border:2.5px solid #1e1e1e;border-radius:999px;box-shadow:4px 4px 0 #4f8fb0;transition:transform .08s, box-shadow .08s}
+.ptdlg .ptlater.ptbankb.ptbanktop:hover{background:#fff;color:#1e1e1e;box-shadow:5px 5px 0 #4f8fb0}
+.ptdlg .ptlater.ptbankb.ptbanktop:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #4f8fb0}
+.ptdlg .ptbanktop .ptbk-robin{width:40px;height:40px;border-radius:50%;flex:none;display:block}
+.ptdlg .ptbanktop .ptbk-t{flex:1}
+.ptdlg .ptbanktop .ptbk-go{color:var(--accent);font-size:1.5rem;line-height:1;font-weight:700;margin-right:2px}
+.ptdlg .ptor.ptortop{margin:14px 0 0}
+
+/* 0.18.33 (Chris, 03-Dec-2026 09:08): turquoise writing, plain black outline, no shadow */
+.ptdlg .ptlater.ptbankb.ptbanktop, .ptdlg .ptlater.ptbankb.ptbanktop:hover{color:var(--teal-ink);box-shadow:none}
+.ptdlg .ptlater.ptbankb.ptbanktop:active{transform:translateY(1px);box-shadow:none}
+
+/* 0.18.34 (Chris, 03-Dec-2026 09:09): no red chevron; writing back to black */
+.ptdlg .ptlater.ptbankb.ptbanktop, .ptdlg .ptlater.ptbankb.ptbanktop:hover{color:#1e1e1e}
+
+/* 0.18.35 (Chris, 03-Dec-2026 09:10): back to robin-left layout, but the button only as wide as its contents (no empty space on the right) */
+.ptdlg .ptlater.ptbankb.ptbanktop{width:fit-content;max-width:100%;padding:7px 24px 7px 8px}
+.ptdlg .ptbanktop .ptbk-t{flex:none}
+.ptdlg .ptor.ptortop{text-align:center;margin:14px 0 14px;font-weight:800;color:#1e1e1e} /* "or" lined up under the left-hand button, like everything else (09:11) */
+/* 09:15: no separate "or" – the heading reads "Or choose a class to come to" */
+.ptdlg .ptbanktop + .ptmain.ptnotitle{margin-top:26px}
+/* 09:16: more room under "This swap can be used up to …" */
+.ptdlg .ptmain + .ptcarry{margin-bottom:22px}

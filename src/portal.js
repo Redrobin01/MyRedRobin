@@ -195,11 +195,13 @@ function ptStudent(){
      next half term's classes stay hidden until they tap "Choose classes from next half term" (PT.snext, reset when the child changes). */
   const back = `<button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>`;
   const curG = bl.length ? groups.find(x=>x.k===String(cur)) : groups[0], nextG = bl.length ? groups.find(x=>x.k===String(cur+1)) : null;
-  const open = !!nextG; /* no button any more: next half term always shown (Chris, 03-Dec 05:23 – "just that middle screen") */
+  /* NEXT HALF TERM BEHIND A BUTTON AGAIN (Chris, 03-Dec-2026 09:01): at the start of a term both half terms would list 5-6 classes each.
+     The button toggles them open and closed. Opens by itself when there's nothing left this half term. */
+  const open = !!nextG && (!!PT.snext || !curG);
   const body = `<div class="ptask">Choose a class to swap from below</div>
     ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : '<p class="small muted ptnone">No more classes this half term.</p>'}
-    ${nextG ? `${open ? "" : `<button type="button" class="ptnextbtn" data-pt="snext"><span>Swap a class from next half term</span><span class="ptchev">›</span></button>`}
-      ${open ? `<h4 class="ptcur">Next half term classes</h4>${nextG.b ? `<div class="ptcurn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
+    ${nextG ? `<button type="button" class="ptnextbtn${open ? " open" : ""}" data-pt="snext" aria-expanded="${open}"><span>Choose a class from next half term</span></button>
+      ${open ? `${nextG.b ? `<div class="ptcurn ptnextn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
   return ptTop("Class swaps") + `<div class="ptbody">
     ${back}
     <div class="ptsh ptshb"><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3>${ptBankH(k)}${ptUsedHtml(k.ref)}</div>
@@ -298,10 +300,10 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
     /* the swap window is the missed class's half term and the one after (so swapping ahead, e.g. a January class, gives Spring 1 + Spring 2):
        the first half term with classes is listed, the second is behind the button. Its name is shown when it isn't today's half term. */
     const kn = y=>y.k==="x" ? 1e9 : +y.k, srt = groups.slice().sort((p, q)=>kn(p) - kn(q)), curG = srt[0], nextG = srt[1], rest = srt.slice(2);
-    const curI = ptCurBlock(bl), showNext = !!nextG; /* always shown, no button (Chris, 03-Dec 05:23) */
+    const curI = ptCurBlock(bl), showNext = !!nextG && !!pk.next; /* behind a toggle button again (Chris, 03-Dec 09:01) */
     list = (curG ? (curG.b && +curG.k!==curI ? `<div class="ptcurn ptcurn0">${esc(curG.b.name)}</div>` : "") + weekBtns(curG) : "")
-      + (nextG && !showNext ? `<button type="button" class="ptnextbtn ptdnext" data-pt="pknext|${base}"><span>Swap to a class from next half term</span><span class="ptchev">›</span></button>` : "")
-      + (showNext ? `<h4 class="ptcur">Next half term classes</h4>${nextG.b?`<div class="ptcurn">${esc(nextG.b.name)}</div>`:""}${weekBtns(nextG)}` : "")
+      + (nextG ? `<button type="button" class="ptnextbtn ptdnext${showNext ? " open" : ""}" data-pt="pknext|${base}" aria-expanded="${showNext}"><span>Choose a class from next half term</span></button>` : "")
+      + (showNext ? `${nextG.b?`<div class="ptcurn ptnextn">${esc(nextG.b.name)}</div>`:""}${weekBtns(nextG)}` : "")
       + (showNext || !nextG ? rest.map(y=>weekBtns(y)).join("") : ""); /* dates outside the known half terms (shouldn't happen) go last */
   } else { /* the classes that week, by day */
     step = 3; let prev = "";
@@ -322,11 +324,12 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   /* no big "Swap X's class on …" title on the swap's first screen – they've just tapped that class (Chris, 03-Dec-2026 08:42) */
   const noTitle = first && mode==="swap";
   ptDialog(`${first ? `<button type="button" class="ptlink ptback ptdback" data-close>‹ Back</button>` : ""}${noTitle ? "" : `<h2>${esc(title)}</h2>`}${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
-    ${first ? `<div class="ptmain${noTitle ? " ptnotitle" : ""}">Choose a class to come to</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
+    ${mode==="swap" && first ? `<button type="button" class="btn ptlater ptbankb ptbanktop" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}"><img class="ptbk-robin" src="icons/logo-round.png" alt="" aria-hidden="true"><span class="ptbk-t">Bank swap for future use</span></button>` : ""}
+    ${first ? `<div class="ptmain${noTitle ? " ptnotitle" : ""}">${mode==="swap" ? "Or choose a class to come to" : "Choose a class to come to"}</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
     ${step>1 && typeof crumb!=="undefined" ? crumb : ""}
     ${opts.length && !first ? `<div class="ptask">${ask}</div>` : ""}
     <div class="ptopts ptst${step}">${list||'<p class="muted">No classes with space left.</p>'}</div>
-    ${mode==="swap" && first ? `<div class="ptor small muted">or</div><button type="button" class="btn ptlater ptbankb" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}">Bank swap for future use</button>` : ""}
+    <!-- Bank swap for future use moved to the top (Chris, 03-Dec-2026 09:01) -->
     ${first ? "" : `<div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`}`); /* first screen: ‹ Back at the top instead of Close, like the child's page (Chris, 02-Dec 09:38) */
 }
 function ptDing(){ /* a soft two-note chime, made in the browser (no sound file); silently skipped if sound isn't allowed */
@@ -391,14 +394,14 @@ function ptClick(el){
   if(k==="logout"){ PT.fam = null; PT.sid = null; PT._q = ""; PT._err = ""; closeAllDialogs(); render(); return; }
   if(k==="kids"){ PT.sblk = null; PT.sid = null; render(); return; }
   if(k==="sblk"){ PT.sblk = p[1]||null; render(); window.scrollTo(0,0); return; } /* child's page: pick a half term / back */
-  if(k==="snext"){ PT.snext = true; render(); return; } /* show next half term's classes – the button goes (no Hide, Chris 03-Dec 05:13) */
+  if(k==="snext"){ PT.snext = !PT.snext; render(); return; } /* show next half term's classes – the button goes (no Hide, Chris 03-Dec 05:13) */
   if(k==="kid"){ PT.sblk = null; PT.snext = false; PT.sid = p[1]; render(); window.scrollTo(0,0); return; }
   if(k==="all"){ PT.all[p[1]] = !PT.all[p[1]]; render(); return; }
   if(k==="swap"){ const kid = ptKid(p[1]); ptPickReset();
     if(ptUsed(kid.ref)>=PT_LIMIT){ ptDialog(`<h2>No swaps left</h2><p>${esc(ptFirst(kid.name))} has used both swaps this term. Please contact Carla if you need to miss this class.</p><div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
     ptPicker(kid, "swap", p[2], p[3]); return; }
   if(k==="pnav"){ const [ , blk, wk, mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), blk: blk===""?null:blk, wk: wk||null}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* keeps pk.next */
-  if(k==="pknext"){ const [ , mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), next:true}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* show next half term's weeks */ /* move between the picker's steps */
+  if(k==="pknext"){ const [ , mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), next:!(PT._pk||{}).next}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* show next half term's weeks */ /* move between the picker's steps */
   if(k==="pback"){ const [ , mode, sid, cid, ref] = p; ptPicker(ptKid(sid), mode, cid, ref); return; } /* Back from Check and confirm: same step as before */
   if(k==="more"){ PT._more = true; ptPicker(ptKid(p[2]), p[1], p[3], p[4]); return; }
   if(k==="manage"){ ptManage(PT.swaps.find(w=>w.id===p[1])); return; }
