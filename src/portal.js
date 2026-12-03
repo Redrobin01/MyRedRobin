@@ -176,14 +176,14 @@ function ptStudent(){
     ptSessions(cid).filter(iso=>ptDt(cid, iso) + ptMins(c)*60e3 > now).forEach(iso=>{
       const w = PT.swaps.find(w=>w.sid===k.ref && w.from===cid && w.fd===iso), when = ptWhenH(cid, iso);
       rows.push({dt:ptDt(cid, iso), iso, own:true, html: w ? (w.status==="booked"
-        ? `<button type="button" class="ptrow out" data-pt="manage|${w.id}"><span class="ptd"><s>${when}</s></span><span class="ptst">Swapped to ${esc(ptD(w.td))}</span></button>`
+        ? `<button type="button" class="ptrow out" data-pt="manage|${w.id}"><span class="ptd"><s>${when}</s></span><span class="ptst">Swapped to <span class="ptnw2">${esc(ptD(w.td))}</span></span></button>`
         : `<button type="button" class="ptrow out" data-pt="manage|${w.id}"><span class="ptd"><s>${when}</s></span><span class="ptst warn">Not coming · swap to book</span></button>`)
         : ptOpen(cid, iso) ? `<button type="button" class="ptrow" data-pt="swap|${esc(k.ref)}|${esc(cid)}|${iso}"><span class="ptd">${when}</span><span class="ptgo">Swap ›</span></button>`
         : `<div class="ptrow dim"><span class="ptd">${when}</span><span class="ptst">Too late to swap</span></div>`});
     });
   });
   PT.swaps.filter(w=>w.sid===k.ref && w.status==="booked" && w.to && classById(w.to) && ptDt(w.to, w.td) + ptMins(classById(w.to))*60e3 > now).forEach(w=>{
-    rows.push({dt:ptDt(w.to, w.td), iso:w.td, html:`<button type="button" class="ptrow in" data-pt="manage|${w.id}"><span class="ptd">${ptWhenH(w.to, w.td)}</span><span class="ptst good">${w.fd?`Swapped from ${esc(ptD(w.fd))}`:"Swapped"}</span></button>`});
+    rows.push({dt:ptDt(w.to, w.td), iso:w.td, html:`<button type="button" class="ptrow in" data-pt="manage|${w.id}"><span class="ptd">${ptWhenH(w.to, w.td)}</span><span class="ptst good">${w.fd?`Swapped from <span class="ptnw2">${esc(ptD(w.fd))}</span>`:"Swapped"}</span></button>`});
   });
   rows.sort((a,b)=>a.dt-b.dt);
   /* this half term and the next one only */
@@ -197,8 +197,7 @@ function ptStudent(){
   const curG = bl.length ? groups.find(x=>x.k===String(cur)) : groups[0], nextG = bl.length ? groups.find(x=>x.k===String(cur+1)) : null;
   const open = !!PT.snext && !!nextG;
   const body = `<div class="ptask">Choose a class to swap from below</div>
-    <h4 class="ptcur">Current half term classes</h4>
-    ${curG ? `<div class="ptlist">${curG.rows.map(r=>r.html).join("")}</div>` : '<p class="small muted ptnone">No more classes this half term.</p>'}
+    ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : '<p class="small muted ptnone">No more classes this half term.</p>'}
     ${nextG ? `<button type="button" class="ptnextbtn${open?" open":""}" data-pt="snext"><span>${open?"Hide next half term classes":"Swap a class from next half term"}</span><span class="ptchev">${open?"˄":"›"}</span></button>
       ${open ? `<h4 class="ptcur">Next half term classes</h4><div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
   return ptTop("Class swaps") + `<div class="ptbody">
