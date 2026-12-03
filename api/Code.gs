@@ -70,8 +70,16 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION       = 'bridge v17 (03-Dec-2026)';
-const TEST_DOMAIN   = '@redrobin.test';                                // test1@ … test4@ - made-up families for trying things out
+const VERSION       = 'bridge v18 (03-Dec-2026)';
+const TEST_DOMAIN   = '@redrobin.test';
+// v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
+// that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
+// 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
+const OTP_ON        = true;
+const OTP_MINS      = 15;
+// Real inboxes that sign in as made-up families, so Chris and Carla can try the code emails (never saved, like test1@ …)
+const TEST_EMAILS   = { 'chrisbterry@gmail.com': 'test1', 'carla.redrobinart@gmail.com': 'test2', 'carla@redrobinart.co.uk': 'test2', 'carlaterry232@gmail.com': 'test2' };
+function isTestEmail_(e) { e = String(e || ''); return e.slice(-TEST_DOMAIN.length) === TEST_DOMAIN || !!TEST_EMAILS[e]; }                                // test1@ … test4@ - made-up families for trying things out
 
 // ---------------- web entry points ----------------
 
@@ -81,6 +89,7 @@ function doGet(e) {
   try {
     if (p.action === 'ping') out = { ok: true, version: VERSION };
     else if (p.action === 'family') out = family_(p);
+    else if (p.action === 'verify') out = verify_(p);
     else if (p.action === 'change') out = change_(p);
     else out = { ok: false, error: 'unknown' };
   } catch (err) {
@@ -99,7 +108,7 @@ function setup() {
 
 // ---------------- the family answer ----------------
 
-function family_(p) {
+function family_(p, verified) {
   const code = String(p.code || '').trim(), email = normEmail_(p.email);
   if (!code && !email) return { ok: false, error: 'missing' };
   if (email && !slowDown_()) return { ok: false, error: 'busy' };
@@ -110,10 +119,12 @@ function family_(p) {
     who = row.email;
   }
   let d = data_();
-  const isTest = who.slice(-TEST_DOMAIN.length) === TEST_DOMAIN;
+  const isTest = isTestEmail_(who);
   let fam = isTest ? testFamily_(d, who) : realFamily_(d, who);
   if (!fam && !isTest && email) { d = data_(true); fam = realFamily_(d, who); }   // v7: a new registration since the 5-minute store was made
   if (!fam) { if (email) failed_(); return { ok: false, error: code ? 'badcode' : 'notfound' }; }
+  // v18: an email sign-in needs the code emailed to that address first (made-up @redrobin.test families have no inbox, so they skip it)
+  if (OTP_ON && email && !code && !verified && who.slice(-TEST_DOMAIN.length) !== TEST_DOMAIN) return sendOtp_(email);
   const myCode = code || codeFor_(who);
   const used = {}; fam.kids.forEach(function (k) { k.enr.concat(k.next || []).forEach(function (x) { used[x.cid] = 1; }); });
   const groups = {}; Object.keys(used).forEach(function (cid) { groups[groupOf_(d.byId[cid])] = 1; });
@@ -182,6 +193,7 @@ function realFamily_(d, email) {
 
 // The same made-up families as the Portal tab in the Rocker, placed in real classes (they don't change class sizes)
 function testFamily_(d, email) {
+  if (TEST_EMAILS[email]) email = TEST_EMAILS[email] + TEST_DOMAIN;   // v18: Chris's and Carla's own inboxes sign in as a made-up family
   const cs = d.classes.slice().sort(function (a, b) { return num_(a.Sort) - num_(b.Sort); });
   const kidsC = cs.filter(function (c) { return !isAdultClass_(c); }), adC = cs.filter(isAdultClass_);
   const short = kidsC.filter(function (c) { return mins_(c) === 90; }), long = kidsC.filter(function (c) { return mins_(c) > 90; })[0] || kidsC[kidsC.length - 1];
@@ -217,7 +229,7 @@ function change_(p) {
   const code = String(p.code || '').trim();
   const row = code && links_().filter(function (r) { return r.code === code; })[0];
   if (!row) return { ok: false, error: 'badcode' };
-  if (row.email.slice(-TEST_DOMAIN.length) === TEST_DOMAIN) return { ok: false, error: 'test', message: 'Test families are never saved.' };
+  if (isTestEmail_(row.email)) return { ok: false, error: 'test', message: 'Test families are never saved.' };
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     const d = data_(), fam = realFamily_(d, row.email);
@@ -503,6 +515,51 @@ function makeLinks() {
 }
 
 // ---------------- too many wrong emails ----------------
+
+// ---------------- one-time email code (v18) ----------------
+
+function sendOtp_(email) {
+  const c = CacheService.getScriptCache(), key = 'otp_' + email, now = Date.now();
+  const have = JSON.parse(c.get(key) || 'null');
+  if (have && now - have.at < 60000) return { ok: false, error: 'code', to: email, again: true };   // one sent in the last minute: use that one
+  const n = Number(c.get('otpn_' + email) || 0);
+  if (n >= 5) return { ok: false, error: 'codelimit' };
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  const pretty = otp.slice(0, 3) + ' ' + otp.slice(3);
+  MailApp.sendEmail({
+    to: email, name: 'Red Robin Art Academy',
+    subject: 'Your My Red Robin code: ' + pretty,
+    body: 'Your code for My Red Robin is ' + pretty + '\n\nType it into the app to sign in. It works for ' + OTP_MINS + ' minutes.\n\nIf you didn\'t ask for this, you can ignore this email.\n\nRed Robin Art Academy',
+    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:16px;color:#1e1e1e;line-height:1.5">' +
+      '<p>Your code for <b>My Red Robin</b> is</p>' +
+      '<p style="font-size:32px;font-weight:bold;letter-spacing:4px;margin:8px 0 16px">' + pretty + '</p>' +
+      '<p>Type it into the app to sign in. It works for ' + OTP_MINS + ' minutes.</p>' +
+      '<p style="color:#777;font-size:13px">If you didn\'t ask for this, you can ignore this email.</p>' +
+      '<p>Red Robin Art Academy</p></div>'
+  });
+  c.put(key, JSON.stringify({ c: otp, t: 0, at: now }), OTP_MINS * 60);
+  c.put('otpn_' + email, String(n + 1), 3600);
+  return { ok: false, error: 'code', to: email };
+}
+
+function verify_(p) {
+  const email = normEmail_(p.email), otp = String(p.otp || '').replace(/\D/g, '');
+  if (!email || !otp) return { ok: false, error: 'missing' };
+  if (!slowDown_()) return { ok: false, error: 'busy' };
+  const c = CacheService.getScriptCache(), key = 'otp_' + email, have = JSON.parse(c.get(key) || 'null');
+  if (!have) return { ok: false, error: 'expired' };
+  if (have.c !== otp) {
+    failed_(); have.t++;
+    if (have.t >= 5) { c.remove(key); return { ok: false, error: 'expired' }; }
+    c.put(key, JSON.stringify(have), Math.max(60, OTP_MINS * 60 - Math.round((Date.now() - have.at) / 1000)));
+    return { ok: false, error: 'wrongcode' };
+  }
+  c.remove(key);
+  return family_({ email: email }, true);
+}
+
+// Run once from the editor after pasting v18, so Google asks for permission to send email (then Deploy a new version).
+function allowEmail() { Logger.log('Emails left today: ' + MailApp.getRemainingDailyQuota()); }
 
 function slowDown_() { const n = Number(CacheService.getScriptCache().get('fails') || 0); return n < 30; }   // more than 30 misses in 10 minutes = pause
 function failed_() { const c = CacheService.getScriptCache(), n = Number(c.get('fails') || 0) + 1; c.put('fails', String(n), 600); }

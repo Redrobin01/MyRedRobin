@@ -1026,13 +1026,19 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptbody .ptkid .ptkstart{background:var(--butter);color:var(--butter-ink)}
 .ptbody .ptkstartp{font-family:var(--body);font-size:.95rem;color:var(--ink);margin:6px 0 0}
 
+/* 0.18.41 (03-Dec-2026): the "Check your email" code screen (bridge v18) */
+.rrotp .rrotpto{text-align:left;align-self:stretch;margin:4px 0 14px}
+.rrotp .rrotpin{font-size:1.5rem;letter-spacing:.25em;text-align:center;font-weight:700}
+.rrotp .rrotplinks{display:flex;justify-content:space-between;gap:12px;align-self:stretch;margin-top:14px}
+.rrotp .rrotplinks .ptlink{font-size:.9rem}
+
 </style>
 </head>
 <body class="parentmode">
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.40", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.41", "demo": false};
 </script>
 <script>
 
@@ -1589,12 +1595,53 @@ async function loginByEmail(email){
   if(!d) APP.msg = "Couldn't connect. Please check your internet and try again.";
   else if(d.ok){ try{ PT && (PT._err = ""); useData(d); render(); window.scrollTo(0,0); return; }
     catch(e){ console.error(e); forget(); APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; } }
+  else if(d.error==="code"){ APP.state = "otp"; APP.otpTo = d.to || ptEmailNorm(email); APP.otpMsg = ""; render(); const o = $("#rr-otp"); if(o) o.focus(); return; } /* v18: a code was emailed */
   else {
     APP.msg = d.error==="busy" ? "Too many tries just now. Please wait a few minutes and try again."
+      : d.error==="codelimit" ? "Too many codes asked for. Please wait an hour and try again, or contact Carla."
       : d.error==="server" ? "Sorry – something went wrong on our side. Please try again in a minute."
       : `We can't find <b>${esc(ptEmailNorm(email))}</b>. Please use the email address you gave on the registration form, or contact Carla.`; }
   APP.state = "out"; render(); const i = $("#pt-q"); if(i) i.focus();
 }
+/* ----- ONE-TIME EMAIL CODE (bridge v18, 03-Dec-2026): after the email, type the 6-digit code that was emailed -----
+   Only the first time on each phone: after that the saved link code signs them in, as before. */
+function otpScreen(){
+  return `<div class="ptlogin rrotp">${ptLogo()}<h3>Check your email</h3>
+    <p class="small muted rrotpto">We've sent a 6-digit code to <b>${esc(APP.otpTo||"")}</b>. It can take a minute to arrive – if it's not there, check your spam folder.</p>
+    <label class="ptlbl" for="rr-otp">Your code</label>
+    <div class="ptsearch"><input id="rr-otp" class="ptsel rrotpin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" value=""></div>
+    ${APP.otpMsg?`<p class="ptnone">${APP.otpMsg}</p>`:""}
+    <button type="button" id="rr-otpgo" class="btn primary ptbig" data-rr="otpgo" disabled>Sign in</button>
+    <div class="rrotplinks"><button type="button" class="ptlink" data-rr="otpresend">Send a new code</button><button type="button" class="ptlink" data-rr="otpback">Use a different email</button></div>
+    <p class="rrver">Version ${esc(CONFIG.version)}</p></div>`;
+}
+const otpDigits = v=>String(v||"").replace(/\D/g,"");
+async function verifyOtp(){
+  const i = $("#rr-otp"), otp = otpDigits(i && i.value); if(otp.length!==6 || APP.otpBusy) return;
+  APP.otpBusy = true; const b = $("#rr-otpgo"); if(b){ b.disabled = true; b.textContent = "Signing in…"; }
+  let d; try{ d = await api1({action:"verify", email:APP.otpTo, otp}); }catch(e){ d = null; }
+  APP.otpBusy = false;
+  if(d && d.ok){ try{ PT && (PT._err = ""); APP.otpTo = ""; useData(d); render(); window.scrollTo(0,0); return; }
+    catch(e){ console.error(e); forget(); APP.state = "out"; APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; render(); return; } }
+  APP.otpMsg = !d ? "Couldn't connect. Please check your internet and try again."
+    : d.error==="wrongcode" ? "That code isn't right. Please check it and try again."
+    : d.error==="expired" ? "That code has run out. Tap <b>Send a new code</b>."
+    : d.error==="busy" ? "Too many tries just now. Please wait a few minutes and try again."
+    : "Something went wrong. Please try again.";
+  render(); const o = $("#rr-otp"); if(o) o.focus();
+}
+async function resendOtp(){
+  APP.otpMsg = "Sending…"; render();
+  let d; try{ d = await api1({action:"family", email:APP.otpTo}); }catch(e){ d = null; }
+  APP.otpMsg = !d ? "Couldn't connect. Please check your internet and try again."
+    : d.error==="code" ? (d.again ? "We sent a code less than a minute ago – please check your email (and spam)." : "A new code is on its way.")
+    : d.error==="codelimit" ? "Too many codes asked for. Please wait an hour and try again, or contact Carla."
+    : "Something went wrong. Please try again.";
+  render(); const o = $("#rr-otp"); if(o) o.focus();
+}
+document.addEventListener("input", ev=>{ if(!ev.target || ev.target.id!=="rr-otp") return; const b = $("#rr-otpgo"); if(b) b.disabled = otpDigits(ev.target.value).length!==6;
+  if(otpDigits(ev.target.value).length===6 && ev.inputType!=="deleteContentBackward") verifyOtp(); }); /* pasted or autofilled: sign in straight away */
+document.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target && ev.target.id==="rr-otp"){ ev.preventDefault(); verifyOtp(); } });
 function forget(){ store.set(""); snap.clear(); APP.stale = false; APP.pend = null; APP.data = null; PT = null; const u = new URL(location.href); u.searchParams.delete("c"); history.replaceState(null, "", u); personalManifest(""); }
 
 /* ----- the portal screens, fed from the bridge instead of the Rocker ----- */
@@ -1679,7 +1726,7 @@ ptLogin = function(){
 };
 function viewPortal(){
   if(APP.state==="loading" || APP.state==="start") return `<div class="ptwrap"><div class="ptphone"><div class="ptlogin rrload">${ptLogo()}<h3>Red Robin Art Academy</h3><p class="small muted">Loading your classes…</p><div class="rrspin" aria-hidden="true"></div></div></div></div>`;
-  let screen = !APP.data ? ptLogin() : APP.ask ? installScreen() : !PT.sid ? ptChildren() : ptStudent();
+  let screen = !APP.data ? (APP.state==="otp" ? otpScreen() : ptLogin()) : APP.ask ? installScreen() : !PT.sid ? ptChildren() : ptStudent();
   if(APP.data){
     const top = (CONFIG.demo ? `<div class="rrdemo">Preview – swaps made here are not saved yet</div>`
       : APP.data.family.test ? `<div class="rrdemo">Test family – swaps made here are not saved</div>` : "");
@@ -1732,6 +1779,9 @@ function rrClick(el){
   if(k==="noinstall"){ closeAllDialogs(); APP.ask = false; render(); window.scrollTo(0,0); }   /* this visit only – asks again next time */
   if(k==="helpdone"){ closeAllDialogs(); if(APP.ask){ APP.ask = false; render(); window.scrollTo(0,0); } }
   if(k==="doinstall" && APP.installEvt){ APP.installEvt.prompt(); APP.installEvt.userChoice.finally(()=>{ APP.installEvt = null; APP.ask = false; closeAllDialogs(); render(); }); }
+  if(k==="otpgo") verifyOtp();
+  if(k==="otpresend") resendOtp();
+  if(k==="otpback"){ APP.state = "out"; APP.otpTo = ""; APP.otpMsg = ""; APP.msg = ""; render(); const i = $("#pt-q"); if(i) i.focus(); }
   if(k==="retry"){ const c = APP.retry; APP.retry = null; APP.msg = ""; loadByCode(c); }
 }
 
