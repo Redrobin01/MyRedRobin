@@ -162,8 +162,9 @@ function ptBankH(k){ /* "n banked swaps – book a class" on each child's own pa
   const ws = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed"), n = ws.length;
   const byIso = ws.map(w=>ptByOf(w.from, w.fd||w.wd)).filter(Boolean).sort()[0] || ptTermEnd(), by = byIso ? ptD(byIso) : "the end of term"; /* the soonest one */
   /* a small yellow pill next to the name (Chris, 01-Dec 10:18: the big box was too dominant) */
-  return n ? `<button type="button" class="ptbpill go" data-pt="bankgo|${esc(k.ref)}"><b>${n} banked swap${n>1?"s":""} ›</b><span>Valid until ${esc(by)}</span></button>`
-    : `<span class="ptbpill">0 banked swaps</span>`;
+  /* in the child's card (Chris, 03-Dec-2026 09:22): "1 banked swap · tap to book" as a turquoise pill, or a quiet line when there are none */
+  return n ? `<button type="button" class="ptkbank" data-pt="bankgo|${esc(k.ref)}"><b>${n} banked swap${n>1?"s":""}</b><span class="ptkdot">·</span><span>tap to book</span></button><div class="ptkvalid">Valid until ${esc(by)}</div>`
+    : `<div class="ptknone">No banked swaps</div>`;
 }
 function ptPlaces(k){ return k.enr.concat(k.next||[]); } /* this term's places and next term's (bridge v15) */
 function ptEidOf(k, cid){ return (ptPlaces(k).find(x=>x.cid===cid)||{}).eid; }
@@ -204,7 +205,7 @@ function ptStudent(){
       ${open ? `${nextG.b ? `<div class="ptcurn ptnextn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
   return ptTop("Class swaps") + `<div class="ptbody">
     ${back}
-    <div class="ptsh ptshb"><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3>${ptBankH(k)}${ptUsedHtml(k.ref)}</div>
+    <div class="ptkcard"><img class="ptkrobin" src="icons/logo-round.png" alt="" aria-hidden="true"><div class="ptkmain"><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3>${ptBankH(k)}${ptUsedHtml(k.ref)}</div></div>
     ${groups.length ? body : '<p class="small muted">No more classes this term.</p>'}</div>`;
 }
 function viewPortal(){
