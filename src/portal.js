@@ -168,7 +168,7 @@ function ptBankH(k){ /* "n banked swaps – book a class" on each child's own pa
 function ptPlaces(k){ return k.enr.concat(k.next||[]); } /* this term's places and next term's (bridge v15) */
 function ptEidOf(k, cid){ return (ptPlaces(k).find(x=>x.cid===cid)||{}).eid; }
 function ptCurBlock(bl){ const t = ptToday(); let i = bl.findIndex(b=>b.start<=t && t<=b.end); if(i<0){ const j = bl.findIndex(b=>b.start>t); i = j<0 ? bl.length : j-1; } return i; }
-/* CHILD'S PAGE IN TWO STEPS (Chris, 01-Dec 09:48): this half term / next half term › their classes in it, so they can also swap ahead */
+/* CHILD'S PAGE (Chris, 01-Dec 09:48; one screen again 03-Dec): this half term / next half term, each with their classes listed under it, so they can also swap ahead */
 function ptStudent(){
   const f = ptFam(), k = ptKid(PT.sid); if(!k){ PT.sid = null; return ptChildren(); }
   const rows = [], now = Date.now();
@@ -191,20 +191,14 @@ function ptStudent(){
   [cur, cur+1].forEach((i, n)=>{ const b = bl[i]; if(!b) return; const rs = rows.filter(r=>r.iso>=b.start && r.iso<=b.end); if(rs.length) groups.push({k:String(i), b, tag:n===0 && b.start<=ptToday() ? "This half term" : n===1 || cur<0 ? "Next half term" : "", rows:rs}); });
   if(!bl.length) groups.push({k:"x", b:null, rows});
   const dm = iso=>ptD(iso).replace(/^\S+ /,"");
-  if(PT.sblk && !groups.some(g=>g.k===PT.sblk)) PT.sblk = null;
-  const g = groups.find(x=>x.k===PT.sblk) || (groups.length===1 ? groups[0] : null);
-  const back = g && groups.length>1
-    ? `<button type="button" class="ptlink ptback" data-pt="sblk|">‹ Back</button>`
-    : `<button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>`;
-  let body;
-  if(!g){
-    body = `<div class="ptask">Choose a class to swap from below</div><div class="ptlist ptsteps">${groups.map(x=>{ const n = x.rows.filter(r=>r.own).length;
-      return `<button type="button" class="ptopt ptstep" data-pt="sblk|${x.k}"><span class="ptot">${esc(x.tag||x.b.name)}<span class="ptsub">${x.tag?`<b>${esc(x.b.name)}</b>`:""}<span class="ptnw">${esc(dm(x.b.start))} – ${esc(dm(x.b.end))}</span></span></span><span class="ptsp">${n} class${n===1?"":"es"}</span><span class="ptchev">›</span></button>`; }).join("")}</div>`;
-  } else {
-    body = `${g.b?`<div class="ptcrumb"><span class="ptwhere">${esc(g.b.name)}</span></div>`:""}
-      <p class="small muted ptintro">Tap a class to swap it.</p>
-      <div class="ptlist">${g.rows.map(r=>r.html).join("")}</div>`;
-  }
+  /* ONE SCREEN AGAIN (Chris, 03-Dec-2026 – feedback: too many clicks): no half-term buttons to tap first. Each half term is a
+     heading ("This half term" / "Next half term") with its name and dates under it, and the child's classes listed straight below. */
+  PT.sblk = null;
+  const back = `<button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>`;
+  const body = `<div class="ptask">Choose a class to swap from below</div>${groups.map(x=>`<section class="pthalf">
+      ${x.b ? `<div class="pthh"><h4>${esc(x.tag||x.b.name)}</h4>${x.tag?`<div class="pthn"><b>${esc(x.b.name)}</b><span>${esc(dm(x.b.start))} – ${esc(dm(x.b.end))}</span></div>`
+        :`<div class="pthn"><span>${esc(dm(x.b.start))} – ${esc(dm(x.b.end))}</span></div>`}</div>` : ""}
+      <div class="ptlist">${x.rows.map(r=>r.html).join("")}</div></section>`).join("")}`;
   return ptTop("Class swaps") + `<div class="ptbody">
     ${back}
     <div class="ptsh ptshb"><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3>${ptBankH(k)}${ptUsedHtml(k.ref)}</div>

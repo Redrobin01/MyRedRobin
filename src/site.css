@@ -278,3 +278,13 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptdlg .ptopts{padding:0 0 6px}
 .ptdlg .ptopt, .ptdlg .ptopt .ptot, .ptdlg .ptopt .ptsub, .ptdlg .ptopt .ptsp, .ptdlg .ptor, .ptdlg .ptcarry{font-family:var(--body)}
 .ptdlg .ptopt .ptsub{font-size:.8rem}
+/* CHILD'S PAGE ON ONE SCREEN (Chris, 03-Dec-2026): "This half term" / "Next half term" headings, half-term name + dates under them, classes listed straight below */
+.ptbody .ptask{margin-bottom:2px}
+.ptbody .pthalf{margin-top:22px}
+.ptbody .pthalf + .pthalf{margin-top:30px;padding-top:20px;border-top:1.5px dashed #c9c4bb}
+.ptbody .pthh{display:flex;flex-direction:column;gap:3px;margin:0 0 10px;padding-left:10px;border-left:5px solid var(--teal)}
+.ptbody .pthh h4{margin:0;font-family:"Nunito", var(--body);font-weight:900;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.ptbody .pthn{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ptbody .pthn b{font-family:"Nunito", var(--body);font-weight:800;font-size:1.12rem;color:var(--teal-ink);line-height:1.2}
+.ptbody .pthn span{font-size:.78rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.ptbody .pthalf .ptlist{gap:8px}
