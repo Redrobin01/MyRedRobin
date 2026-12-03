@@ -939,13 +939,18 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptdlg .ptcurn0{margin:0 0 2px}
 .ptdlg .ptcur + .ptcurn{margin-top:-8px} /* tuck the half-term name under its heading (the list has an 8px gap) */
 
+/* No title on the swap picker's first screen (Chris, 03-Dec-2026 08:42): "Choose a class to come to" moves up under ‹ Back,
+   and more room above "Next half term classes" so the two half terms read as separate blocks. */
+.ptdlg .ptmain.ptnotitle{margin-top:14px}
+.ptdlg .ptopts h4.ptcur{margin-top:28px}
+
 </style>
 </head>
 <body class="parentmode">
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.27", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwWruMZQLLSaN1fFWjAN5NN-YXZSFIfdl3qM4ykaevZYo2K5FrfEKEnfYzZbyKBJejx/exec", "version": "0.18.28", "demo": false};
 </script>
 <script>
 
@@ -1269,8 +1274,10 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const ask = step===1 ? "Which week?" : "Which class?";
   /* first screen (no Back): main instruction big at the top, swap window small under it, Bank swap at the bottom (Chris, 01-Dec 10:40) */
   const first = !back;
-  ptDialog(`${first ? `<button type="button" class="ptlink ptback ptdback" data-close>‹ Back</button>` : ""}<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
-    ${first ? `<div class="ptmain">Choose a class to come to</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
+  /* no big "Swap X's class on …" title on the swap's first screen – they've just tapped that class (Chris, 03-Dec-2026 08:42) */
+  const noTitle = first && mode==="swap";
+  ptDialog(`${first ? `<button type="button" class="ptlink ptback ptdback" data-close>‹ Back</button>` : ""}${noTitle ? "" : `<h2>${esc(title)}</h2>`}${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
+    ${first ? `<div class="ptmain${noTitle ? " ptnotitle" : ""}">Choose a class to come to</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
     ${step>1 && typeof crumb!=="undefined" ? crumb : ""}
     ${opts.length && !first ? `<div class="ptask">${ask}</div>` : ""}
     <div class="ptopts ptst${step}">${list||'<p class="muted">No classes with space left.</p>'}</div>

@@ -318,3 +318,8 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptdlg .ptnone{margin:0;font-family:var(--body)}
 .ptdlg .ptcurn0{margin:0 0 2px}
 .ptdlg .ptcur + .ptcurn{margin-top:-8px} /* tuck the half-term name under its heading (the list has an 8px gap) */
+
+/* No title on the swap picker's first screen (Chris, 03-Dec-2026 08:42): "Choose a class to come to" moves up under ‹ Back,
+   and more room above "Next half term classes" so the two half terms read as separate blocks. */
+.ptdlg .ptmain.ptnotitle{margin-top:14px}
+.ptdlg .ptopts h4.ptcur{margin-top:28px}

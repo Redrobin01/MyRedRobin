@@ -319,8 +319,10 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const ask = step===1 ? "Which week?" : "Which class?";
   /* first screen (no Back): main instruction big at the top, swap window small under it, Bank swap at the bottom (Chris, 01-Dec 10:40) */
   const first = !back;
-  ptDialog(`${first ? `<button type="button" class="ptlink ptback ptdback" data-close>‹ Back</button>` : ""}<h2>${esc(title)}</h2>${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
-    ${first ? `<div class="ptmain">Choose a class to come to</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
+  /* no big "Swap X's class on …" title on the swap's first screen – they've just tapped that class (Chris, 03-Dec-2026 08:42) */
+  const noTitle = first && mode==="swap";
+  ptDialog(`${first ? `<button type="button" class="ptlink ptback ptdback" data-close>‹ Back</button>` : ""}${noTitle ? "" : `<h2>${esc(title)}</h2>`}${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
+    ${first ? `<div class="ptmain${noTitle ? " ptnotitle" : ""}">Choose a class to come to</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
     ${step>1 && typeof crumb!=="undefined" ? crumb : ""}
     ${opts.length && !first ? `<div class="ptask">${ask}</div>` : ""}
     <div class="ptopts ptst${step}">${list||'<p class="muted">No classes with space left.</p>'}</div>
