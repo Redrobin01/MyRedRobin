@@ -39,6 +39,12 @@ const STORE = "rrswaps-code";
 const store = { get(){ try{ return localStorage.getItem(STORE)||""; }catch(e){ return ""; } },
   set(v){ try{ v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); }catch(e){} } };
 
+/* ONE-TIME MEANS ONE-TIME (Chris, 03-Dec-2026 11:12): once an email has been confirmed with a code on this phone, its link code
+   is kept here – even after Log out – so typing that email again signs straight back in with no new code. */
+const TRUST = "rrswaps-trusted";
+const trusted = { get(email){ try{ return (JSON.parse(localStorage.getItem(TRUST)||"{}")||{})[email]||""; }catch(e){ return ""; } },
+  set(email, code){ try{ const o = JSON.parse(localStorage.getItem(TRUST)||"{}")||{}; o[email] = code; localStorage.setItem(TRUST, JSON.stringify(o)); }catch(e){} },
+  drop(email){ try{ const o = JSON.parse(localStorage.getItem(TRUST)||"{}")||{}; delete o[email]; localStorage.setItem(TRUST, JSON.stringify(o)); }catch(e){} } };
 /* ----- talking to the bridge ----- */
 async function api1(params){
   const u = new URL(CONFIG.api); Object.entries(params).forEach(([k,v])=>u.searchParams.set(k, v));
@@ -85,7 +91,7 @@ function personalManifest(code){
            {src:base+"icons/maskable-512.png", sizes:"512x512", type:"image/png", purpose:"maskable"}] };
   link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(m));
 }
-async function loadByCode(code){
+async function loadByCode(code, email){ /* email: signing back in with a code remembered for that email (TRUST) */
   const old = APP.state!=="in" && snap.get(code);
   if(APP.state==="in" && APP.data) APP.stale = true; /* coming back to the app: refresh quietly behind the screen */
   else if(old){ try{ APP.stale = true; useData(old); render(); }catch(e){ console.error(e); APP.stale = false; APP.data = null; } }
@@ -98,6 +104,7 @@ async function loadByCode(code){
   const wasStale = APP.stale; APP.stale = false;
   if(d.ok){ try{ freshData(d, wasStale); return; }
     catch(e){ console.error(e); forget(); APP.state = "out"; APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; render(); return; } }
+  if(email){ trusted.drop(email); forget(); APP.state = "out"; APP.msg = ""; render(); loginByEmail(email); return; } /* the remembered code no longer works: ask for an emailed code as normal */
   forget(); APP.state = "out"; APP.msg = d.error==="badcode" ? "That link isn't working any more. Please type your email instead." : "Something went wrong. Please type your email to log in.";
   render();
 }
@@ -111,6 +118,7 @@ function freshData(d, keep){
 }
 async function loginByEmail(email){
   const b = $("#pt-go"); if(b){ b.disabled = true; b.textContent = "Logging in…"; }
+  const known = trusted.get(ptEmailNorm(email)); if(known){ APP.msg = ""; loadByCode(known, ptEmailNorm(email)); return; } /* confirmed on this phone before: no code needed */
   let d;
   try{ d = await api({action:"family", email:ptEmailNorm(email)}); }catch(e){ d = null; }
   if(!d) APP.msg = "Couldn't connect. Please check your internet and try again.";
@@ -150,7 +158,7 @@ async function verifyOtp(){
   APP.otpBusy = true; const b = $("#rr-otpgo"); if(b){ b.disabled = true; b.textContent = "Signing in…"; }
   let d; try{ d = await api1({action:"verify", email:APP.otpTo, otp}); }catch(e){ d = null; }
   APP.otpBusy = false;
-  if(d && d.ok){ try{ PT && (PT._err = ""); APP.otpTo = ""; useData(d); render(); window.scrollTo(0,0); return; }
+  if(d && d.ok){ try{ PT && (PT._err = ""); if(d.code) trusted.set(APP.otpTo, d.code); APP.otpTo = ""; useData(d); render(); window.scrollTo(0,0); return; }
     catch(e){ console.error(e); forget(); APP.state = "out"; APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; render(); return; } }
   APP.otpMsg = !d ? "Couldn't connect. Please check your internet and try again."
     : d.error==="wrongcode" ? "That code isn't right. Please check it and try again."
