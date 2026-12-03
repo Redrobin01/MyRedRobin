@@ -198,7 +198,7 @@ function ptStudent(){
   const open = !!PT.snext && !!nextG;
   const body = `<div class="ptask">Choose a class to swap from below</div>
     ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : '<p class="small muted ptnone">No more classes this half term.</p>'}
-    ${nextG ? `<button type="button" class="ptnextbtn${open?" open":""}" data-pt="snext"><span>${open?"Hide next half term classes":"Swap a class from next half term"}</span><span class="ptchev">${open?"˄":"›"}</span></button>
+    ${nextG ? `${open ? "" : `<button type="button" class="ptnextbtn" data-pt="snext"><span>Swap a class from next half term</span><span class="ptchev">›</span></button>`}
       ${open ? `<h4 class="ptcur">Next half term classes</h4>${nextG.b ? `<div class="ptcurn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
   return ptTop("Class swaps") + `<div class="ptbody">
     ${back}
@@ -388,7 +388,7 @@ function ptClick(el){
   if(k==="logout"){ PT.fam = null; PT.sid = null; PT._q = ""; PT._err = ""; closeAllDialogs(); render(); return; }
   if(k==="kids"){ PT.sblk = null; PT.sid = null; render(); return; }
   if(k==="sblk"){ PT.sblk = p[1]||null; render(); window.scrollTo(0,0); return; } /* child's page: pick a half term / back */
-  if(k==="snext"){ PT.snext = !PT.snext; render(); return; } /* show / hide next half term's classes */
+  if(k==="snext"){ PT.snext = true; render(); return; } /* show next half term's classes – the button goes (no Hide, Chris 03-Dec 05:13) */
   if(k==="kid"){ PT.sblk = null; PT.snext = false; PT.sid = p[1]; render(); window.scrollTo(0,0); return; }
   if(k==="all"){ PT.all[p[1]] = !PT.all[p[1]]; render(); return; }
   if(k==="swap"){ const kid = ptKid(p[1]); ptPickReset();
