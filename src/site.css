@@ -317,3 +317,4 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .ptdlg .ptcurn{margin:1px 0 4px;font-family:var(--body);font-size:.85rem;font-weight:600;color:var(--muted)}
 .ptdlg .ptnone{margin:0;font-family:var(--body)}
 .ptdlg .ptcurn0{margin:0 0 2px}
+.ptdlg .ptcur + .ptcurn{margin-top:-8px} /* tuck the half-term name under its heading (the list has an 8px gap) */

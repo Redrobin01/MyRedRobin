@@ -195,7 +195,7 @@ function ptStudent(){
      next half term's classes stay hidden until they tap "Choose classes from next half term" (PT.snext, reset when the child changes). */
   const back = `<button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>`;
   const curG = bl.length ? groups.find(x=>x.k===String(cur)) : groups[0], nextG = bl.length ? groups.find(x=>x.k===String(cur+1)) : null;
-  const open = !!PT.snext && !!nextG;
+  const open = !!nextG; /* no button any more: next half term always shown (Chris, 03-Dec 05:23 – "just that middle screen") */
   const body = `<div class="ptask">Choose a class to swap from below</div>
     ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : '<p class="small muted ptnone">No more classes this half term.</p>'}
     ${nextG ? `${open ? "" : `<button type="button" class="ptnextbtn" data-pt="snext"><span>Swap a class from next half term</span><span class="ptchev">›</span></button>`}
@@ -298,7 +298,7 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
     /* the swap window is the missed class's half term and the one after (so swapping ahead, e.g. a January class, gives Spring 1 + Spring 2):
        the first half term with classes is listed, the second is behind the button. Its name is shown when it isn't today's half term. */
     const kn = y=>y.k==="x" ? 1e9 : +y.k, srt = groups.slice().sort((p, q)=>kn(p) - kn(q)), curG = srt[0], nextG = srt[1], rest = srt.slice(2);
-    const curI = ptCurBlock(bl), showNext = !!nextG && pk.next;
+    const curI = ptCurBlock(bl), showNext = !!nextG; /* always shown, no button (Chris, 03-Dec 05:23) */
     list = (curG ? (curG.b && +curG.k!==curI ? `<div class="ptcurn ptcurn0">${esc(curG.b.name)}</div>` : "") + weekBtns(curG) : "")
       + (nextG && !showNext ? `<button type="button" class="ptnextbtn ptdnext" data-pt="pknext|${base}"><span>Swap to a class from next half term</span><span class="ptchev">›</span></button>` : "")
       + (showNext ? `<h4 class="ptcur">Next half term classes</h4>${nextG.b?`<div class="ptcurn">${esc(nextG.b.name)}</div>`:""}${weekBtns(nextG)}` : "")
