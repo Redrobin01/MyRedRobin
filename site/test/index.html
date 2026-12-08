@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Red Robin TEST</title>
+<meta name="description" content="Swap your Red Robin Art Academy classes.">
+<meta name="theme-color" content="#c0353b">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Red Robin">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+/* Red Robin studio skin: warm paper, deep ink bar, robin-breast red used sparingly for the brand mark, active tab and primary actions.
+   Layout: frozen ink header + tab strip, then one working view of tables and pop-outs. */
+:root{
+  --bg:#f3f1ec; --surface:#ffffff; --ink:#2a2622; --muted:#6e675d; --line:#e3ded5;
+  --accent:#b9481f; --accent-ink:#ffffff; --accent-soft:#f8e7dd;
+  --bar:#050505; --bar-ink:#ece6dc; --bar-muted:#a19a8d; --bar-line:#2c2a27;
+  --hover:#f9f6f1; --sel:#f6ece4;
+  --s1:#b9481f; --s2:#1f6fa8;
+  --good:#2f7a4f; --good-soft:#e5f2ea; --warn:#9a5d0c; --warn-soft:#fbefda; --bad:#b0302a; --bad-soft:#fae3e0;
+  --info:#3d5b78; --info-soft:#e8eef4;
+  --display:Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --body:"Open Sans", "Segoe UI", system-ui, sans-serif;
+  --r:12px;
+  color-scheme: light;
+}
+/* Day colours only (Chris, 21-Nov-2026): no night/dark mode, whatever the phone or computer is set to. */
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-.005em}
+h1{font-size:1.25rem}
+h2{font-size:1.45rem}
+h3{font-size:1.08rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+
+header.top{background:var(--bar);color:var(--bar-ink);padding:7px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header.top .btn{background:transparent;color:var(--bar-ink);border-color:var(--bar-line)}
+header.top .btn:hover{border-color:var(--bar-muted)}
+header.top select{background:transparent;color:var(--bar-ink);border-color:var(--bar-line)}
+header.top select option{color:#27211e;background:#fff}
+header.top .termsel label{color:var(--bar-muted)}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+.brand .logo{flex:none;border-radius:50%;display:block;box-shadow:0 0 0 1px var(--bar-line)}
+.brand .wm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;row-gap:2px;line-height:1.1}
+.brand .wm b{font:400 1.35rem/1 var(--display);letter-spacing:.02em}
+.brand .wm span{font:italic 400 .9rem/1.2 var(--display);letter-spacing:.01em;color:var(--bar-muted)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--accent);flex:none}
+.testbadge{margin-left:auto;margin-right:6px;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--bar-line);color:var(--bar-muted);padding:2px 8px;border-radius:999px;align-self:center}
+.termsel{display:flex;gap:8px;align-items:center}
+select,input[type=text],input[type=number],input[type=search],input[type=email],input[type=tel],textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+/* Title bar and tabs stay put while the page scrolls */
+#tydetail{scroll-margin-top:110px}
+.stickybar{position:sticky;top:0;z-index:15;box-shadow:0 6px 18px rgba(40,28,22,.06)}
+nav.tabs{display:flex;gap:2px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs a{padding:12px 14px 10px;text-decoration:none;color:var(--muted);font-weight:600;letter-spacing:.01em;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+main.wide{max-width:1480px}
+main.wide table.reg{font-size:.92rem;line-height:1.4}
+main.wide table.reg th,main.wide table.reg td{padding:9px 11px}
+main.wide table.reg th{font-size:.72rem}
+main.wide table.reg tfoot th{font-size:.92rem}
+main.wide table.reg td.clip{max-width:260px}
+main.wide table.reg td.notes{min-width:220px;max-width:340px}
+main.wide table.reg td.nm{min-width:180px}
+main{max-width:1200px;margin:0 auto;padding:24px 20px 64px;display:flex;flex-direction:column;gap:20px}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.small{padding:4px 9px;font-size:.88rem}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.busy{cursor:progress}
+.linkbtn{background:none;border:0;padding:0;color:var(--ink);cursor:pointer;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.linkbtn:hover{text-decoration-color:var(--accent)}
+.nsdoneblock{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px} .nsdone{margin:6px 0 0;padding-left:18px} .nsdone li{margin:2px 0}
+.fullycol{width:64px;white-space:nowrap} .fullycol input{width:18px;height:18px;accent-color:var(--good);cursor:pointer} .fullycol input:disabled{cursor:default}
+.fullycol .fs{display:none} .fullyauto{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;background:var(--good);color:#fff;font-size:13px;font-weight:700;line-height:1;vertical-align:middle}
+@media (max-width:600px){ .fullycol{width:30px;padding-left:2px!important;padding-right:2px!important} .fullycol .fl{display:none} .fullycol .fs{display:inline} }
+.tpltokens{display:flex;gap:6px;flex-wrap:wrap} .tplbody{width:100%;font:inherit;line-height:1.45;resize:vertical} .tplprev pre{white-space:pre-wrap;font:inherit;margin:6px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.gcline{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 6px;font-size:.88rem;line-height:1.45} .gcform{display:flex;flex-direction:column;gap:10px;margin-top:10px} .gcform input{width:100%}
+.famsel{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted)} .famsel select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)} .famsel.on{color:var(--accent);font-weight:600} .famsel.on select{border-color:var(--accent);color:var(--accent);font-weight:600}
+.placebtns{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.wlmv{display:flex;flex-direction:column;gap:8px;margin-top:4px}.wlmv .wlmvrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:6px 10px}.wlmv .wlmvrow b{flex:1 1 120px}.wlmv select{flex:1 1 220px;max-width:100%}
+.placebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;background:var(--accent-soft,#fdf1ef);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:4px 0 12px}
+
+.banner{border-radius:var(--r);padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
+.banner.err{background:var(--bad-soft);border-color:transparent;color:var(--ink)}
+.banner.warn{background:var(--warn-soft);border-color:transparent}
+.banner.info{background:var(--info-soft);border-color:transparent}
+.banner.good{background:var(--good-soft);border-color:transparent}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;border-top:3px solid var(--accent)}
+.tile .k{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tile .v{font:400 1.7rem/1.2 var(--display);font-variant-numeric:tabular-nums lining-nums;margin-top:4px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left}
+.card:hover{border-color:var(--muted)}
+.card .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--good)}
+@media (prefers-reduced-motion: no-preference){ .btn,.linkbtn{transition:all .15s} }
+@media (max-width:520px){ .brand .wm span{display:none} header.top{padding:10px 16px} nav.tabs{padding:0 12px} main{padding:18px 16px 48px} }
+
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.pill.med{background:var(--accent-soft);color:var(--accent)}
+.pill.plain{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+
+.section{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.section{box-shadow:0 1px 2px rgba(40,28,22,.04)}
+.section>.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(160px,1.2fr) minmax(170px,1fr) auto;gap:10px 16px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:start}
+.item:last-child{border-bottom:0}
+.item.flag{box-shadow:inset 4px 0 0 var(--accent)}
+.item.left{opacity:.6}
+.item .name{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.medtext{background:var(--accent-soft);border-radius:8px;padding:6px 8px;font-size:.92rem}
+.medtext b{color:var(--accent)}
+.money{text-align:right}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:760px){
+  .item{grid-template-columns:1fr;}
+  .money,.actions{text-align:left;justify-content:flex-start}
+}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.74rem;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+thead th{background:var(--surface)}
+td.r,th.r{text-align:right}
+.tablewrap{overflow-x:auto}
+/* Frozen column headings: the table scrolls with the page, so its headings stick just under the frozen top bar */
+.tablewrap.sticky{overflow:visible}
+.section.stickysec{overflow:visible}
+.section.stickysec thead tr:first-child th:first-child{border-top-left-radius:var(--r)}
+.section.stickysec thead tr:first-child th:last-child{border-top-right-radius:var(--r)}
+table.classtbl td{padding:5px 10px;vertical-align:middle}
+table.classtbl .wlgo{padding:2px 9px}
+table.week.sticky{font-size:.9rem}
+table.week.sticky th,table.week.sticky td{padding:7px 8px}
+table.week.sticky td:nth-child(4){min-width:180px}
+table.week.sticky th{white-space:nowrap}
+/* a page's own heading row can freeze too, with the table headings sitting just under it */
+.regpagehead{display:flex;flex-direction:column;gap:10px}
+.histbtn{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px}
+.histlist{display:flex;flex-direction:column;max-height:60vh;overflow:auto;margin:0 -4px;padding:0 4px}
+.histrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.histrow:last-child{border-bottom:0}.histrow.undone{opacity:.6}
+.toast{display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px)}
+.wlgo{white-space:nowrap}
+@media (max-width:600px){ .pagehead.wlstick > .rowgap{flex-wrap:nowrap} .pagehead.wlstick h2 > .muted{display:none} .phx{display:none} .wltools > .rowgap{flex-wrap:nowrap;gap:8px} .wltools .wlq-in{flex:1 1 auto !important;min-width:0;max-width:none !important;width:auto} .wltools .rowgap > span[style]{display:none} .wltools .btn{flex:none} }.wlph{display:none}
+@media (max-width:600px){ .wlcol{display:none} .wlph{display:table-cell} .clstiles{display:none} table.classtbl .morebtn{min-width:28px;height:28px} table.classtbl td,table.classtbl th{padding:5px 5px} table.classtbl th{font-size:.68rem;letter-spacing:.02em} table.classtbl .pill{font-size:.7rem;padding:2px 6px} table.classtbl tr > :first-child{display:none} table.classtbl tr > :nth-child(2){padding-left:12px} table.classtbl .wlph{padding-right:10px} .wlnum.zero{color:var(--muted)} }
+.wlgo.none{color:var(--muted)}
+.pagehead{position:sticky;top:var(--stick,100px);z-index:6;background:var(--bg);padding:10px 0;margin:-10px 0}
+table.sticky thead th{position:sticky;top:var(--stick2,var(--stick,100px));z-index:5;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+table.week tr.upcoming td:first-child{box-shadow:inset 3px 0 0 var(--info)}
+@media (max-width:900px){ .tablewrap.sticky{overflow-x:auto} table.sticky thead th{position:static} .pagehead{position:static;margin:0;padding:0} }
+.wltools{position:sticky;top:var(--stick3,100px);z-index:6;background:var(--bg);padding:0 0 10px;display:flex;flex-direction:column;gap:10px}
+.pagehead.wlstick{padding-bottom:10px;margin-bottom:0}
+.pagehead.wlstick + .wltools{margin-top:-16px}
+@media (max-width:900px){ .pagehead.wlstick{position:-webkit-sticky;position:sticky;z-index:12;padding:8px 0;margin:-8px 0 0;box-shadow:0 1px 0 var(--line);-webkit-transform:translateZ(0);transform:translateZ(0)} .wltools{position:relative;top:auto;z-index:1;padding:0} .pagehead.wlstick + .wltools{margin-top:0}
+  .wlsec .tablewrap.sticky{overflow-x:visible} .wlsec table.sticky thead th{position:sticky;top:var(--stick2,100px)} }
+
+tfoot th{border-top:1px solid var(--ink);border-bottom:0;color:var(--ink);font-weight:700;font-size:.9rem;letter-spacing:0;text-transform:none}
+td.c,th.c{text-align:center}
+.nowrap{white-space:nowrap}
+.mtph,.mtcatph{display:none}
+.mtnbtn{background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink);font-size:.86rem}
+.mtnbtn .nt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;border-left:2px solid var(--accent);padding-left:7px;overflow-wrap:anywhere}
+.mtnbtn.empty{color:var(--muted);font-weight:600;font-size:.78rem;opacity:.8}
+.mtnbtn.empty:hover{opacity:1;color:var(--accent)}
+td.mtnote{min-width:150px;max-width:260px}
+.mtcnrow{font-size:.8rem;line-height:1.35;margin:1px 0} .mtcnwho{font-weight:600;color:var(--ink)}
+.mtcn{color:var(--muted)} .mtcnro .mtcn{opacity:.75;font-style:italic}
+.mtcnedit{cursor:text;border-radius:5px;padding:1px 3px;margin:-1px -3px;display:inline-block;min-width:60px} .mtcnedit:hover{background:var(--accent-soft)}
+.mtcnrow:hover .noteadd, .mtcnedit:focus .noteadd{opacity:.85}
+.mtcnedit input.noteinl{width:100%;min-width:180px;font-size:.85rem}
+.mtcnph{font-size:.8rem;color:var(--muted);text-align:left;padding:0;text-decoration:underline;text-decoration-color:var(--line)}
+.mtnotes{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)} .mtnotes:empty{display:none}
+.mtnoteshead{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
+#mt-notes .mtcnrow{display:flex;gap:6px;align-items:baseline;font-size:.85rem;margin:3px 0} #mt-notes .mtcnwho{flex:0 0 auto}
+#mt-notes .mtcnedit{display:block;flex:1;min-height:22px;margin:0;padding:2px 5px}
+.mtnoteph{display:none}
+@media (max-width:600px){ table.mettletbl .mtnote{display:none} .mtnoteph{display:block;margin-top:4px} .mtnoteph .nt{-webkit-line-clamp:2} }
+/* Students: search + filters and column headings stay put while scrolling */
+.sthead .field{margin:0}
+.stclsph{display:none;font-weight:400}
+.mtcount{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:.75rem;font-weight:700;line-height:18px;text-align:center} .mtcount.zero{background:var(--line);color:var(--muted)}
+@media (max-width:600px){ table.mettletbl td, table.mettletbl th{padding-left:4px !important;padding-right:4px !important} table.mettletbl td.nm{min-width:0 !important;max-width:118px} table.mettletbl .mtmatch{max-width:100px} .mtsel input{width:17px;height:17px} }
+.mtgo{font-weight:600;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:2px;padding:0;text-align:left} .mtgo:hover{text-decoration-color:currentColor}
+.mtlab{padding:0;text-decoration:none}
+tr.hlrow > td{animation:hlrow 3.2s ease-out}
+@keyframes hlrow{0%,40%{background:var(--warn-soft)} 100%{background:transparent}}
+.mtstats{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline} .mtstats b{color:var(--ink);font-weight:600}
+td.mtsel,th.mtsel{width:1%;text-align:center;padding-left:6px;padding-right:6px} .mtsel input{width:18px;height:18px;cursor:pointer;accent-color:var(--accent)}
+.mtmatch{min-width:170px} .mtmatch .linkbtn{text-decoration:none;font-weight:500;text-align:left}
+.mtpay{background:var(--bg);border-radius:var(--r);padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.mtwhy{margin-top:10px} .mtwhy ul{margin:6px 0 0 18px;padding:0} .mtwhy li{margin:2px 0}
+.mtlist{display:flex;flex-direction:column;gap:4px}
+.mtsib{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px} .mtsib:empty{display:none}
+.mtsib.nudge .mtsibbtn{border-color:var(--warn);background:var(--warn-soft)}
+.mtamtw{margin-left:auto;display:flex;align-items:center;gap:3px;font-weight:600;white-space:nowrap}
+.mtamt{width:84px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:right;background:var(--surface);color:var(--ink)}
+.mtrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-weight:400}
+.mtrow:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:600px){ .mtcards{grid-template-columns:repeat(3,1fr);gap:6px} .mtcards .card{padding:8px;gap:2px} .mtcards .card .num{font-size:1rem !important} .mtcards .card > .small:last-child{display:none} .mtmatch{min-width:0;max-width:120px} table.mettletbl .mtmatch .muted{display:none} }
+@media (max-width:600px){ table.studtbl .stx{display:none} table.studtbl td.nm{min-width:0} .sthead label, .sthead .field > span.small{display:none} .pagehead.wlstick.sthead > .rowgap{flex-wrap:wrap;gap:6px} .sthead .field:first-child{flex:1 1 100% !important} table.studtbl .stclsph{display:block} .sthead .seg{padding:5px 9px} }
+@media (max-width:600px){ table.mettletbl .mtcat{display:none} table.mettletbl .mtph{display:inline} table.mettletbl .mtcatph{display:block} table.mettletbl td.nm{min-width:0} }
+table.week tbody tr.clickrow{cursor:pointer}
+table.week tr.clickrow.sel td{background:var(--sel)}
+table.week tr.clickrow.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+table.week tr.subtot th{font-weight:600;color:var(--muted);border-top:1px solid var(--line);text-transform:none;letter-spacing:0}
+table.week tr.grouprow th{background:var(--bg);text-align:left;font:400 1rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--ink);padding-top:12px}
+table.week tbody tr.clickrow:hover td{background:var(--hover)}
+table.reg{font-size:.86rem;line-height:1.3}
+table.reg th,table.reg td{padding:5px 7px}
+table.reg tfoot th{font-size:.86rem;position:static}
+table.reg th{font-size:.7rem;white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+table.reg tbody tr:nth-child(even) td{background:color-mix(in srgb, var(--bg) 55%, var(--surface))}
+table.reg tr.flag td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+table.reg tr.left td{opacity:.55}
+table.reg td.nm{min-width:150px}
+table.reg td.clip{max-width:200px}
+.pill.abs{background:var(--bg);color:var(--muted);border:1px dashed var(--muted)}
+.btn.tiny.on{background:var(--bg)}
+table.reg td.notes{min-width:180px;max-width:280px}
+table.reg td.notes .notewrap{font-size:.8rem;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+table.reg td.notes .pill{font-size:.7rem;padding:0 6px;vertical-align:1px}
+table.reg td.clip>*,table.reg td.clip.small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.medcell{color:var(--accent);font-weight:600}
+.yn-i{color:var(--info);font-weight:700}
+.yn-n{color:var(--bad);font-weight:600}
+.btn.tiny{padding:2px 9px;font-size:.8rem;border-radius:999px}
+table.reg .pill{font-size:.72rem;padding:1px 6px}
+.sortbtn{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;white-space:nowrap}
+.sortbtn.on{color:var(--ink)}
+.sortbtn span{color:var(--muted);font-size:.8em}
+.segs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg{border:0;background:var(--surface);padding:6px 11px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg+.seg{border-left:1px solid var(--line)}
+.seg.on{background:var(--accent);color:var(--accent-ink)}
+.overlay{position:fixed;inset:0;background:rgba(30,20,16,.42);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:20;overflow-y:auto}
+.dialog.wide{max-width:760px}
+.dialog .section{border-radius:8px}
+.dialog{background:var(--surface);border-radius:16px;border-top:4px solid var(--accent);max-width:520px;width:100%;padding:20px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.88rem;font-weight:600;color:var(--muted)}
+.rowgap{display:flex;gap:10px;flex-wrap:wrap}
+.rowgap>.field{flex:1 1 140px}
+.reglist{margin-top:10px;border-top:1px solid var(--line)}
+.sessstrip{display:flex;flex-wrap:wrap;gap:5px}
+.sesschip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 5px 2px 7px;font:inherit;font-size:.74rem;cursor:pointer;color:var(--ink);white-space:nowrap}
+.sesschip.done{background:#e3f1e6;border-color:#9ccaa6;color:#1f5c2e}
+.sesschip.missed{background:#fbe4e1;border-color:#e6a39a;color:#8a2a1d}
+.sesschip.today{border-color:var(--accent);font-weight:700}
+.sesschip.upcoming{color:var(--muted)}
+.sesschip.before{color:var(--muted);background:transparent;border-style:dashed}
+.sesschip.cancelled{color:var(--muted);text-decoration:line-through;background:transparent}
+.sesschip.sel{outline:2px solid var(--accent);outline-offset:1px}
+table.classdates th,table.classdates td{padding:4px 2px;vertical-align:middle}
+table.classdates th:first-child,table.classdates td:first-child{padding-left:8px;padding-right:6px}
+table.classdates thead th.c{font-size:.7rem}
+table.classdates td .sesschip{margin:1px 0}
+table.classdates tr.halfterm th,table.classdates tr.halfterm td{background:var(--bg)}
+table.classdates th.blockhead{vertical-align:middle}
+.blocktoggle{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:var(--serif,Georgia,serif);font-size:1.15rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);white-space:nowrap}
+.blocktoggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+table.classdates tr.htbar th{padding:3px 8px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+.sessadd{border:1px dashed var(--line);background:transparent;border-radius:999px;width:28px;height:24px;color:var(--muted);cursor:pointer;font:inherit}
+.sessadd:hover{border-color:var(--accent);color:var(--accent)}
+.hc{display:inline-block;min-width:1.3em;margin-left:3px;padding:0 3px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;font-size:.72rem;text-align:center}
+.hc.up1{background:#f6c3b9;color:#7a1f13}.hc.up2{background:#ec8f7f;color:#5c140a}.hc.up3{background:#d4503a;color:#fff}
+.hc.down1{background:#c4e6ca;color:#174a24}.hc.down2{background:#8fd09b;color:#123d1d}.hc.down3{background:#3f9a52;color:#fff}
+.hc.full{box-shadow:0 0 0 2px #d9a336}
+.hc.over{box-shadow:0 0 0 2px #c0392b}
+.sesschip .chiplab{margin-right:1px}.sesschip .chiplab+.hc{margin-left:3px}.sesschip>.hc:first-child{margin-left:0}
+table.classdates td.past{background:rgba(60,50,40,.06)}
+table.classdates .wkdate{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+.swsec{max-width:640px}.swowed{max-width:760px}.swowed td{vertical-align:top}.swtbl{width:100%}
+/* Swaps tab: heading row and table headers stay in place when scrolling (Chris, 22-Nov-2026) */
+.swtbl thead th{position:sticky;top:var(--stick2,var(--stick,100px));z-index:5;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.swtbl tr.swday td{border-top:2px solid var(--line)}
+.swtbl tr.swtoday td{background:var(--sel)}
+.swnum{background:none;border:0;padding:2px 6px;margin:-2px -6px;border-radius:6px;font:inherit;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.swnum:hover,.swnum:focus-visible{background:var(--hover)}
+.swtbl .swtot{font-weight:700}.swtbl .swtot.full{color:var(--warn)}.swtbl .swtot.over{color:var(--bad)}
+.swin{color:var(--good);font-weight:700}.swout{color:var(--bad);font-weight:700}
+ul.swwho{list-style:none;margin:0 0 10px;padding:0}ul.swwho li{padding:6px 0;border-bottom:1px solid var(--line)}
+h4.swh{margin:12px 0 2px;font-size:.85rem}
+.swnote{margin-top:2px}.swnote.chk{color:var(--warn);font-weight:600}
+@media (max-width:600px){ .swtbl td,.swtbl th{padding-top:5px;padding-bottom:5px} .swtbl .pill{display:none} .swtbl .swyr{display:none} .swtbl td:first-child{white-space:nowrap} .swtbl td,.swtbl th{padding-left:6px;padding-right:6px} .swtbl{font-size:.9rem} .swtbl th{letter-spacing:0} }
+.swnet{margin-left:2px;font-size:.68rem;color:var(--muted);font-weight:700}
+.swapbox{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:3px}
+.regcell{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.regrow{display:flex;align-items:center;gap:12px;padding:3px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.regrow input[type=checkbox]{width:19px;height:19px;flex:0 0 auto;accent-color:var(--accent,#b5462a)}
+.regrow .regname{flex:1 1 auto}
+.regrow.off .regname{color:var(--muted);text-decoration:line-through}
+.picklist{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.picklist button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 10px;cursor:pointer}
+.picklist button:hover,.picklist button.sel{background:var(--sel)}
+.editbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--r);padding:10px 14px}
+.editbar span{color:var(--ink)}
+.section.editing{border-color:var(--accent)}
+table.reg td.edcell{padding:3px 5px}
+table.reg .edin{width:100%;min-width:70px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font-size:.84rem;background:var(--surface)}
+table.reg input.edin[type=number]{width:68px;min-width:68px;text-align:right}
+table.reg input.edin[type=text]{min-width:130px}
+table.reg select.edin{width:92px;min-width:92px;padding:4px 2px}
+.section.editing table.reg td.nm{min-width:120px}
+table.reg td.changed{background:var(--warn-soft) !important}
+table.reg tr.removing td{background:var(--bad-soft) !important;text-decoration:line-through;color:var(--muted)}
+table.reg tr.removing td .edin,table.reg tr.removing td .btn{text-decoration:none}
+.btn.tiny.rmbtn{color:var(--bad);border-color:var(--bad-soft)}
+table.reg td.changed .edin{border-color:var(--warn)}
+.paidbtn{background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.paidbtn:hover .pill{outline:2px solid var(--accent);outline-offset:1px}
+table.paylines td{padding:3px 4px}
+.monly{display:none}
+.notetap{display:none}
+.upcls{display:none}
+@media (max-width:600px){ header.top .brand{display:none} header.top{padding:8px 16px;flex-wrap:nowrap;gap:10px} header.top .termsel{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0} header.top .termsel select{flex:1;min-width:0} }
+@media (max-width:600px){ nav.tabs a[data-view="dashboard"]{display:none} }
+.sxonly{display:none}
+@media (max-width:600px){
+  table.sumty .sx, table.sumgrp .sx, table.grpdlg .sx, table.clsdlg .sx{display:none}
+  table.grpdlg .sxonly{display:block;margin-top:1px}
+  table.grpdlg td, table.grpdlg th, table.clsdlg td, table.clsdlg th{padding:6px 6px;vertical-align:middle}
+  table.sumty{font-size:.88rem} table.sumty .pill{font-size:.68rem;padding:1px 6px}
+  table.sumty td:first-child .pill{display:table;margin-top:2px}
+  table.sumgrp .sxonly{display:block;font-weight:400;margin-top:1px}
+  table.sumty td, table.sumty th, table.sumgrp td, table.sumgrp th{padding:7px 8px;vertical-align:middle}
+  table.sumty tr > :first-child, table.sumgrp tr > :nth-child(2){padding-left:12px}
+  .sumsec .head .small.muted{display:none}
+}
+@media (max-width:600px){
+  .uphead h2 > .muted{display:none}
+  table.unpaidtbl tr > :first-child, table.unpaidtbl .upclscol, table.unpaidtbl .uppay{display:none}
+  table.unpaidtbl .upcls{display:block;margin-top:1px} table.unpaidtbl .upcls .linkbtn{font-size:.78rem;color:var(--muted);font-weight:500;text-decoration:none}
+  table.unpaidtbl td, table.unpaidtbl th{padding:6px 8px;vertical-align:middle}
+  table.unpaidtbl tr > :nth-child(2){padding-left:12px}
+  table.unpaidtbl .watxt{display:none}
+  table.unpaidtbl .btn.wa{width:36px;height:36px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#25d366;border-color:#25d366;color:#fff}
+  table.unpaidtbl .btn.wa svg{width:20px;height:20px;vertical-align:0}
+}
+.notecol{display:none}
+.tdcard{max-width:760px;padding:14px}
+.tdmove{display:flex;flex-direction:column;flex:0 0 auto;gap:1px} .tdarrow{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.62rem;line-height:1;padding:2px 5px;border-radius:4px}
+.tdarrow:hover:not(:disabled){background:var(--accent-soft);color:var(--accent)} .tdarrow:disabled{opacity:.2;cursor:default}
+.tdadd{display:flex;gap:8px;margin-bottom:8px} .tdadd input{flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink)}
+.tdlist{list-style:none;margin:0;padding:0}
+.tdrow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)} .tdrow:last-child{border-bottom:0}
+.tdrow input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}
+.tdtext{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere} .tdrow.done .tdtext{text-decoration:line-through;color:var(--muted)}
+.tddate{white-space:nowrap} .tddel{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.85rem;padding:4px 6px;border-radius:6px;opacity:.5} .tdrow:hover .tddel{opacity:1} .tddel:hover{background:var(--bad-soft,#fde8e8);color:var(--bad,#b42318)}
+.tddone{margin-top:10px} .tddone summary{cursor:pointer;padding:4px}
+@media (max-width:600px){ .tddate{display:none} .tddel{opacity:1} .tdarrow{font-size:.8rem;padding:5px 8px} }
+table.reg td.inote{cursor:text;border-radius:6px} table.reg td.inote:hover{background:var(--accent-soft)}
+.noteadd{font-size:.8rem;color:var(--muted);opacity:0} tr:hover .noteadd, td.inote:focus .noteadd{opacity:.85}
+table.reg td.inote input.noteinl{width:100%;min-width:200px} table.reg td.inote.saving{opacity:.6}
+.noteic{width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.noteic.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.notetext{width:100%;font:inherit;line-height:1.45;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);resize:vertical}
+@media (max-width:600px){
+  .phonereg table.reg .mh{display:none}
+  .phonereg table.reg tfoot{display:none}
+  .phonereg .monly{display:inline}
+  .notetap{display:block;margin-top:5px;background:none;border:0;padding:0;text-align:left;font:inherit;font-size:.82rem;color:var(--muted);cursor:pointer;max-width:58vw}
+  .phonereg .notecol{display:table-cell;padding-left:2px !important;padding-right:2px !important}
+  .phonereg table.reg:not(.wlq) td{padding-top:6px;padding-bottom:6px}
+  .phonereg table.reg:not(.wlq) td.nm .pill{font-size:.68rem;padding:1px 6px}
+  .notetap{margin-top:2px !important}
+  .notetap .nt{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;border-left:2px solid var(--line);padding-left:7px}
+  .notetap.empty{color:var(--muted);opacity:.75;font-weight:600;font-size:.74rem}
+  .overlay:has(.dialog.sheet){align-items:flex-start;padding:0}
+  .dialog.sheet{border-radius:16px 16px 0 0;max-width:none;padding-bottom:22px;margin-top:auto}
+  .notetext{font-size:16px}
+  .phonereg table.reg td.nm{min-width:0}
+  .phonereg table.reg td,.phonereg table.reg th{padding:10px 8px}
+  .phonereg .paidbtn .pill{font-size:.85rem;padding:5px 10px}
+  .phonereg .btn.tiny{padding:6px 11px}
+  table.paylines input.edin[type=number],table.paylines input.edin[type=text],table.paylines select.edin{width:100% !important;min-width:0 !important}
+  table.paylines tr td{background:transparent !important}
+}
+@media (max-width:600px){
+  .overlay{padding:12px 8px}
+  .dialog{padding:16px 14px}
+  table.paylines thead{display:none}
+  table.paylines, table.paylines tbody{display:block}
+  table.paylines tr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+  table.paylines td{display:block;border:0;padding:0}
+  table.paylines td:nth-child(1){grid-column:1/2} table.paylines td:nth-child(2){grid-column:2/3} table.paylines td:nth-child(5){grid-column:3/4;grid-row:1/3;align-self:start}
+  table.paylines td:nth-child(3){grid-column:1/2} table.paylines td:nth-child(4){grid-column:2/3}
+  table.paylines input.edin,table.paylines select.edin{width:100%;min-width:0;font-size:16px;padding:8px}
+  table.paylines .btn.tiny{padding:8px 11px}
+  .paidbtn .pill{padding:4px 9px}
+}
+table.paylines input.edin[type=text]{min-width:110px}
+table.paylines input.edin[type=number]{width:90px;min-width:90px}
+table.paylines select.edin{width:120px;min-width:120px}
+.pickedcard{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px;background:var(--hover)}
+.pickedcard .banner{padding:6px 10px}
+.btn.primary.danger{background:var(--bad);border-color:var(--bad)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px}
+@media (max-width:520px){ .dgrid{grid-template-columns:1fr} }
+.dcard .dbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+svg.chart .grid{stroke:var(--line);stroke-width:1}
+svg.chart .base{stroke:var(--muted);stroke-width:1}
+svg.chart .ax{fill:var(--muted);font-size:11px;font-family:var(--body)}
+svg.chart .lab{fill:var(--ink);font-size:12px;font-family:var(--body)}
+svg.chart .val{fill:var(--ink);font-size:12px;font-weight:600;font-family:var(--body)}
+svg.chart [data-tip]{cursor:default}
+svg.chart rect[data-tip]:hover,svg.chart circle[data-tip]:hover{opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.good{background:var(--good)} .legend i.warn{background:var(--warn)} .legend i.bad{background:var(--bad)}
+.paybar{display:flex;gap:2px;height:42px;border-radius:8px;overflow:hidden;margin:6px 0}
+.paybar .seg{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;min-width:26px}
+.paybar .seg.good{background:var(--good)} .paybar .seg.warn{background:var(--warn)} .paybar .seg.bad{background:var(--bad)}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--surface);font-size:.82rem;padding:6px 9px;border-radius:7px;max-width:280px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.wsdetails{border-color:var(--accent)}
+.wsdetails input:not([type=checkbox]),.wsdetails select{width:100%}
+.wsdetails input[type=date]{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.wsdetails input[type=checkbox]{margin-right:6px}
+input.changedin,select.changedin{background:var(--warn-soft);border-color:var(--warn)}
+.btn.wa{color:#1a7f4b;border-color:#bfe3cd}
+.btn.wa:hover{border-color:#1a7f4b}
+.btn.primary.wa-go{background:#1a7f4b;border-color:#1a7f4b;color:#fff;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.waTo{background:var(--hover);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.watext{width:100%;font:inherit;line-height:1.45;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f4fbf6;resize:vertical}
+.slotchips{display:flex;flex-wrap:wrap;gap:4px}
+.slotchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 9px;font-size:.78rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.slotchip b{color:var(--muted);font-weight:600}
+.slotchip:hover,.slotchip.on{border-color:var(--accent);background:var(--accent-soft)}
+table.wl td.notes{max-width:260px}
+.morecls{font-size:.78rem;color:var(--muted);white-space:nowrap;align-self:center;border-bottom:1px dotted var(--muted);cursor:help}
+.monlyb{display:none}
+.posbtn{border:1px dashed var(--accent);background:var(--surface);border-radius:8px;padding:3px 8px;font-weight:700;color:var(--ink);cursor:pointer}
+.arrows{display:flex;gap:4px}
+.btn.tiny.arrow{padding:4px 11px;font-size:1rem}
+@media (max-width:600px){ .arrows{flex-direction:column} .btn.tiny.arrow{padding:6px 13px} }
+table.wl tr.moved td{background:var(--warn-soft) !important}
+.morebtn{min-width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;color:var(--ink);cursor:pointer}
+.morebtn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.otherlist{display:flex;flex-direction:column}
+.otherrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.otherrow:last-child{border-bottom:0}
+.wlname{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.wlname:hover{color:var(--accent)}
+@media (max-width:600px){ .phonereg .monlyb{display:flex;flex-direction:column;gap:2px;margin-top:4px} .wlnote{font-size:.8rem;color:var(--muted);font-style:italic} .phonereg table.wl .morecls{border:0} }
+.linkbtn.on{color:var(--accent)}
+@media (max-width:600px){ table.wlq .wlx{display:none} .phonereg table.reg.wlq td{padding:5px 6px;vertical-align:middle;line-height:1.2} .phonereg table.reg.wlq .btn.tiny{padding:4px 11px} table.wlq .morebtn{min-width:24px;height:24px;font-size:.8rem} table.wlq th{padding:5px 6px} table.wlq .wlname{font-weight:600} }
+.wpdls{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.wpdl{display:grid;grid-template-columns:140px 1fr;gap:8px;font-size:.88rem} .wpdl > span{color:var(--muted)}
+@media (max-width:600px){ .wpdl{grid-template-columns:1fr;gap:0} }
+details.wpmore{margin:4px 0 8px} details.wpmore summary{cursor:pointer;font-weight:600;font-size:.9rem}
+@media (max-width:600px){ .pagehead.wlstick h2.wlh{display:none} .wltools.wdbtools > .rowgap{flex-wrap:wrap !important} .wdbtools .wlq-in{flex:1 1 100% !important} .wdbtools select{flex:1 1 auto;min-width:0} }
+.wpcontact a.btn{text-decoration:none;color:var(--ink)} .wpcontact a.btn.wa{color:#1a7f37}
+.pagehead.wlstick .segs{flex:none} @media (max-width:600px){ .pagehead.wlstick #wl-slot{flex:1 1 auto;min-width:0;width:auto} }
+table.wldb a, .wpinfo a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+@media (max-width:600px){ table.wldb .monlyb a, table.wldb .monlyb .clip{overflow-wrap:anywhere;word-break:break-word;white-space:normal} table.wldb td.nm{width:auto} }
+@media (max-width:600px){ .termsel > label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} }
+.phoneback{position:fixed;top:8px;right:8px;z-index:900;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;font-size:12px;line-height:1.2;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.phoneback svg{width:13px;height:13px}
+.phoneback[hidden]{display:none}
+table.wldb th .sortbtn{text-transform:inherit;letter-spacing:inherit;font-size:inherit;font-weight:inherit}
+table.wldb td.dbmail{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpinfo{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-4px 0 10px}
+.slotpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.wplist{display:flex;flex-direction:column;gap:6px}
+.wprow{display:grid;grid-template-columns:150px 40px 1fr auto;gap:8px;align-items:center}
+@media (max-width:600px){ .wprow{grid-template-columns:1fr auto} .wprow input[type=text]{grid-column:1/-1} }
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.formgrid{display:grid;grid-template-columns:2fr 1fr;gap:16px 24px;padding:14px 16px}
+.perms{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-content:start;border-left:1px solid var(--line);padding-left:20px}
+.perms dt{color:var(--muted);font-size:.9rem}
+.perms dd{margin:0;text-align:right}
+@media (max-width:620px){ .formgrid{grid-template-columns:1fr} .perms{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px} }
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.loading{padding:30px;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.card,.btn{transition:border-color .15s}}
+/* New students tab */
+.nslist .nsrow{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.nslist .nsrow:first-child{border-top:0}
+.nsmain{flex:1 1 auto;min-width:0}
+.nstop{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nschips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.nsmsg{margin-top:6px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nsside{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.nsdet{width:100%;border-collapse:collapse}
+.nsdet th{text-align:left;vertical-align:top;padding:6px 12px 6px 0;color:var(--muted);font-weight:600;white-space:nowrap;width:1%}
+.nsdet td{padding:6px 0;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.nsdet th{border-bottom:1px solid var(--line)}
+.nsmail{margin:0;padding-left:18px;color:var(--ink)}
+.nsmail li{margin:4px 0}
+.actions a.btn{text-decoration:none;color:var(--ink)}
+@media (max-width:600px){ .nslist .nsrow{padding:10px 12px} .nsdet th{white-space:normal} }
+
+/* Portal prototype (24-Nov-2026) */
+.ptwrap{display:flex;justify-content:center;margin:6px 0 18px}
+.ptphone{width:100%;max-width:400px;min-height:640px;background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:0 14px 40px rgba(0,0,0,.10);overflow:hidden;display:flex;flex-direction:column}
+.pttop{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--accent);color:var(--accent-ink);padding:14px 18px;min-height:8px}
+.pttop:empty{padding:0;min-height:6px}
+.ptbrand{display:flex;flex-direction:column;line-height:1.2} .ptbrand span{font-size:.8rem;opacity:.85}
+.ptwho{display:flex;flex-direction:column;align-items:flex-end;font-size:.85rem;font-weight:600;line-height:1.3}
+.ptlink{background:none;border:0;padding:0;font:inherit;font-size:.85rem;font-weight:600;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:transparent}
+.ptlink:hover{text-decoration-color:currentColor} .pttop .ptlink{color:var(--accent-ink);opacity:.9}
+.ptlogin{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 28px 32px}
+.ptlogo{border-radius:50%;margin-bottom:12px} .ptlogin h3{margin:0;font-size:1.25rem} .ptlogin > p.small{margin:2px 0 26px}
+.ptlbl{align-self:flex-start;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.ptsel{width:100%;font:inherit;font-size:16px;padding:12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.ptsel:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ptdemo{font-size:.78rem;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 10px;margin:12px 0 18px;text-align:left}
+.ptbig{width:100%;justify-content:center;padding:13px;font-size:1rem;border-radius:12px;margin-top:22px}
+.ptbody{padding:14px 16px 18px}
+.pth{margin:0;font-family:inherit;font-size:1.15rem;font-weight:700}
+.ptkids{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ptkid{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.ptkid:hover{border-color:var(--accent)}
+.ptav{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.ptkn{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ptbadge{align-self:flex-start;font-size:.72rem;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 8px;margin-top:2px}
+.ptkid .ptused{align-self:flex-start;margin-top:3px} .ptchev{color:var(--muted);font-size:1.3rem}
+.ptback{display:inline-block;margin-bottom:10px}
+.ptsh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.ptused{font-size:.75rem;font-weight:700;color:var(--good);white-space:nowrap} .ptused.full{color:var(--bad)}
+.ptintro{margin:4px 0 8px}
+.ptlist,.ptowed{display:flex;flex-direction:column;gap:6px}
+.ptowed{background:var(--warn-soft);border-radius:12px;padding:8px;margin-bottom:10px} .ptoh{font-size:.78rem;font-weight:700;color:var(--warn)}
+.ptrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+button.ptrow:hover{border-color:var(--muted)}
+.ptrow.dim{color:var(--muted);background:var(--bg);cursor:default}
+.ptrow.out .ptd{color:var(--muted)} .ptrow.in{border-color:var(--good);background:var(--good-soft)} .ptrow.owed{border-color:var(--warn)}
+.ptd{font-weight:600;white-space:nowrap} .ptgo{color:var(--accent);font-weight:700;white-space:nowrap}
+.ptst{font-size:.78rem;color:var(--muted);text-align:right} .ptst.good{color:var(--good);font-weight:700} .ptst.warn{color:var(--warn);font-weight:700}
+.ptmore{margin-top:10px}
+.ptdlg h2{margin:0}
+.ptrl{margin:10px 0;padding-left:18px} .ptrl li{margin:6px 0}
+.ptlater{width:100%;justify-content:center;border-color:var(--warn);color:var(--warn);font-weight:700}
+.ptor{text-align:center;margin:10px 0 4px}
+.ptopts{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto}
+.ptday{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 0}
+.ptopt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+button.ptopt:hover{border-color:var(--accent)} .ptsp{font-size:.8rem;font-weight:700;color:var(--good);white-space:nowrap}
+.ptopt.full{color:var(--muted);background:var(--bg);cursor:default} .ptopt.full .ptsp{color:var(--bad)}
+.ptsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;padding:10px 12px;background:var(--bg);border-radius:10px}
+.ptbtns{display:flex;flex-direction:column;gap:8px;margin-top:10px} .ptbtns .btn{justify-content:center}
+.ptfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+@media (max-width:600px){ .ptphone{border-radius:16px;min-height:0} .ptlogin{padding:28px 20px 24px} .ptbig{margin-top:18px} }
+.ptacts{display:flex;gap:14px;align-items:center;margin-top:4px} .ptrlink{margin-top:14px} .ptlogin h3{font-family:inherit;font-weight:700}
+.ptout{font:inherit;font-size:.9rem;font-weight:700;padding:7px 16px;border-radius:999px;border:1.5px solid var(--accent-ink);background:transparent;color:var(--accent-ink);cursor:pointer} .ptout:hover{background:var(--accent-ink);color:var(--accent)}
+.ptot{font-weight:600}
+/* full-screen parent view (#parent) */
+body.parentmode header.top, body.parentmode nav.tabs, body.parentmode #main > p.small.muted{display:none}
+body.parentmode #main{padding-top:24px;padding-bottom:72px}
+body.parentmode .ptwrap{margin:0}
+.ptexit{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:7px 8px 7px 16px;font-size:.8rem;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:50;white-space:nowrap}
+.ptexit button,.ptexit a{font:inherit;font-weight:700;color:var(--bg);background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:5px 12px;cursor:pointer;text-decoration:none}
+@media (max-width:600px){ body.parentmode #main{padding:0 0 64px} body.parentmode .ptphone{max-width:none;border:0;border-radius:0;box-shadow:none;min-height:100vh} }
+.ptlen{font-size:.78em;font-weight:500;color:var(--muted);white-space:nowrap}
+.ptrow.in .ptlen{color:inherit;opacity:.75}
+.ptsearch{position:relative;width:100%} .ptsearch .ptsel{padding-right:38px} .ptsel.picked{border-color:var(--good);background:var(--good-soft);font-weight:600}
+.pttick{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--good);font-weight:800}
+.ptresults{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:8px;text-align:left}
+.ptres{display:flex;flex-direction:column;gap:1px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.ptres:hover,.ptres:focus{border-color:var(--accent);outline:none} .ptres span{font-size:.8rem;color:var(--muted)}
+.ptnone{font-size:.85rem;color:var(--muted);margin:4px 0 0}
+#pt-go:disabled{opacity:.45;cursor:default}
+.ptlogin p.ptlhint{margin:-4px 0 8px;text-align:left}
+
+/* "Swap confirmed!" pop-up (24-Nov 22:12) */
+.ptyay{text-align:center;padding:8px 4px 4px}
+.ptyay h2{font-size:1.5rem;margin:14px 0 6px;font-family:inherit;font-weight:700}
+.ptyayft{margin:4px 0 22px;display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.ptyrow{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:12px;text-align:left}
+.ptyrow:first-child{background:#f4f1ec}
+.ptyrow:last-child{background:#e7f4ec}
+.ptylbl{flex:0 0 auto;min-width:50px;white-space:nowrap;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#7a746c;font-weight:700}
+.ptyfrom{color:#5f5a53;font-weight:600}
+.ptyto{font-size:1.1rem;font-weight:700;color:#1f6b43}
+.ptyarr{color:#2f8f5b;font-size:1.1rem;line-height:1;margin:-2px 0}
+.ptyay .ptbig{width:100%}
+.ptburst{position:relative;width:96px;height:96px;margin:6px auto 0}
+.pttickc{position:absolute;inset:0;border-radius:50%;background:#2f8f5b;display:flex;align-items:center;justify-content:center;animation:ptpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.pttickc svg{width:60px;height:60px;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.pttickc path{stroke-dasharray:40;stroke-dashoffset:40;animation:ptdraw .35s .35s ease-out forwards}
+.ptburst i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--accent,#c0532a);opacity:0;animation:ptfly .8s .15s ease-out forwards;transform:rotate(var(--a)) translateY(0)}
+.ptburst i:nth-child(3n+1){background:#f2b33d}.ptburst i:nth-child(3n+2){background:#2f8f5b}
+@keyframes ptpop{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes ptdraw{to{stroke-dashoffset:0}}
+@keyframes ptfly{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-62px - var(--d)*10px)) scale(.6)}}
+@media (prefers-reduced-motion:reduce){.pttickc,.pttickc path,.ptburst i{animation:none}.pttickc path{stroke-dashoffset:0}}
+
+/* My Red Robin – the app's own bits (the rest is the Rocker's styles) */
+html,body{background:var(--surface)}
+body.parentmode #main{padding:0;max-width:none}
+.ptphone{min-height:100vh;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+.pttop{padding-top:calc(14px + env(safe-area-inset-top))}
+@media (min-width:601px){ html,body{background:var(--bg)} .ptwrap{padding:24px 0} .ptphone{max-width:420px;min-height:760px;border:1px solid var(--line);border-radius:28px;box-shadow:0 14px 40px rgba(0,0,0,.10)} }
+.rrver{margin-top:auto;padding-top:28px;font-size:.75rem;color:var(--muted)}
+.rrload{justify-content:flex-start}
+.rrspin{width:34px;height:34px;margin-top:24px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:rrspin .9s linear infinite}
+@keyframes rrspin{to{transform:rotate(360deg)}}
+.rrdemo{background:var(--warn-soft);color:var(--warn);font-size:.8rem;font-weight:600;text-align:center;padding:6px 10px;border-radius:10px;margin-bottom:12px}
+.rrinst{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.rrinst img{border-radius:10px}
+.rrinst b{display:block;font-size:.95rem}
+.rrinst span{font-size:.85rem;color:var(--muted)}
+.rrinstb{grid-column:1 / -1;display:flex;align-items:center;gap:14px;margin-top:6px}
+.rrhelp{text-align:center}
+.rrhelp img{border-radius:16px;display:block;margin:4px auto 10px}
+.rrhelp h2{font-family:inherit;font-weight:700;font-size:1.3rem;margin-bottom:10px}
+.rrhelp .ptbig{width:100%;margin-top:14px}
+.rrsteps{list-style:none;margin:6px 0 10px;padding:0;text-align:left;display:flex;flex-direction:column;gap:12px}
+.rrsteps li{display:flex;gap:12px;align-items:flex-start;font-size:1rem;line-height:1.45}
+.rrn{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rrico{width:22px;height:22px;vertical-align:-5px;fill:none;stroke:var(--info);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rrico circle{fill:var(--info);stroke:none}
+/* login screen sits nearer the middle; version clear of the "Powered by Netlify" badge (Chris, 25-Nov 09:40) */
+.ptphone .ptlogin{padding-top:max(14vh, 48px);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.ptphone .ptlogin.rrload{padding-top:max(14vh, 48px)}
+/* Carla, 25-Nov 10:04: a cadmium red instead of the brownish rust; 10:37 toned down slightly from #d7202b */
+:root{ --accent:#c0353b; --accent-soft:#f9e2e2; --s1:#c0353b; } /* 26-Nov 10:05: softened (09:56 was #a8161f; before that #c01f28) */
+/* the "Put My Red Robin on your home screen" screen after login */
+.rrask{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:max(8vh, 28px)}
+.rrask img{border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-bottom:18px}
+.rrask h2{font-family:inherit;font-weight:700;font-size:1.45rem;line-height:1.25;margin:0 0 10px;max-width:300px}
+.rrask p{color:var(--muted);margin:0 0 26px;max-width:300px;line-height:1.45}
+.rrask .ptbig{width:100%;max-width:340px}
+.rrask .rrnot{margin-top:14px;font-size:1rem;padding:10px 18px}
+.rrhelp .rrnot{display:block;margin:12px auto 0;font-size:1rem;padding:8px 18px}
+/* Class picker: friendlier font, more space (Chris, 26-Nov); all in Red Robin red, a little tighter (09:37) */
+.ptdlg:has(.ptopts){font-family:"Nunito", var(--body)}
+.ptdlg:has(.ptopts) h2{font-family:"Nunito", var(--body);font-weight:800;font-size:1.3rem;line-height:1.25}
+.ptdlg .ptlater{font-family:inherit;font-weight:800;border-radius:999px;padding:12px 16px;border-width:2px}
+.ptdlg .ptor{font-size:.95rem;margin:14px 0 2px}
+.ptopts{gap:7px;max-height:60vh;padding:2px 4px 6px 2px}
+.ptday{--dc:var(--accent);--ds:var(--accent-soft);align-self:flex-start;font-size:.85rem;font-weight:800;letter-spacing:.04em;text-transform:none;color:var(--dc);background:var(--ds);padding:4px 13px;border-radius:999px;margin:10px 0 0}
+.ptday:first-child{margin-top:2px}
+.ptopt{--dc:var(--accent);--ds:var(--accent-soft);font-family:inherit;padding:11px 14px 11px 16px;border:2px solid var(--ds);border-left:6px solid var(--dc);border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.05);font-size:1.05rem;line-height:1.3;transition:transform .08s, box-shadow .15s}
+button.ptopt:hover{border-color:var(--dc);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+button.ptopt:active{transform:scale(.98)}
+.ptopt .ptot{font-weight:700}
+.ptopt .ptlen{font-weight:600}
+.ptopt .ptsp{font-size:.85rem;font-weight:800;color:var(--good);background:var(--good-soft);padding:5px 11px;border-radius:999px}
+.ptopt.full{background:#f6f5f2;border-color:#ebe8e2;border-left-color:#d6d1c8;box-shadow:none;opacity:.75}
+.ptopt.full .ptot{font-weight:600}
+.ptopt.full .ptsp{color:var(--muted);background:#e9e6e0}
+.ptdlg .ptlink{font-family:inherit;font-weight:800;font-size:1rem}
+.ptopt .ptlen{margin-left:4px;font-size:.82em}
+.ptdlg:has(.ptopts) .ptfoot .btn{font-family:inherit;font-weight:700}
+/* "Bank swap for future use" button in Red Robin red (Chris, 26-Nov 09:38) */
+.ptdlg .ptlater{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.ptdlg .ptlater:hover{background:var(--accent);color:#fff}
+/* "n banked swaps – book a class" button on the first screen (Chris, 26-Nov 09:50) */
+.ptbanks{display:flex;flex-direction:column;gap:8px;margin:2px 0 18px}
+.ptbank{display:flex;align-items:center;gap:12px;width:100%;padding:14px 18px;border:0;border-radius:16px;background:var(--accent);color:#fff;font:inherit;font-family:"Nunito", var(--body);text-align:left;cursor:pointer;box-shadow:0 6px 16px rgba(192,31,40,.25)}
+.ptbank:active{transform:scale(.98)}
+.ptbn{flex:0 0 38px;height:38px;border-radius:50%;background:#fff;color:var(--accent);font-weight:800;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+.ptbt{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.ptbt b{font-size:1.05rem;font-weight:800}
+.ptbt span{font-size:.88rem;opacity:.92;margin-top:2px}
+.ptbgo{font-weight:800;font-size:1.6rem;line-height:1;opacity:.9}
+.ptbank.zero{background:var(--accent-soft);color:var(--accent);box-shadow:none;cursor:default}
+/* Turquoise accent from the robin's wing, brightened (Chris, 26-Nov 09:54) – red stays the main colour */
+:root{ --teal:#4f8fb0; --teal-ink:#1f5f7e; --teal-soft:#b9d8e8; } /* dustier, like the logo (09:55) */
+.ptday{--dc:var(--teal-ink);--ds:var(--teal-soft)}
+.ptopt .ptsp{color:var(--teal-ink);background:var(--teal-soft)}
+.ptav{background:var(--teal-soft);color:var(--teal-ink)}
+.ptbank.zero{background:var(--teal-soft);color:var(--teal-ink)}
+.ptbadge{background:var(--teal-soft);color:var(--teal-ink)}
+/* thicker borders round the children's cards (Chris, 09:55) */
+.ptkid{border:2px solid #dcd5ca}
+/* Buttermilk yellow (Chris, 26-Nov 10:00; trimmed 10:02): kept only for the warm page background and the "n banked swaps to book" label */
+:root{ --butter:#fbe39a; --butter-ink:#7a5200; --page:#f8f5ee; } /* 10:31: halfway between the pale cream #fffbf0 and the logo-grey tint #e9e3da */
+.ptphone{background:var(--page)}
+.ptbadge{background:var(--butter);color:var(--butter-ink)}
+/* the "Banked swaps to book" box on a child's page: plain, no yellow */
+.ptowed{background:var(--surface);border:2px solid var(--line)} .ptoh{color:var(--ink)}
+.ptrow.owed{border-color:var(--line)}
+/* the class picker ("Swap Bella's class…") gets the same cream background; Bank swap button white for now (Chris, 10:03) */
+.dialog:has(.ptopts){background:var(--page)}
+.ptdlg .ptlater{background:#fff}
+.ptdlg .ptlater:hover{background:var(--accent);color:#fff}
+/* the robin logo in the red bar (Chris, 26-Nov 10:05) */
+.ptbrand{padding-left:58px;min-height:48px;justify-content:center;background:url(../icons/logo-round.png) left center/48px 48px no-repeat}
+.ptbrand b{font-family:"Nunito", var(--body);font-weight:800;font-size:1.15rem}
+/* top bar: logo + family name + Log out; "How it works" on its own strip underneath (Chris, 10:07) */
+.ptbrand{padding-left:0;width:52px;height:52px;min-height:0;background-size:52px 52px}
+.ptwho{display:flex;flex-direction:row;align-items:center;gap:14px}
+.ptwho > span:first-child{font-family:"Nunito", var(--body);font-weight:800;font-size:1.05rem}
+.pthow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 18px;border:0;border-bottom:1px solid #d9e8ef;background:var(--teal-soft);color:var(--teal-ink);font:inherit;font-family:"Nunito", var(--body);font-weight:800;font-size:.98rem;text-align:left;cursor:pointer}
+.pthi{flex:0 0 22px;height:22px;border-radius:50%;background:var(--teal-ink);color:#fff;font-size:.8rem;font-weight:800;font-style:italic;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center}
+.pthc{margin-left:auto;font-size:1.3rem;line-height:1}
+/* family name in the middle, smaller Log out on the right (Chris, 10:08) */
+.pttop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.pttop .ptwho{display:contents}
+.pttop .ptwho > span:first-child{grid-column:2;text-align:center;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pttop .ptacts{grid-column:3;justify-self:end}
+.pttop .ptout{font-size:.8rem;padding:5px 12px;border-width:1.5px}
+/* 10:36 (Chris): no family name in the top bar; turquoise banners with white writing and a black border */
+.pttop .ptwho > span:first-child{display:none}
+:root{ --lum:#bde9ed; } /* 10:37: luminous turquoise, then a bit paler (was #5fd4df), for the banners; writing deep warm grey #58534c (10:38 – black too harsh) */
+.pthow{background:var(--lum);color:#58534c;border:2px solid #1d1d1b;border-left:0;border-right:0}
+.pthi{background:#58534c;color:var(--lum)}
+.ptbank.zero{background:var(--lum);color:#58534c;border:2px solid #1d1d1b}
+/* 10:45 (Chris): banners back to white (border and grey writing kept); the little "i" circle turquoise like the initials */
+.pthow{background:#fff}
+.ptbank.zero{background:#fff}
+.pthi{background:var(--teal-soft);color:var(--teal-ink)}
+/* 11:17 (Chris): "Bank swap for future use" a bit smaller, with more space around it */
+.ptdlg .ptlater{width:auto;align-self:center;display:block;margin:16px auto 6px;padding:9px 22px;font-size:.95rem;border-width:1.5px}
+.ptdlg .ptor{margin:12px 0 6px}
+/* 11:19: a little smaller still, more space above */
+.ptdlg .ptlater{margin:26px auto 6px;padding:7px 18px;font-size:.88rem}
+/* 11:22: even more space between the heading and "Bank swap for future use" */
+.ptdlg h2 + .ptlater, .ptdlg .ptlater{margin-top:36px}
+/* "Term dates" button in the top bar and its pop-up (Chris, 26-Nov 11:27) */
+.pttop .ptacts{display:flex;gap:8px}
+.ptdlg:has(.tdterm){font-family:"Nunito", var(--body)}
+.ptdlg:has(.tdterm) h2{font-family:"Nunito", var(--body);font-weight:800}
+.tdterm{background:#fff;border:2px solid #dcd5ca;border-radius:14px;padding:12px 14px;margin-top:10px}
+.tdterm h3{margin:-12px -14px 8px;padding:8px 14px;border-radius:12px 12px 0 0;font-family:inherit;font-weight:800;font-size:1.05rem;color:#fff;background:var(--accent)}
+.tdrow{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid #f0ece5;font-size:.95rem}
+.tdrow:first-of-type{border-top:0}
+.tdrow span{color:var(--muted)}
+.tdnote{margin:10px 0 0}
+.dialog:has(.tdterm){background:var(--page)}
+.tdrow{display:block;padding:6px 0}
+.tdrow > span{display:block;font-size:.82rem;font-weight:800;color:var(--accent)}
+.tdrow b{font-weight:700}
+.tdw{font-weight:600;color:var(--muted)}
+.pttop{grid-template-columns:auto 1fr}
+.pttop .ptacts{grid-column:2;justify-self:end}
+.pttop .ptout{white-space:nowrap}
+/* 11:30 (Chris): term boxes on the same cream background; Term dates button a deeper red, filled */
+.tdterm{background:var(--page)}
+.tdrow{border-top-color:#e7e1d6}
+.pttop .pttd{background:#8e1f26;border-color:#8e1f26;color:#fff}
+.pttop .pttd:hover{background:#7a1a20;color:#fff}
+
+/* "Have I paid?" (27-Nov-2026) – same deep red as Term dates, pop-up like the term dates boxes */
+.pttop .ptpaid{background:#8e1f26;border-color:#8e1f26;color:#fff} .pttop .ptpaid:hover{background:#7a1a20;color:#fff}
+.dialog:has(.pycard){background:var(--page)} .ptdlg:has(.pycard), .ptdlg:has(.pycard) h2{font-family:"Nunito", var(--body)} .ptdlg:has(.pycard) h2{font-weight:800;margin-bottom:0}
+.pyterm{margin:2px 0 6px;font-weight:800;color:var(--accent)}
+.pycard{background:#fff;border:2px solid #dcd5ca;border-radius:14px;padding:10px 14px;margin-top:10px}
+.pyh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:4px} .pyh b{font-size:1.05rem;font-weight:800} .pyh > span{color:var(--muted);font-size:.9rem}
+.pyst{font-weight:800;font-size:1rem} .pyst.good{color:#2f7d4f} .pyst.bad{color:var(--accent)}
+.pyd{font-size:.92rem;color:#58534c;margin-top:2px}
+.pytot{margin-top:12px;padding:10px 14px;border-radius:14px;border:2px solid #222;background:#fff;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.pytot.good{color:#2f7d4f} .pytot.bad{color:var(--accent)} .pytot span{font-weight:600;color:#58534c;font-size:.9rem}
+.pynote{margin:12px 0 0}
+.pttop .ptacts{gap:6px} .pttop .ptacts .ptout{padding:5px 10px}
+.pysk2{font-weight:700;color:#58534c;font-size:.9rem}
+.ptdlg .ptcarry{margin:4px 0 10px;line-height:1.4}
+/* 30-Nov-2026 (Chris): Log out went slightly off the screen on phones – the three top-bar buttons shrink to fit narrow screens */
+.pttop .ptacts{min-width:0;flex-wrap:nowrap}
+.pttop .ptacts > *{white-space:nowrap;flex:none}
+@media (max-width:440px){
+  .pttop{padding-left:12px;padding-right:12px;column-gap:8px}
+  .pttop .ptbrand{padding-left:50px;background-size:42px 42px;min-height:42px}
+  .pttop .ptacts{gap:5px}
+  .pttop .ptacts > *{font-size:.78rem;padding:5px 9px}
+  .pttop .ptacts .ptout{padding:4px 9px}
+}
+@media (max-width:370px){
+  .pttop{padding-left:8px;padding-right:8px;column-gap:6px}
+  .pttop .ptbrand{padding-left:40px;background-size:34px 34px;min-height:34px}
+  .pttop .ptacts{gap:4px}
+  .pttop .ptacts > *{font-size:.72rem;padding:4px 7px}
+  .pttop .ptacts .ptout{padding:3px 7px}
+}
+/* 30-Nov-2026: shown while the remembered classes are being refreshed */
+.rrupd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;background:#fff;color:#58534c;border:1.5px solid #222;border-radius:999px;padding:6px 14px;font:600 .8rem/1.2 "Nunito",var(--body);box-shadow:0 6px 18px rgba(0,0,0,.15);white-space:nowrap}
+
+/* picker in three steps (01-Dec-2026): half term › week beginning › classes */
+.ptask{font-family:"Nunito", var(--body);font-weight:800;font-size:1rem;color:var(--ink);margin:12px 0 6px}
+.ptopt.ptstep{align-items:center}
+.ptopt.ptstep .ptot{flex:1;min-width:0}
+.ptsub{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:2px}
+.ptsub b{color:var(--teal-ink);font-weight:800}
+.ptchev{font-size:1.4rem;line-height:1;color:var(--muted);margin-left:2px}
+.ptopt.ptstep.none{opacity:.7}
+.ptopt.ptstep.none .ptsp{color:var(--muted);background:#e9e6e0}
+.ptcrumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 0}
+.ptcrumb .ptback{margin:0}
+.ptwhere{font-family:"Nunito", var(--body);font-weight:800;font-size:.9rem;color:var(--teal-ink);background:var(--teal-soft);padding:4px 12px;border-radius:999px}
+/* picker boxes: a little smaller, more space between, charcoal outline (Chris, 01-Dec 09:39) */
+.ptdlg .ptopts{gap:12px}
+.ptdlg .ptopt{padding:8px 12px 8px 14px;font-size:1rem;border:2.5px solid #3b3b3b;border-left:6px solid var(--accent);border-radius:12px}
+.ptdlg button.ptopt:hover{border-color:#1f1f1f;border-left-color:var(--accent)}
+.ptdlg .ptopt.full{border-color:#c9c4bb;border-left-color:#c9c4bb}
+.ptdlg .ptday{margin-top:6px}
+.ptdlg .ptsub{font-size:.78rem}
+.ptnw{display:block;white-space:nowrap}
+/* child's page: half-term boxes and class rows with the same outline (Chris, 01-Dec 09:48) */
+.ptbody .ptlist{gap:12px}
+.ptbody .ptopt.ptstep{display:flex;width:100%;padding:8px 12px 8px 14px;font-size:1rem;border:2.5px solid #3b3b3b;border-left:6px solid var(--accent);border-radius:12px;background:#fff}
+.ptbody .ptrow{padding:9px 12px;border:2.5px solid #3b3b3b;border-radius:12px;background:#fff}
+.ptbody .ptrow.dim{border-color:#c9c4bb;background:#f6f5f2}
+.ptbody .ptrow.out{border-color:#9a958d}
+.ptbody .ptrow.in{border-color:var(--good)}
+.ptbody .ptask{margin-top:14px}
+.ptbody .ptcrumb{margin:12px 0 2px}
+/* the swap picker fills the whole phone screen (Chris, 01-Dec 09:58) */
+@media (max-width:600px){
+  .overlay:has(.ptopts){padding:0;background:var(--page);align-items:stretch}
+  .dialog:has(.ptopts){max-width:none;min-height:100vh;min-height:100dvh;border-radius:0;box-shadow:none;padding:calc(18px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+  .dialog:has(.ptopts) .ptopts{max-height:none;overflow:visible}
+  .dialog:has(.ptopts) .ptfoot{margin-top:auto;padding-top:10px}
+}
+/* child's page: name with a small banked-swaps pill beside it (Chris, 01-Dec 10:18) */
+.ptshb{align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+.ptshb .pth{font-family:"Nunito", var(--body);font-weight:800;font-size:1.35rem}
+.ptbpill{display:inline-flex;flex-direction:column;align-items:flex-end;padding:5px 12px;border-radius:999px;background:#fbe39a;color:#5b4300;font-family:"Nunito", var(--body);font-size:.82rem;font-weight:800;line-height:1.2;border:1.5px solid #e9c75a;white-space:nowrap}
+button.ptbpill{cursor:pointer;font:inherit;font-family:"Nunito", var(--body);font-size:.82rem;font-weight:800;border-radius:14px;background:#f9d65f;border-color:#d9ad2b;box-shadow:0 2px 6px rgba(160,120,0,.25)}
+button.ptbpill:active{transform:scale(.97)}
+.ptbpill span{font-size:.72rem;font-weight:700;opacity:.8}
+/* banked swaps under the name, a smaller box than the date boxes (Chris, 01-Dec 10:20) */
+.ptshb{flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 8px}
+.ptbpill{align-items:flex-start;border-radius:10px;padding:6px 14px;font-size:.88rem}
+button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
+.ptbpill span{font-size:.75rem}
+/* Choose a class: date labels smaller and tucked onto their classes, more space above than below (Chris, 01-Dec 10:28) */
+.ptdlg .ptday{font-size:.76rem;padding:2px 10px;margin:14px 0 -7px}
+.ptdlg .ptday:first-child{margin-top:0}
+/* date labels as plain dark-turquoise headings, no pill, so they don't look like buttons (Chris, 01-Dec 10:30) */
+.ptdlg .ptday{background:none;padding:0 2px;font-size:.85rem;margin:14px 0 -6px}
+.ptdlg .ptday:first-child{margin-top:0}
+/* step questions (Which half term? / Which week? / Which class?) a little bigger (Chris, 01-Dec 10:34) */
+.ptdlg .ptask{font-size:1.15rem}
+/* Swap page: "Choose a class to come to" is the main instruction; Bank swap is the secondary action at the bottom (Chris, 01-Dec 10:40) */
+.ptdlg .ptmain{font-family:"Nunito", var(--body);font-weight:800;font-size:1.3rem;line-height:1.25;color:var(--ink);margin:14px 0 2px}
+.ptdlg .ptmain + .ptcarry{font-size:.78rem;margin:0 0 12px}
+.ptdlg .ptmain ~ .ptopts{margin-top:10px}
+.ptdlg .ptor{text-align:center;margin:22px 0 0}
+.ptdlg .ptor + .ptlater.ptbankb{margin:6px auto 4px}
+.ptdlg .ptmain{margin-top:30px} /* more space under the page heading (Chris, 01-Dec 10:45) */
+/* heading and main instruction a little less bold, and told apart (Chris, 01-Dec 10:46) */
+.ptdlg:has(.ptopts) h2{font-weight:700}
+.ptdlg .ptmain{font-weight:600;font-size:1.22rem}
+/* child's page: plenty of space under the name, so "Choose a class to swap" sits mid-page (Chris, 01-Dec 10:55) */
+.ptbody .ptask{margin-top:44px}
+/* banked-swaps box a bit smaller, flush with the left of the name (Chris, 01-Dec 10:55) */
+.ptshb .ptbpill, .ptshb button.ptbpill{margin:0;align-self:flex-start;font-size:.78rem;padding:4px 10px;border-radius:8px}
+.ptshb .ptbpill span{font-size:.7rem}
+/* banked-swaps box (0 or more) shifted slightly left so its words read in line with the name (Chris, 01-Dec 11:00) */
+.ptshb .ptbpill, .ptshb button.ptbpill{margin-left:-3px} /* -6px went too far on iPhone (Chris's screenshot 11:12) */
+/* child's page, classes in a half term: space under the banked box; half-term name as a plain heading, not a pill (Chris, 01-Dec 11:14) */
+.ptbody .ptcrumb{margin:44px 0 0}
+.ptbody .ptwhere{background:none;padding:0;border-radius:0;color:var(--ink);font-size:1rem;font-weight:800}
+.ptbody .ptintro{margin:2px 0 12px}
+.ptbody .ptwhere{color:var(--teal-ink)} /* dark turquoise (Chris, 11:16) */
+/* class rows you can swap: charcoal outline + red left stripe like the other boxes; no paler outline on iPhone's sticky hover (11:16) */
+.ptbody button.ptrow:not(.dim):not(.out):not(.in), .ptbody button.ptrow:not(.dim):not(.out):not(.in):hover{border-color:#3b3b3b;border-left:6px solid var(--accent)}
+/* half-term heading exactly like "Choose a class to swap" (black); "Tap a class to swap it." in dark turquoise (Chris, 01-Dec 11:42) */
+.ptbody .ptwhere{color:var(--ink);font-family:"Nunito", var(--body);font-weight:800;font-size:1rem;letter-spacing:normal}
+.ptbody .ptintro{color:var(--teal-ink);font-weight:600}
+.ptbody .ptintro{margin:-2px 0 18px} /* tucked under the heading, more room before the boxes (Chris, 11:43) */
+/* "Bank swap for future use" a bit more prominent: full width, thicker red outline, bigger text (Chris, 02-Dec 08:19) */
+.ptdlg .ptor + .ptlater.ptbankb{display:block;width:100%;margin:8px 0 4px;padding:12px 16px;font-size:1.02rem;font-weight:800;border:2.5px solid var(--accent);color:var(--accent);background:#fff;border-radius:12px}
+.ptdlg .ptor + .ptlater.ptbankb:hover{background:var(--accent);color:#fff}
+/* Swap page made to match the child's page "Choose a class to swap" (Chris, 02-Dec 09:38): ‹ Back at the top, title like the
+   child's name, "Choose a class to come to" like "Choose a class to swap", boxes in the same font, full width */
+.ptdlg{font-family:var(--body)}
+.ptdlg h2, .ptdlg .ptask, .ptdlg .ptmain, .ptdlg .ptday, .ptdlg .ptwhere{font-family:"Nunito", var(--body)}
+.ptdlg .ptdback{margin:0 0 10px}
+.ptdlg:has(.ptopts) h2{font-weight:800;font-size:1.35rem;line-height:1.2}
+.ptdlg .ptmain{font-weight:800;font-size:1rem;line-height:1.4;margin:44px 0 0}
+.ptdlg .ptmain + .ptcarry{margin:0 0 8px}
+.ptdlg .ptopts{padding:0 0 6px}
+.ptdlg .ptopt, .ptdlg .ptopt .ptot, .ptdlg .ptopt .ptsub, .ptdlg .ptopt .ptsp, .ptdlg .ptor, .ptdlg .ptcarry{font-family:var(--body)}
+.ptdlg .ptopt .ptsub{font-size:.8rem}
+/* CHILD'S PAGE (Chris, 03-Dec-2026 05:03): "Current half term" subheading + classes; next half term behind a button */
+.ptbody .ptask{margin-bottom:0}
+.ptbody .ptcur{margin:10px 0 10px;font-family:var(--body);font-weight:700;font-size:1rem;color:var(--teal-ink)}
+.ptbody .ptnone{margin:0 0 6px}
+.ptbody .ptnextbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:22px 0 0;padding:11px 14px;font:inherit;font-family:var(--body);font-weight:700;font-size:.95rem;color:var(--teal-ink);background:#fff;border:2px solid var(--teal);border-radius:12px;cursor:pointer;text-align:left}
+.ptbody .ptnextbtn .ptchev{color:var(--teal-ink);font-size:1.2rem;line-height:1}
+.ptbody .ptnextbtn.open{background:var(--teal-soft)}
+.ptbody .ptnextbtn + .ptcur{margin-top:22px}
+/* ROUNDER, NOT FULL WIDTH, ORIGINAL COLOURS (Chris, 03-Dec-2026 05:11): keep the rounded, narrower, compact boxes but back to the
+   original palette – cream page, white boxes, charcoal #3b3b3b outline with the red left stripe, red "Swap ›". No "Current half term" subheading. */
+.ptbody .ptlist.ptfirst{margin-top:12px}
+.ptbody .ptlist{gap:8px;align-items:flex-start}
+.ptbody .ptlist .ptrow{width:100%;max-width:320px;padding:7px 14px;font-size:.95rem;border:2.5px solid #3b3b3b;border-radius:18px;background:#fff}
+.ptbody .ptlist button.ptrow:not(.dim):not(.out):not(.in), .ptbody .ptlist button.ptrow:not(.dim):not(.out):not(.in):hover{border-color:#3b3b3b;border-left:6px solid var(--accent)}
+.ptbody .ptrow .ptgo{font-size:.92rem}
+.ptbody .ptlist .ptrow.dim{border-color:#c9c4bb;background:#f6f5f2}
+.ptbody .ptlist .ptrow.out{border-color:#9a958d}
+.ptbody .ptlist .ptrow.in{border-color:var(--good)}
+.ptbody .ptrow .ptst{font-size:.75rem;line-height:1.25}
+.ptbody .ptnextbtn{width:100%;max-width:320px;margin-top:18px;padding:9px 14px;font-size:.93rem;color:var(--teal-ink);background:#fff;border:2.5px solid #3b3b3b;border-left:6px solid var(--accent);border-radius:18px}
+.ptbody .ptnextbtn .ptchev{color:var(--accent)}
+.ptbody .ptnextbtn.open{background:var(--teal-soft)}
+.ptbody .ptcur{color:var(--teal-ink);font-size:.95rem}
+.ptbody .ptnextbtn + .ptcur{margin-top:18px}
+.ptnw2{white-space:nowrap} /* keep "Wed 13-Jan" together */
+.ptbody .ptcur:has(+ .ptcurn){margin-bottom:0} .ptbody .ptcurn{margin:1px 0 10px;font-size:.85rem;font-weight:600;color:var(--muted)} /* half-term name under "Next half term classes" (Chris, 03-Dec 05:12) */
+.ptbody .ptlist + .ptcur, .ptbody .ptnone + .ptcur{margin-top:22px} /* next half term heading straight after this half term's classes */
+/* PICKER WITHOUT THE HALF-TERM STEP (Chris, 03-Dec-2026 05:16): week buttons straight away; next half term behind a button. Same rounded,
+   narrower, compact boxes as the child's page. */
+.ptdlg .ptopts{gap:8px;align-items:flex-start}
+.ptdlg .ptopt{width:100%;max-width:320px;padding:7px 14px;font-size:.95rem;border-radius:18px}
+.ptdlg .ptopt .ptsp{font-size:.78rem;padding:3px 9px}
+.ptdlg .ptday{align-self:stretch}
+.ptdlg .ptnextbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:320px;margin:10px 0 0;padding:9px 14px;font:inherit;font-family:var(--body);font-weight:700;font-size:.93rem;color:var(--teal-ink);background:#fff;border:2.5px solid #3b3b3b;border-left:6px solid var(--accent);border-radius:18px;cursor:pointer;text-align:left}
+.ptdlg .ptnextbtn .ptchev{color:var(--accent);font-size:1.2rem;line-height:1}
+.ptdlg .ptcur{margin:14px 0 0;font-family:var(--body);font-weight:700;font-size:.95rem;color:var(--teal-ink)}
+.ptdlg .ptcurn{margin:1px 0 4px;font-family:var(--body);font-size:.85rem;font-weight:600;color:var(--muted)}
+.ptdlg .ptnone{margin:0;font-family:var(--body)}
+.ptdlg .ptcurn0{margin:0 0 2px}
+.ptdlg .ptcur + .ptcurn{margin-top:-8px} /* tuck the half-term name under its heading (the list has an 8px gap) */
+
+/* No title on the swap picker's first screen (Chris, 03-Dec-2026 08:42): "Choose a class to come to" moves up under ‹ Back,
+   and more room above "Next half term classes" so the two half terms read as separate blocks. */
+.ptdlg .ptmain.ptnotitle{margin-top:14px}
+.ptdlg .ptopts h4.ptcur{margin-top:28px}
+
+/* 0.18.29 (Chris, 03-Dec-2026 09:01): next half term behind a toggle button again (child's page and picker); Bank swap at the top of the picker */
+.ptbody .ptnextbtn .ptchev, .ptdlg .ptnextbtn .ptchev{display:inline-block;transition:transform .15s}
+.ptbody .ptnextbtn.open .ptchev, .ptdlg .ptnextbtn.open .ptchev{transform:rotate(90deg)}
+.ptbody .ptnextbtn.open, .ptdlg .ptnextbtn.open{background:#fff}
+.ptbody .ptcurn.ptnextn{margin:10px 0 6px}
+.ptdlg .ptnextbtn.ptdnext{margin-top:28px}
+.ptdlg .ptcurn.ptnextn{margin:8px 0 0}
+.ptdlg .ptlater.ptbankb.ptbanktop{display:block;width:100%;margin:6px 0 0;padding:12px 16px;font-size:1.02rem;font-weight:800;border:2.5px solid var(--accent);color:var(--accent);background:#fff;border-radius:12px}
+.ptdlg .ptlater.ptbankb.ptbanktop:hover{background:var(--accent);color:#fff}
+.ptdlg .ptor.ptortop{text-align:center;margin:10px 0 0}
+.ptdlg .ptortop + .ptmain.ptnotitle{margin-top:0}
+
+/* 0.18.32 (Chris, 03-Dec-2026 09:07): Bank swap button in the logo's spirit – crisp white and black, the robin itself,
+   a pop of turquoise (offset shadow) and a red chevron */
+.ptdlg .ptlater.ptbankb.ptbanktop{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 8px;padding:7px 16px 7px 7px;text-align:left;
+  font-family:"Nunito", var(--body);font-size:1rem;font-weight:800;color:#1e1e1e;
+  background:#fff;border:2.5px solid #1e1e1e;border-radius:999px;box-shadow:4px 4px 0 #4f8fb0;transition:transform .08s, box-shadow .08s}
+.ptdlg .ptlater.ptbankb.ptbanktop:hover{background:#fff;color:#1e1e1e;box-shadow:5px 5px 0 #4f8fb0}
+.ptdlg .ptlater.ptbankb.ptbanktop:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #4f8fb0}
+.ptdlg .ptbanktop .ptbk-robin{width:40px;height:40px;border-radius:50%;flex:none;display:block}
+.ptdlg .ptbanktop .ptbk-t{flex:1}
+.ptdlg .ptbanktop .ptbk-go{color:var(--accent);font-size:1.5rem;line-height:1;font-weight:700;margin-right:2px}
+.ptdlg .ptor.ptortop{margin:14px 0 0}
+
+/* 0.18.33 (Chris, 03-Dec-2026 09:08): turquoise writing, plain black outline, no shadow */
+.ptdlg .ptlater.ptbankb.ptbanktop, .ptdlg .ptlater.ptbankb.ptbanktop:hover{color:var(--teal-ink);box-shadow:none}
+.ptdlg .ptlater.ptbankb.ptbanktop:active{transform:translateY(1px);box-shadow:none}
+
+/* 0.18.34 (Chris, 03-Dec-2026 09:09): no red chevron; writing back to black */
+.ptdlg .ptlater.ptbankb.ptbanktop, .ptdlg .ptlater.ptbankb.ptbanktop:hover{color:#1e1e1e}
+
+/* 0.18.35 (Chris, 03-Dec-2026 09:10): back to robin-left layout, but the button only as wide as its contents (no empty space on the right) */
+.ptdlg .ptlater.ptbankb.ptbanktop{width:fit-content;max-width:100%;padding:7px 24px 7px 8px}
+.ptdlg .ptbanktop .ptbk-t{flex:none}
+.ptdlg .ptor.ptortop{text-align:center;margin:14px 0 14px;font-weight:800;color:#1e1e1e} /* "or" lined up under the left-hand button, like everything else (09:11) */
+/* 09:15: no separate "or" – the heading reads "Or choose a class to come to" */
+.ptdlg .ptbanktop + .ptmain.ptnotitle{margin-top:26px}
+/* 09:16: more room under "This swap can be used up to …" */
+.ptdlg .ptmain + .ptcarry{margin-bottom:22px}
+
+/* 0.18.36 (Chris, 03-Dec-2026 09:22): the child's name and banked swaps in a little card, in the same style as the Bank swap button –
+   white, black outline, the robin on the left; a turquoise "n banked swaps · tap to book" pill when they have some */
+.ptbody .ptkcard{display:flex;align-items:center;gap:12px;max-width:320px;margin:8px 0 14px;padding:12px 16px 12px 12px;background:#fff;border:2.5px solid #1e1e1e;border-radius:22px}
+.ptbody .ptkrobin{width:52px;height:52px;border-radius:50%;flex:none;display:block}
+.ptbody .ptkmain{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.ptbody .ptkcard .pth{font-family:"Nunito", var(--body);font-weight:800;font-size:1.35rem;line-height:1.15;margin:0;color:#1e1e1e}
+.ptbody .ptknone{font-family:var(--body);font-size:.85rem;color:var(--muted)}
+.ptbody .ptkbank{display:inline-flex;align-items:center;gap:6px;margin:2px 0 0;padding:5px 12px;font:inherit;font-family:"Nunito", var(--body);font-size:.88rem;font-weight:700;
+  color:#1f5f7e;background:#b9d8e8;border:1.5px solid #1e1e1e;border-radius:999px;cursor:pointer}
+.ptbody .ptkbank b{font-weight:800}
+.ptbody .ptkbank .ptkdot{opacity:.6}
+.ptbody .ptkbank:active{transform:translateY(1px)}
+.ptbody .ptkvalid{font-family:var(--body);font-size:.75rem;color:var(--muted);margin-left:2px}
+.ptbody .ptkcard{padding:11px 12px 11px 11px}
+.ptbody .ptkrobin{width:46px;height:46px}
+.ptbody .ptkbank{white-space:nowrap;gap:5px;padding:5px 11px;font-size:.84rem}
+
+/* 0.18.37 (Chris, 03-Dec-2026 09:27): Select child – the same card look as the child's page (robin instead of the initial,
+   black outline); the name on the child's page a little smaller */
+.ptbody .ptkid{gap:12px;padding:11px 14px 11px 11px;background:#fff;border:2.5px solid #1e1e1e;border-radius:22px}
+.ptbody .ptkid:hover{border-color:#1e1e1e;background:#fff}
+.ptbody .ptkid .ptkrobin{width:46px;height:46px;border-radius:50%;flex:none;display:block}
+.ptbody .ptkid .ptkn b{font-family:"Nunito", var(--body);font-weight:800;font-size:1.12rem;color:#1e1e1e}
+.ptbody .ptkid .ptkbadge{margin-top:4px;padding:3px 10px;font-family:"Nunito", var(--body);font-size:.78rem;font-weight:800;color:#1f5f7e;background:#b9d8e8;border:1.5px solid #1e1e1e;border-radius:999px}
+.ptbody .ptkids{gap:10px}
+.ptbody .ptkcard .pth{font-size:1.15rem}
+
+/* 0.18.38 (Chris, 03-Dec-2026 09:33): a slimmer name card on the child's page, and "Choose a class to swap from below" moved up,
+   to leave room for more classes next term */
+.ptbody .ptkcard{gap:10px;margin:4px 0 0;padding:6px 14px 6px 7px;border-radius:18px}
+.ptbody .ptkcard .ptkrobin{width:36px;height:36px}
+.ptbody .ptkcard .ptkmain{gap:2px}
+.ptbody .ptkcard .pth{font-size:1.02rem;line-height:1.15}
+.ptbody .ptkcard .ptknone{font-size:.78rem}
+.ptbody .ptkcard .ptkbank{padding:3px 10px;font-size:.78rem;margin:1px 0 0}
+.ptbody .ptkcard .ptkvalid{font-size:.68rem}
+.ptbody .ptkcard + .ptask{margin-top:22px}
+
+/* 0.18.40 (Chris, 03-Dec-2026 10:24): new starters (a place next term only) can sign in – "Starts Sat 09-Jan" */
+.ptbody .ptkid .ptkstart{background:var(--butter);color:var(--butter-ink)}
+.ptbody .ptkstartp{font-family:var(--body);font-size:.95rem;color:var(--ink);margin:6px 0 0}
+
+/* 0.18.41 (03-Dec-2026): the "Check your email" code screen (bridge v18) */
+.rrotp .rrotpto{text-align:left;align-self:stretch;margin:4px 0 14px}
+.rrotp .rrotpin{font-size:1.5rem;letter-spacing:.25em;text-align:center;font-weight:700}
+.rrotp .rrotplinks{display:flex;justify-content:space-between;gap:12px;align-self:stretch;margin-top:14px}
+.rrotp .rrotplinks .ptlink{font-size:.9rem}
+/* Carla viewing as a parent (bridge v22, 08-Dec-2026) */
+.rradmbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--info-soft,#e4eefb);color:var(--ink);border:1px solid var(--line);font-size:.85rem;padding:8px 12px;border-radius:12px;margin-bottom:12px}
+.rradmbar b{font-weight:700}
+.rradmacts{display:flex;gap:14px;flex:none}
+.rradmacts .ptlink{font-size:.85rem}
+.rradm .rradmhint{text-align:left;margin:8px 0 0}
+.rradmlist{display:flex;flex-direction:column;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.rradmopt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;background:none;border:0;border-top:1px solid var(--line);padding:10px 12px;cursor:pointer;color:var(--ink)}
+.rradmopt:first-child{border-top:0}
+.rradmopt:hover,.rradmopt:focus-visible{background:var(--accent-soft)}
+.rradmname{font-weight:700;font-size:.95rem}
+.rradmsub{font-size:.8rem;color:var(--muted);word-break:break-all}
+.rrkeep{display:flex;align-items:center;gap:8px;align-self:stretch;text-align:left;font-size:.9rem;margin:2px 0 12px}
+.rrkeep input{width:20px;height:20px;flex:none}
+/* the test copy at /test/ */
+.rrtestbar{position:sticky;top:0;z-index:40;background:#7a1fa2;color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-align:center;padding:5px 10px calc(5px)}
+
+</style>
+</head>
+<body class="parentmode">
+<main id="main"></main>
+<div id="modal"></div>
+<script>
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxA3NRyeK-0ITj0Tkk9Llb96AWpTq_ugmwolVB7PPcwf5FVL0EsdXjhbx973WoPK1c/exec", "version": "0.19.0", "demo": false, "test": true};
+</script>
+<script>
+
+/* ---------- Portal tab – PROTOTYPE (Chris, 24-Nov-2026) ----------
+   What a family would see in a self-service swaps portal: log in -> select child -> that child's classes.
+   Log in by typing the email address on the registration form (Chris, 24-Nov 22:05); you then see every student
+   registered with that email (Parent 1 / Parent 2 email for children, Email for adults) – usually one child,
+   several for families. Test families have made-up emails (test1@redrobin.test …).
+   classes, class dates (Sessions tab), places and existing swaps (Swaps tab), but every swap made here is
+   kept in memory only: nothing is written to the sheet. "Reset demo" starts again from the sheet.
+   Rules (Chris, 24-Nov): max 16 in a children's class, 14 in an
+   adult class (unless the class's Capacity is set); a child can swap into any other children's class (the
+   "no longer than their own" rule was dropped 24-Nov 11:34; adults: adult classes); swap right up to the start (25-Nov); make-up in any
+   term within a year of the missed class; 2 swaps per term per student; "owed" = unbook a class now, book the make-up later (for a year); cancel up
+   to the deadline. Absent-this-term students don't count towards the max. */
+const PT_DAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const PT_MAX = {Children:17, Adults:16}, /* fallback only: the bridge sends each class's Max (Chris, 29-Nov 20:03) */ PT_LIMIT = Infinity, PT_NOTICE_H = 0; /* Chris 25-Nov: swap right up to the start; adults 15; NO limit on swaps per term (09:59) – only the class maximums matter */
+let PT = null;
+window.__portal = ()=>PT; /* for testing */
+function ptTerm(){ return (S.settings && S.settings.CurrentTerm) || S.term; }
+function ptGrp(c){ return isAdultClass(c) ? "Adults" : "Children"; }
+function ptMins(c){ /* class length: adults 2h15, the £32-a-week children's class (Sun 3pm) 2h, the rest 1h30. Fee is per term, so divide by Weeks */
+  if(isAdultClass(c)) return 135; const f = num(c.Fee), w = num(c.Weeks), rate = w>0 && f>60 ? f/w : f; return rate >= 30 ? 120 : 90; }
+function ptMax(c){ return capOf(c.ClassID) || PT_MAX[ptGrp(c)]; }
+function ptHm(c){ const m = String(c.Time||"").match(/(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm)/i); if(!m) return [0,0]; let h = +m[1]%12; if(/pm/i.test(m[3])) h += 12; return [h, +(m[2]||0)]; }
+function ptTime(c){ return String(c.Time||"").trim(); }
+function ptDt(cid, iso){ const c = classById(cid), d = isoDate(iso), hm = ptHm(c); d.setHours(hm[0], hm[1], 0, 0); return d.getTime(); }
+function ptD(iso, yr){ const d = isoDate(iso); return d ? `${PT_DAY[d.getDay()]} ${String(d.getDate()).padStart(2,"0")}-${MON[d.getMonth()]}${yr?"-"+d.getFullYear():""}` : iso; }
+function ptWhen(cid, iso){ return `${ptD(iso)} · ${ptTime(classById(cid))}`; }
+function ptLen(c){ const m = ptMins(c), h = Math.floor(m/60), q = {0:"",15:"¼",30:"½",45:"¾"}[m%60]; return q===undefined ? `${m} mins` : `${h}${q} hr${m>60?"s":""}`; } /* "1½ hrs", "2 hrs", "2¼ hrs" */
+function ptLenH(cid){ const c = classById(cid); return c ? ` <span class="ptlen">(${esc(ptLen(c))})</span>` : ""; }
+function ptWhenH(cid, iso){ return esc(ptWhen(cid, iso)) + ptLenH(cid); } /* day, date and time, with the class length in brackets in smaller type */
+function ptLblH(cid){ return esc(classLabel(classById(cid))) + ptLenH(cid); }
+function ptOpen(cid, iso){ return ptDt(cid, iso) - Date.now() > PT_NOTICE_H*3600e3; } /* class not started yet? */
+function ptHash(s){ let h = 7; for(const ch of s) h = (h*31 + ch.charCodeAt(0))>>>0; return h; }
+function ptFirst(name){ return String(name||"").replace(/\([^)]*\)/g, " ").trim().split(/\s+/)[0] || String(name||""); }
+function ptSurname(name){ const p = String(name||"").replace(/\([^)]*\)/g, " ").trim().split(/\s+/); return p[p.length-1] || String(name||""); }
+
+/* every term class, its dates and the people in it (left and absent-this-term places don't count) */
+function ptClasses(){ return S.classes.filter(c=>c.Term===ptTerm() && !isWorkshop(c)); }
+function ptNoSwapTo(c){ /* the children's Sunday 3pm class is the GCSE class: never offered as a swap (Chris, 25-Nov 19:57) */
+  return !/^adult/i.test(String(c.Group||"")) && /^sun/i.test(String(c.Day||"")) && /^(3([.:]00)?\s*pm|15[.:]00)$/i.test(String(c.Time||"").trim()); }
+function ptAnyClasses(){ return S.classes.filter(c=>!isWorkshop(c) && !ptNoSwapTo(c)); } /* make-ups can be in any term (Chris, 25-Nov 09:15) */
+function ptYear(iso){ const d = isoDate(iso); if(!d) return ""; d.setFullYear(d.getFullYear()+1); return toIso(d); } /* a make-up lasts a year from the missed class */
+function ptToday(){ return toIso(new Date()); }
+function ptActiveTerms(kid){ /* terms this student is in a class (not Left/Absent): a swap can only go into one of those (Chris, 25-Nov 09:33) */
+  if(kid.terms) return new Set(kid.terms);
+  if(/^T/.test(kid.ref)) return new Set([ptTerm()]);
+  return new Set(S.enrol.filter(e=>String(e.Ref)===String(kid.ref) && !/^(left|absent)/i.test(e.Status||"") && classById(e.ClassID) && !isWorkshop(classById(e.ClassID))).map(e=>e.Term));
+}
+function ptSessions(cid){ return sessAll().filter(s=>s.ClassID===cid && s.day && !/^cancel/i.test(s.Status)).map(s=>s.day).sort(); }
+function ptBase(cid){ return classRoster(cid).filter(v=>!v.left && !v.absent).length; }
+function ptCount(cid, iso){ let n = ptBase(cid);
+  PT.swaps.forEach(w=>{ if(w.status==="booked" && w.to===cid && w.td===iso) n++; if(w.from===cid && w.fd===iso && !/^T/.test(w.sid)) n--; }); return n; } /* test students aren't in the class numbers, so their swaps out don't free a place */
+function ptFamilies(){ /* families in the current term: brothers and sisters share a phone number / parent; adults are on their own */
+  const fams = new Map();
+  ptClasses().forEach(c=>classRoster(c.ClassID).filter(v=>!v.left && !v.absent && v.st).forEach(v=>{
+    const key = familyKey(v.st, v.e); let f = fams.get(key);
+    if(!f){ f = {key, adult:isAdult(v.st), parent:v.st.p1||"", kids:new Map()}; fams.set(key, f); }
+    let k = f.kids.get(v.st.ref); if(!k){ k = {ref:String(v.st.ref), name:v.name, adult:isAdult(v.st), enr:[]}; f.kids.set(v.st.ref, k); }
+    k.enr.push({eid:v.e.EnrolmentID, cid:c.ClassID});
+  }));
+  const all = [...fams.values()].map(f=>Object.assign(f, {kids:[...f.kids.values()].sort((a,b)=>a.name.localeCompare(b.name))}));
+  all.forEach(f=>{ f.label = f.adult ? f.kids[0].name : `${ptSurname(f.kids[0].name)} family`; });
+  return all;
+}
+function ptTestFams(){ /* 3 made-up families placed in real classes, for trying things out (they don't change class sizes) */
+  const cs = ptClasses().slice().sort((a,b)=>num(a.Sort)-num(b.Sort)), kidsC = cs.filter(c=>!isAdultClass(c)), adC = cs.filter(isAdultClass);
+  const short = kidsC.filter(c=>ptMins(c)===90), long = kidsC.find(c=>ptMins(c)>90) || kidsC[kidsC.length-1];
+  const at = (arr, i) => arr.length ? arr[i % arr.length] : null;
+  const fam = (n, code, label, adult, kids) => ({key:"test|"+n, code, label, adult, test:true, email:`test${n===4?3:n===3?4:n}@redrobin.test`,
+    kids: kids.filter(k=>k[1]).map((k,i)=>({ref:`T${n}${i}`, name:k[0], adult, enr:[{eid:`TE${n}${i}`, cid:k[1].ClassID}]}))});
+  return [ fam(1, "TST222", "Test family 1", false, [["Alfie Test", at(short,0)], ["Bella Test", long]]),
+           fam(2, "TST333", "Test family 2", false, [["Cara Test", at(short,2)]]),
+           fam(4, "TST444", "Test family 3", false, [["Eddie Test", at(short,1)], ["Flora Test", at(short,3)], ["George Test", at(short,4)]]),
+           fam(3, "TST555", "Dan Test", true, [["Dan Test", at(adC,0)]]) ].filter(f=>f.kids.length);
+}
+function ptInit(){
+  const term = ptTerm(), eids = new Map(), today = ptToday();
+  S.enrol.forEach(e=>eids.set(e.EnrolmentID, e));
+  /* this term's swaps, plus older ones still open: an owed swap lasts a year, a booked make-up until it happens (Chris, 25-Nov 09:15) */
+  const keep = r=>{ const e = eids.get(r.EnrolmentID), booked = /^booked/i.test(r.Status), owed = /^owed/i.test(r.Status);
+    if(!e || !classById(r.FromClass) || !(booked||owed) || (booked && !classById(r.ToClass))) return false;
+    return e.Term===term || (booked && r.td && r.td>=today); }; /* banked swaps last one term (26-Nov) */
+  PT = { fam:null, sid:null, all:{}, seq:1, _more:false, _q:"", _pick:null, _err:"",
+    swaps: swapsAll().filter(keep)
+      .map(r=>({id:"R"+r.SwapID, eid:r.EnrolmentID, sid:String(eids.get(r.EnrolmentID).Ref), from:r.FromClass, fd:r.fd||"", to:/^booked/i.test(r.Status)?r.ToClass:"", td:/^booked/i.test(r.Status)?r.td:"", status:/^booked/i.test(r.Status)?"booked":"owed", real:true, cur:eids.get(r.EnrolmentID).Term===term})) };
+  PT.fams = ptFamilies().concat(ptTestFams()); /* every family this term, plus the test families */
+}
+function ptFam(){ return PT.fams.find(f=>f.key===PT.fam); }
+function ptKid(sid){ const f = ptFam(); return f && f.kids.find(k=>k.ref===sid); }
+function ptUsed(sid){ return PT.swaps.filter(w=>w.sid===sid && w.cur!==false).length; } /* 2 per term: older terms' swaps don't count */
+function ptUsedHtml(sid){ return isFinite(PT_LIMIT) ? (u=>`<span class="ptused${u>=PT_LIMIT?" full":""}">${u>PT_LIMIT?`${u} swaps (limit ${PT_LIMIT})`:`${u} of ${PT_LIMIT} swaps used`}</span>`)(ptUsed(sid)) : ""; } /* nothing shown when there's no limit */
+function ptOptions(kid, cid, skip){ /* classes this student could go to instead of a date in class cid */
+  const own = classById(cid), mine = new Set(PT.swaps.filter(w=>w.sid===kid.ref && w.status==="booked").map(w=>w.to+"|"+w.td)), myCls = new Set(kid.enr.map(x=>x.cid).concat(kid.own||[])); /* own classes in any term (bridge v11) */
+  const win = ptWin(cid, ptMissedOf(cid, skip)); /* this half term or the next (Chris, 30-Nov) */
+  const until = win ? win.by : (ptTermEnd() || ptYear(ptMissedOf(cid, skip)) || ptYear(ptToday()));
+  const terms = ptActiveTerms(kid);
+  return ptAnyClasses().filter(c=>ptGrp(c)===ptGrp(own) && !myCls.has(c.ClassID) && terms.has(c.Term) && (String(c.Term)===String(own.Term) || (win && String(c.Term)===String(win.nextTerm)))) /* any children's class in a term they're enrolled in; adults: adult classes */
+    .flatMap(c=>ptSessions(c.ClassID).map(iso=>({cid:c.ClassID, iso, dt:ptDt(c.ClassID, iso)})))
+    .filter(x=>x.iso<=until && ptOpen(x.cid, x.iso) && !mine.has(x.cid+"|"+x.iso) && skip!==x.cid+"|"+x.iso)
+    .map(x=>({...x, spaces: ptMax(classById(x.cid)) - ptCount(x.cid, x.iso)})).sort((a,b)=>a.dt-b.dt);
+}
+function ptMissedOf(cid, skip){ return PT._missed || ""; } /* the missed date the picker is for (set when the picker opens) */
+function ptTermEnd(){ const td = termDates(ptTerm()); return td && isoDate(td.End) ? toIso(isoDate(td.End)) : ""; }
+function ptByWhen(){ const e = ptTermEnd(); return e ? ptD(e, true) : "the end of term"; }
+/* SWAPS LAST THIS HALF TERM AND THE NEXT (Chris, 30-Nov 10:18): a class missed in Block One can be used up to the end of Block Two;
+   one missed in Block Two up to the end of next term's Block One. The bridge (v13) sends blocks: every half term in order {term, start, end}. */
+function ptWin(cid, fd){ const d = typeof APP!=="undefined" && APP.data, bl = d && d.blocks; if(!bl || !bl.length || !fd) return null;
+  let i = -1; bl.forEach((b,j)=>{ if(b.start<=fd) i = j; }); if(i<0) i = 0;
+  const n = bl[i+1] || bl[i]; return {by:n.end, nextTerm:n.term}; }
+function ptByOf(cid, fd){ const w = ptWin(cid, fd); return w ? w.by : ptTermEnd(); }
+function ptByWhenOf(cid, fd){ const e = ptByOf(cid, fd); return e ? ptD(e, true) : "the end of term"; }
+function ptCarryNote(cid, fd, opts, mode){ /* the swap window, and a hint if next term's classes aren't in yet */
+  const w = ptWin(cid, fd), c = classById(cid); if(!w) return "";
+  const nextT = c && String(w.nextTerm)!==String(c.Term), hasNext = !nextT || opts.some(o=>{ const x = classById(o.cid); return x && String(x.Term)===String(w.nextTerm); });
+  return `<p class="small muted ptcarry">This swap can be used up to <b>${esc(ptD(w.by, true))}</b>${hasNext?"":` – next term's classes will show here once they're ready${mode==="swap"?". Tap <b>Bank swap for future use</b> to keep it until then":""}`}.</p>`; }
+
+/* ----- screens ----- */
+function ptLogo(){ const img = document.querySelector("header .logo"); return img ? `<img src="${img.src}" alt="" width="56" height="56" class="ptlogo">` : ""; }
+function ptTop(sub){ const f = PT.fam && ptFam();
+  return `<div class="pttop">${PT.fam?`<div class="ptbrand" aria-label="Red Robin"></div><div class="ptwho"><span>${esc(f?f.label:"")}</span><span class="ptacts">${typeof APP!=="undefined" && APP.data && APP.data.pay ? `<button type="button" class="ptout ptpaid" data-pt="paid">Have I paid?</button>` : ""}<button type="button" class="ptout pttd" data-pt="termdates">Term dates</button><button type="button" class="ptout" data-pt="logout">Log out</button></span></div>`:""}</div>${PT.fam?`<button type="button" class="pthow" data-pt="rules"><span class="pthi">i</span>How swaps work<span class="pthc">›</span></button>`:""}`; } /* logo only in the bar; How it works on its own strip (Chris, 26-Nov 10:07) */
+function ptEmailNorm(e){ return String(e||"").trim().toLowerCase(); }
+function ptEmailOk(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ptEmailNorm(e)); }
+function ptStEmails(ref){ /* the emails on a student's registration form row */
+  const st = S.byRef.get(String(ref)); if(!st) return [];
+  return [st.emailAddr, st.emailAddr2, st.emailOld].map(ptEmailNorm).filter(Boolean);
+}
+function ptByEmail(email){ /* everyone this term registered with this email -> one "family" to log in as */
+  const e = ptEmailNorm(email); if(!ptEmailOk(e)) return null;
+  const kids = PT.fams.flatMap(f=>f.kids.filter(k=> f.test ? f.email===e : ptStEmails(k.ref).includes(e)));
+  if(!kids.length) return null;
+  const uniq = [...new Map(kids.map(k=>[k.ref, k])).values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const adult = uniq.every(k=>k.adult), test = /@redrobin\.test$/.test(e);
+  const st0 = S.byRef.get(String(uniq[0].ref));
+  const label = uniq.length===1 && adult ? uniq[0].name : test ? (PT.fams.find(f=>f.test && f.email===e)||{}).label : `${ptSurname(uniq[0].name)} family`;
+  return {key:"email|"+e, email:e, adult, test, label: label || (st0 && st0.p1) || e, kids:uniq};
+}
+function ptLogin(){
+  return `<div class="ptlogin">${ptLogo()}<h3>Red Robin Art Academy</h3><p class="small muted">Class Swaps And Term Dates</p>
+    <label class="ptlbl" for="pt-q">Your email address</label>
+    <p class="small muted ptlhint" style="text-align:left;margin:-4px 0 8px;align-self:stretch">The one you gave on the Google registration form</p>
+    <div class="ptsearch"><input id="pt-q" class="ptsel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com" value="${esc(PT._q||"")}"></div>
+    ${PT._err?`<p class="ptnone">${PT._err}</p>`:""}
+    <button type="button" id="pt-go" class="btn primary ptbig" data-pt="login"${ptEmailOk(PT._q)?"":" disabled"}>Log in</button></div>`; /* How it works only after login (Chris, 30-Nov) */
+}
+function ptSearch(){ /* typing in the email box: just enable the button, so the box keeps focus */
+  const inp = $("#pt-q"); if(!inp) return; PT._q = inp.value;
+  const b = $("#pt-go"); if(b) b.disabled = !ptEmailOk(PT._q);
+  if(PT._err){ PT._err = ""; const m = document.querySelector(".ptlogin .ptnone"); if(m) m.remove(); }
+}
+document.addEventListener("input", ev=>{ if(ev.target && ev.target.id==="pt-q") ptSearch(); });
+document.addEventListener("keydown", ev=>{ if(ev.key!=="Enter" || !ev.target || ev.target.id!=="pt-q") return; ev.preventDefault();
+  if(PT && ptEmailOk(PT._q)) ptClick({dataset:{pt:"login"}}); });
+function ptChildren(){
+  const f = ptFam();
+  return ptTop("Class swaps") + `<div class="ptbody"><h3 class="pth">${f.adult?"Select student":"Select child"}</h3>
+    <div class="ptkids">${f.kids.map(k=>{ const owed = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed").length;
+      return `<button type="button" class="ptkid" data-pt="kid|${esc(k.ref)}"><img class="ptkrobin" src="../icons/logo-round.png" alt="" aria-hidden="true">
+        <span class="ptkn"><b>${esc(k.adult?k.name:ptFirst(k.name))}</b><span class="small muted">${(k.enr.length ? k.enr : (k.next||[])).map(x=>ptLblH(x.cid)).join(" · ")}</span>${ptStartsH(k)?`<span class="ptbadge ptkbadge ptkstart">${esc(ptStartsH(k))}</span>`:""}
+        ${owed?`<span class="ptbadge ptkbadge">${owed} banked swap${owed>1?"s":""} to book</span>`:""}</span>${ptUsedHtml(k.ref)}<span class="ptchev">›</span></button>`; }).join("")}</div></div>`;
+}
+function ptBankH(k){ /* "n banked swaps – book a class" on each child's own page (Chris, 26-Nov 09:50; moved from the first screen 10:20); stays with 0 */
+  const ws = PT.swaps.filter(w=>w.sid===k.ref && w.status==="owed"), n = ws.length;
+  const byIso = ws.map(w=>ptByOf(w.from, w.fd||w.wd)).filter(Boolean).sort()[0] || ptTermEnd(), by = byIso ? ptD(byIso) : "the end of term"; /* the soonest one */
+  /* a small yellow pill next to the name (Chris, 01-Dec 10:18: the big box was too dominant) */
+  /* in the child's card (Chris, 03-Dec-2026 09:22): "1 banked swap · tap to book" as a turquoise pill, or a quiet line when there are none */
+  return n ? `<button type="button" class="ptkbank" data-pt="bankgo|${esc(k.ref)}"><b>${n} banked swap${n>1?"s":""}</b><span class="ptkdot">·</span><span>tap to book</span></button><div class="ptkvalid">Valid until ${esc(by)}</div>`
+    : `<div class="ptknone">No banked swaps</div>`;
+}
+function ptStartsH(k){ /* a new starter (a place next term only, bridge v17): "Starts Sat 09-Jan" */
+  if(k.enr.length || !(k.next||[]).length) return ""; const d = (k.next||[]).map(x=>ptSessions(x.cid)[0]).filter(Boolean).sort()[0];
+  return d ? `Starts ${ptD(d)}` : "Starts next term"; }
+function ptPlaces(k){ return k.enr.concat(k.next||[]); } /* this term's places and next term's (bridge v15) */
+function ptEidOf(k, cid){ return (ptPlaces(k).find(x=>x.cid===cid)||{}).eid; }
+function ptCurBlock(bl){ const t = ptToday(); let i = bl.findIndex(b=>b.start<=t && t<=b.end); if(i<0){ const j = bl.findIndex(b=>b.start>t); i = j<0 ? bl.length : j-1; } return i; }
+/* CHILD'S PAGE (Chris, 01-Dec 09:48; reworked 03-Dec): current half term's classes listed, next half term's behind a button, so they can also swap ahead */
+function ptStudent(){
+  const f = ptFam(), k = ptKid(PT.sid); if(!k){ PT.sid = null; return ptChildren(); }
+  const rows = [], now = Date.now();
+  ptPlaces(k).forEach(({cid})=>{ const c = classById(cid); if(!c) return;
+    ptSessions(cid).filter(iso=>ptDt(cid, iso) + ptMins(c)*60e3 > now).forEach(iso=>{
+      const w = PT.swaps.find(w=>w.sid===k.ref && w.from===cid && w.fd===iso), when = ptWhenH(cid, iso);
+      rows.push({dt:ptDt(cid, iso), iso, own:true, html: w ? (w.status==="booked"
+        ? `<button type="button" class="ptrow out" data-pt="manage|${w.id}"><span class="ptd"><s>${when}</s></span><span class="ptst">Swapped to <span class="ptnw2">${esc(ptD(w.td))}</span></span></button>`
+        : `<button type="button" class="ptrow out" data-pt="manage|${w.id}"><span class="ptd"><s>${when}</s></span><span class="ptst warn">Not coming · swap to book</span></button>`)
+        : ptOpen(cid, iso) ? `<button type="button" class="ptrow" data-pt="swap|${esc(k.ref)}|${esc(cid)}|${iso}"><span class="ptd">${when}</span><span class="ptgo">Swap ›</span></button>`
+        : `<div class="ptrow dim"><span class="ptd">${when}</span><span class="ptst">Too late to swap</span></div>`});
+    });
+  });
+  PT.swaps.filter(w=>w.sid===k.ref && w.status==="booked" && w.to && classById(w.to) && ptDt(w.to, w.td) + ptMins(classById(w.to))*60e3 > now).forEach(w=>{
+    rows.push({dt:ptDt(w.to, w.td), iso:w.td, html:`<button type="button" class="ptrow in" data-pt="manage|${w.id}"><span class="ptd">${ptWhenH(w.to, w.td)}</span><span class="ptst good">${w.fd?`Swapped from <span class="ptnw2">${esc(ptD(w.fd))}</span>`:"Swapped"}</span></button>`});
+  });
+  rows.sort((a,b)=>a.dt-b.dt);
+  /* this half term and the next one only */
+  const bl = ptBlocks(), cur = ptCurBlock(bl), groups = [];
+  [cur, cur+1].forEach((i, n)=>{ const b = bl[i]; if(!b) return; const rs = rows.filter(r=>r.iso>=b.start && r.iso<=b.end); if(rs.length) groups.push({k:String(i), b, tag:n===0 && b.start<=ptToday() ? "This half term" : n===1 || cur<0 ? "Next half term" : "", rows:rs}); });
+  if(!bl.length) groups.push({k:"x", b:null, rows});
+  const dm = iso=>ptD(iso).replace(/^\S+ /,"");
+  /* CURRENT HALF TERM + BUTTON (Chris, 03-Dec-2026 05:03): this half term's classes listed straight away under "Current half term";
+     next half term's classes stay hidden until they tap "Choose classes from next half term" (PT.snext, reset when the child changes). */
+  const back = `<button type="button" class="ptlink ptback" data-pt="kids">‹ ${f.kids.length>1?"All children":"Back"}</button>`;
+  const curG = bl.length ? groups.find(x=>x.k===String(cur)) : groups[0], nextG = bl.length ? groups.find(x=>x.k===String(cur+1)) : null;
+  /* NEXT HALF TERM BEHIND A BUTTON AGAIN (Chris, 03-Dec-2026 09:01): at the start of a term both half terms would list 5-6 classes each.
+     The button toggles them open and closed. Opens by itself when there's nothing left this half term. */
+  const open = !!nextG && (!!PT.snext || !curG);
+  const body = `<div class="ptask">Choose a class to swap or bank from below</div>
+    ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : (ptStartsH(k) ? `<p class="ptnone ptkstartp">Welcome! ${k.adult?"Your":esc(ptFirst(k.name))+"'s"} classes start on <b>${esc(ptStartsH(k).replace(/^Starts /,""))}</b>.</p>` : '<p class="small muted ptnone">No more classes this half term.</p>')}
+    ${nextG ? `<button type="button" class="ptnextbtn${open ? " open" : ""}" data-pt="snext" aria-expanded="${open}"><span>Choose a class from next half term</span></button>
+      ${open ? `${nextG.b ? `<div class="ptcurn ptnextn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;
+  return ptTop("Class swaps") + `<div class="ptbody">
+    ${back}
+    <div class="ptkcard"><img class="ptkrobin" src="../icons/logo-round.png" alt="" aria-hidden="true"><div class="ptkmain"><h3 class="pth">${esc(k.adult?k.name:ptFirst(k.name))}</h3>${ptBankH(k)}${ptUsedHtml(k.ref)}</div></div>
+    ${groups.length ? body : '<p class="small muted">No more classes this term.</p>'}</div>`;
+}
+function viewPortal(){
+  if(!PT) ptInit();
+  const head = `<div class="pagehead"><div class="rowgap" style="align-items:center"><h2>Portal</h2><span class="pill warn">Prototype</span><span class="small muted">Test logins: test1@redrobin.test (Alfie, Bella) · test2@ (Cara) · test3@ (Eddie, Flora, George) · test4@ (Dan, adult)</span>
+      <a class="btn small primary" href="#parent" data-pt="parent" style="margin-left:auto">Open parent view ↗</a><button type="button" class="btn small" data-pt="reset">Reset demo</button></div></div>`;
+  if(!PT.fams.length) return head + `<p class="muted">No children in classes in ${esc(ptTerm())} yet.</p>`;
+  const screen = !PT.fam ? ptLogin() : !PT.sid ? ptChildren() : ptStudent();
+  const bar = S.parent ? `<div class="ptexit"><span>Parent view · preview</span><button type="button" data-pt="reset">Reset</button><a href="#portal" data-pt="exit">Exit</a></div>` : "";
+  return (S.parent ? "" : head) + `<div class="ptwrap"><div class="ptphone">${screen}</div></div>` + bar;
+}
+function ptTermDates(){ /* term dates from the TermDates tab (sent by the bridge, v8), laid out like Carla's term dates sheet */
+  const list = (typeof APP!=="undefined" && APP.data && APP.data.termDates) || [];
+  const add = (iso, n)=>{ const d = isoDate(iso); d.setDate(d.getDate()+n); return toIso(d); };
+  const weeks = (a, b)=>{ const n = Math.round(((isoDate(b) - isoDate(a)) / 864e5 + 1) / 7); return ` <span class="tdw">(${n} week${n===1?"":"s"})</span>`; };
+  const long = iso=>{ const d = isoDate(iso); const n = d.getDate(), th = (n%10===1&&n!==11)?"st":(n%10===2&&n!==12)?"nd":(n%10===3&&n!==13)?"rd":"th"; return `${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]} ${n}${th} ${["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()]}`; };
+  const name = t=>{ const m = String(t.term).match(/(Autumn|Spring|Summer)/i); return m ? `${m[1]} Term ${isoDate(t.start).getFullYear()}` : t.term; };
+  const row = (lbl, val)=>`<div class="tdrow"><span>${lbl}</span><b>${val}</b></div>`;
+  const body = list.length ? list.map(t=>{ const rows = [];
+      if(t.halfStart && t.halfEnd){
+        const end1 = add(t.halfStart, -1), start2 = add(t.halfEnd, 1);
+        rows.push(row("Half Term 1", `${long(t.start)} – ${long(end1)}${weeks(t.start, end1)}`));
+        (t.daysOff||[]).filter(d=>d<t.halfStart).forEach(d=>rows.push(row("Bank Holiday Closure", long(d))));
+        rows.push(row("Half Term Break", `${long(t.halfStart)} – ${long(t.halfEnd)}`));
+        rows.push(row("Half Term 2", `${long(start2)} – ${long(t.end)}${weeks(start2, t.end)}`));
+        (t.daysOff||[]).filter(d=>d>t.halfEnd).forEach(d=>rows.push(row("Bank Holiday Closure", long(d))));
+      } else { rows.push(row("Term", `${long(t.start)} – ${long(t.end)}`)); (t.daysOff||[]).forEach(d=>rows.push(row("Bank Holiday Closure", long(d)))); }
+      return `<div class="tdterm"><h3>${esc(name(t))}</h3>${rows.join("")}</div>`; }).join("")
+    : `<p class="muted">The term dates aren't available just now – please ask Carla.</p>`;
+  ptDialog(`<h2>Term dates</h2>${body}<div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
+}
+function ptPaid(){ /* "Have I paid?" (Chris, 27-Nov – from the adult testers): this term's fee for each of the family's places, from the bridge (v10) */
+  const d = (typeof APP!=="undefined" && APP.data) || {}, list = d.pay || [], f = ptFam();
+  const gbp = n=>"£"+(Math.round(n*100)%100 ? (+n).toFixed(2) : String(Math.round(n)));
+  const t = (d.termDates||[]).find(x=>x.term===d.term), long = iso=>{ const x = isoDate(iso); if(!x) return ""; const n = x.getDate(), th = (n%10===1&&n!==11)?"st":(n%10===2&&n!==12)?"nd":(n%10===3&&n!==13)?"rd":"th";
+    return `${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][x.getDay()]} ${n}${th} ${["January","February","March","April","May","June","July","August","September","October","November","December"][x.getMonth()]}`; };
+  const b2 = t && t.halfEnd ? (()=>{ const x = isoDate(t.halfEnd); x.setDate(x.getDate()+1); return toIso(x); })() : "";
+  const termName = (()=>{ const m = String(d.term||"").match(/(Autumn|Spring|Summer)/i); return m && t ? `${m[1]} Term ${isoDate(t.start).getFullYear()}` : String(d.term||"This term"); })();
+  const kid = ref=>f && f.kids.find(k=>k.ref===ref);
+  const season = (String(d.term||"").match(/(Autumn|Spring|Summer)/i)||[])[1] || "this"; /* "Fully paid for Autumn Term" (Chris, 21:03) */
+  const cards = list.map(x=>{ const k = kid(x.ref), nm = k ? (k.adult ? k.name : ptFirst(k.name)) : "";
+    const sk = x.skip>0 && x.toPay-x.skip>0.005 ? `<div class="pyd pysk">Or ${gbp(x.toPay-x.skip)} if you're taking your free skip this term.</div>` : ""; /* adults: one free skip a term (Chris, 27-Nov 21:00) */
+    const usedSkip = x.skip>0 && x.paid<x.fee-0.005 && x.paid>=x.fee-x.skip-0.005; /* adults who paid one class less have used their skip (Chris, 21:03) */
+    const line = x.status==="paid" ? `<div class="pyst good">✓ Fully paid for ${esc(season)} Term${usedSkip?` <span class="pysk2">(${esc(season)} term skip used)</span>`:""}</div><div class="pyd">${gbp(x.paid)} paid</div>`
+      : x.status==="half" ? `<div class="pyst good">✓ Half Term 1 paid</div><div class="pyd">${gbp(x.paid)} paid. Half Term 2${b2?` (from ${esc(long(b2))})`:""}: <b>${gbp(x.toPay)}</b> to pay.</div>${sk}`
+      : `<div class="pyst bad">${gbp(x.toPay)} still to pay</div><div class="pyd">${x.paid>0?`Paid ${gbp(x.paid)} of ${gbp(x.fee)}`:`Term fee ${gbp(x.fee)} – nothing paid yet`}</div>${sk}`;
+    return `<div class="pycard"><div class="pyh"><b>${esc(nm)}</b><span>${ptLblH(x.cid)}</span></div>${line}</div>`; }).join("");
+  const owe = list.filter(x=>x.status==="owing").reduce((n,x)=>n+x.toPay, 0), later = list.filter(x=>x.status==="half").reduce((n,x)=>n+x.toPay, 0);
+  const total = list.length>1 ? `<div class="pytot ${owe?"bad":"good"}"><div>${owe ? `Family total still to pay: <b>${gbp(owe)}</b>` : "✓ All paid up for now"}</div>${later?`<span>Plus ${gbp(later)} for Half Term 2</span>`:""}</div>` : "";
+  ptDialog(`<h2>Have I paid?</h2><p class="pyterm">${esc(termName)}</p>${cards || '<p class="muted">Nothing to show for this term.</p>'}${total}
+    <p class="small muted pynote">Paid in the last few days? It can take a little while to show here. Any questions, please contact Carla.</p>
+    <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
+}
+function ptRules(){
+  ptDialog(`<h2>How swaps work</h2><ul class="ptrl">
+    <li>Can't make a class? <b>Book or bank your swap any time before the start of the lesson.</b></li>
+    <li>Swaps can be made to any other class with space <b>this half term or next half term</b>.</li>
+    <!-- "Children can go to any other children's class…" dropped: the app only shows the right group anyway (Chris, 03-Dec 09:45) -->
+    <!-- class maximums (children: students + 3 up to 17; adults 16) are not shown to families, only the spaces left (Chris, 25-Nov 09:25; children 17 on 29-Nov) -->
+    <li>Not sure when you can come? Tap <b>Bank swap for future use</b>. Your swap lasts until the end of the next half term. Your <b>Valid until</b> date (the last day you can come to a class with it) is shown on the app.</li></ul>
+    <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
+}
+/* PICKER (Chris, 01-Dec-2026; half-term step removed 03-Dec): week beginning (next half term behind a button) › the classes that week.
+   PT._pk = {blk, wk}: where the family is in the steps (kept when they go Back from Check and confirm). */
+function ptMonday(iso){ const d = isoDate(iso); d.setDate(d.getDate() - (d.getDay()+6)%7); return toIso(d); }
+function ptBlocks(){ const d = typeof APP!=="undefined" && APP.data, bl = (d && d.blocks) || [], seen = {};
+  return bl.map(b=>{ const m = String(b.term).match(/(Autumn|Spring|Summer)/i), t = m ? m[1][0].toUpperCase()+m[1].slice(1).toLowerCase() : String(b.term), n = seen[b.term] = (seen[b.term]||0)+1;
+    return {...b, name:`${t} Half Term ${n}`}; }); }
+function ptPickReset(){ PT._pk = {blk:null, wk:null, next:false}; PT._more = false; }
+function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" / "change" (ref = swap id) */
+  const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref);
+  const own = mode==="swap" ? cid : w.from;
+  PT._missed = mode==="swap" ? ref : (w.fd || w.wd || ""); /* wd: banked with no missed date – counts from the day it was banked (bridge v16) */
+  const opts = ptOptions(kid, own, mode==="change" ? w.to+"|"+w.td : "");
+  const pk = PT._pk || (PT._pk = {blk:null, wk:null}), base = `${mode}|${esc(kid.ref)}|${esc(cid||"")}|${esc(ref)}`;
+  /* group the classes by half term, then by week (Monday) */
+  const bl = ptBlocks(), today = ptToday(), blkOf = iso=>{ const i = bl.findIndex(b=>b.start<=iso && iso<=b.end); return i<0 ? "x" : String(i); };
+  const groups = []; opts.forEach(o=>{ const k = blkOf(o.iso); let g = groups.find(x=>x.k===k); if(!g) groups.push(g = {k, b:bl[+k], opts:[]}); g.opts.push(o); });
+  /* NO HALF-TERM STEP (Chris, 03-Dec-2026 05:16): the first screen lists this half term's "Week beginning" buttons straight away;
+     next half term's weeks are behind "Swap to a class from next half term" (pk.next), like the child's page. Tap a week › its classes. */
+  if(pk.blk!==null && !groups.some(g=>g.k===pk.blk)) pk.blk = pk.wk = null;
+  const free = os=>os.filter(o=>o.spaces>0).length, pill = n=>n ? `<span class="ptsp">${n} class${n>1?"es":""}</span>` : `<span class="ptsp">Full</span>`;
+  const dm = iso=>ptD(iso).replace(/^\S+ /,"");
+  const sun = m=>{ const d = isoDate(m); d.setDate(d.getDate()+6); return toIso(d); };
+  const weeksOf = gr=>{ const ws = []; gr.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = ws.find(y=>y.m===m); if(!x) ws.push(x = {m, opts:[]}); x.opts.push(o); }); return ws; };
+  const part = (gr, y)=>{ if(!gr.b || (y.m>=gr.b.start && sun(y.m)<=gr.b.end)) return ""; /* the half term starts or ends mid-week: say which days (Chris, 01-Dec 09:44) */
+    const ds = [...new Set(y.opts.slice().sort((a,b)=>a.dt-b.dt).map(o=>PT_DAY[isoDate(o.iso).getDay()]))];
+    return `<span class="ptsub">${esc(ds.length>1 ? ds.slice(0,-1).join(", ")+" & "+ds[ds.length-1] : ds[0])} only</span>`; };
+  const weekBtns = gr=>weeksOf(gr).map(y=>{ const n = free(y.opts); return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${gr.k}|${y.m}|${base}"><span class="ptot">Week beginning ${esc(dm(y.m))}${part(gr, y)}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
+  const g = pk.blk!==null && pk.wk ? groups.find(x=>x.k===pk.blk) : null, x = g && weeksOf(g).find(y=>y.m===pk.wk);
+  let step, list, back = false; /* back: this screen has a ‹ Back button */
+  if(!x){ /* first screen: this half term's weeks, then next half term's behind a button */
+    step = 1; pk.blk = pk.wk = null;
+    /* the swap window is the missed class's half term and the one after (so swapping ahead, e.g. a January class, gives Spring 1 + Spring 2):
+       the first half term with classes is listed, the second is behind the button. Its name is shown when it isn't today's half term. */
+    const kn = y=>y.k==="x" ? 1e9 : +y.k, srt = groups.slice().sort((p, q)=>kn(p) - kn(q)), curG = srt[0], nextG = srt[1], rest = srt.slice(2);
+    const curI = ptCurBlock(bl), showNext = !!nextG && !!pk.next; /* behind a toggle button again (Chris, 03-Dec 09:01) */
+    list = (curG ? (curG.b && +curG.k!==curI ? `<div class="ptcurn ptcurn0">${esc(curG.b.name)}</div>` : "") + weekBtns(curG) : "")
+      + (nextG ? `<button type="button" class="ptnextbtn ptdnext${showNext ? " open" : ""}" data-pt="pknext|${base}" aria-expanded="${showNext}"><span>Choose a class from next half term</span></button>` : "")
+      + (showNext ? `${nextG.b?`<div class="ptcurn ptnextn">${esc(nextG.b.name)}</div>`:""}${weekBtns(nextG)}` : "")
+      + (showNext || !nextG ? rest.map(y=>weekBtns(y)).join("") : ""); /* dates outside the known half terms (shouldn't happen) go last */
+  } else { /* the classes that week, by day */
+    step = 3; let prev = "";
+    list = x.opts.map(o=>{ const day = ptD(o.iso), c = classById(o.cid), hd = day!==prev ? `<div class="ptday">${esc(day)}</div>` : ""; prev = day;
+      const lbl = `<span class="ptot">${esc(ptTime(c))}${ptLenH(o.cid)}</span>`;
+      return hd + (o.spaces>0
+        ? `<button type="button" class="ptopt" data-pt="pick|${mode}|${esc(kid.ref)}|${esc(own)}|${esc(ref)}|${esc(o.cid)}|${o.iso}">${lbl}<span class="ptsp">${o.spaces} space${o.spaces>1?"s":""}</span></button>`
+        : `<div class="ptopt full">${lbl}<span class="ptsp">Full</span></div>`); }).join("");
+    back = true;
+    var crumb = `<div class="ptcrumb"><button type="button" class="ptlink ptback" data-pt="pnav|||${base}">‹ Back</button></div>`;
+  }
+  const nm = ptFirst(kid.name);
+  const title = mode==="swap" ? `Swap ${nm}'s class on ${ptD(ref)}` : mode==="book" ? `Book ${nm}'s swap` : `Change ${nm}'s swap`;
+  const sub = mode==="swap" ? (isFinite(PT_LIMIT) ? `${ptUsed(kid.ref)} of ${PT_LIMIT} swaps used this term` : "") : `Instead of ${w.fd?ptWhen(w.from, w.fd):"a missed class"}`;
+  const ask = step===1 ? "Which week?" : "Which class?";
+  /* first screen (no Back): main instruction big at the top, swap window small under it, Bank swap at the bottom (Chris, 01-Dec 10:40) */
+  const first = !back;
+  /* no big "Swap X's class on …" title on the swap's first screen – they've just tapped that class (Chris, 03-Dec-2026 08:42) */
+  const noTitle = first && mode==="swap";
+  ptDialog(`${first ? `<button type="button" class="ptlink ptback ptdback" data-close>‹ Back</button>` : ""}${noTitle ? "" : `<h2>${esc(title)}</h2>`}${sub?`<p class="small muted" style="margin:2px 0 10px">${esc(sub)}</p>`:""}
+    ${mode==="swap" && first ? `<button type="button" class="btn ptlater ptbankb ptbanktop" data-pt="later|${esc(kid.ref)}|${esc(cid)}|${ref}"><img class="ptbk-robin" src="../icons/logo-round.png" alt="" aria-hidden="true"><span class="ptbk-t">Bank swap for future use</span></button>` : ""}
+    ${first ? `<div class="ptmain${noTitle ? " ptnotitle" : ""}">${mode==="swap" ? "Or choose a class to come to" : "Choose a class to come to"}</div>${ptCarryNote(own, PT._missed, opts, mode)}` : ""}
+    ${step>1 && typeof crumb!=="undefined" ? crumb : ""}
+    ${opts.length && !first ? `<div class="ptask">${ask}</div>` : ""}
+    <div class="ptopts ptst${step}">${list||'<p class="muted">No classes with space left.</p>'}</div>
+    <!-- Bank swap for future use moved to the top (Chris, 03-Dec-2026 09:01) -->
+    ${first ? "" : `<div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`}`); /* first screen: ‹ Back at the top instead of Close, like the child's page (Chris, 02-Dec 09:38) */
+}
+function ptDing(){ /* a soft two-note chime, made in the browser (no sound file); silently skipped if sound isn't allowed */
+  try{ const A = window.AudioContext || window.webkitAudioContext; if(!A) return; const ac = ptDing.ac || (ptDing.ac = new A()); if(ac.state==="suspended") ac.resume();
+    [[880,0],[1318.5,0.13]].forEach(([f,t])=>{ const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + t;
+      o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0+0.9);
+      o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+0.95); });
+  }catch(e){}
+}
+function ptCelebrate(fromH, toH, o){ /* from + to (Chris, 22:14); o = {title, fromLbl, toLbl, strike} for the cancel pop-ups (Chris, 25-Nov 12:29) */
+  o = o || {};
+  const dots = Array.from({length:14}, (_,i)=>`<i style="--a:${i*360/14}deg;--d:${i%3}"></i>`).join("");
+  ptDialog(`<div class="ptyay"><div class="ptburst">${dots}<div class="pttickc"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27 l8 8 l16 -18"/></svg></div></div>
+    <h2>${o.title||"Swap confirmed!"}</h2>
+    <div class="ptyayft"><div class="ptyrow"><span class="ptylbl">${o.fromLbl||"From"}</span><span class="ptyfrom">${o.strike?`<s>${fromH}</s>`:fromH}</span></div>
+      <div class="ptyarr" aria-hidden="true">↓</div>
+      <div class="ptyrow"><span class="ptylbl">${o.toLbl||"To"}</span><span class="ptyto">${toH}</span></div></div>
+    <button type="button" class="btn primary ptbig" data-close>Done</button></div>`);
+  ptDing();
+}
+function ptCancelPop(w){ /* cancel a swap: what was cancelled, and the class they're back to */
+  const kid = ptKid(w.sid), nm = kid ? ptFirst(kid.name) : "";
+  ptCelebrate(w.status==="booked" && w.td ? ptWhenH(w.to, w.td) : "Banked swap", ptWhenH(w.from, w.fd), {title:nm?`${esc(nm)}'s swap cancelled`:"Swap cancelled", fromLbl:"Cancelled", toLbl:"Back to", strike:true});
+}
+function ptToOwedPop(w){ /* cancel the swapped-to class: it goes back to an owed swap */
+  ptCelebrate(ptWhenH(w.to, w.td), "Banked swap – book another class later", {title:"Class cancelled", fromLbl:"Cancelled", toLbl:"Now", strike:true});
+}
+function ptDialog(html){ closeAllDialogs(); openDialog(`<div class="ptdlg">${html}</div>`); }
+function ptConfirm(text, btn, action, back){ ptDialog(`<h2>Check and confirm</h2><p>${text}</p><div class="ptfoot"><button type="button" class="btn" ${back?`data-pt="${esc(back)}"`:"data-close"}>Back</button><button type="button" class="btn primary" data-pt="${esc(action)}">${esc(btn)}</button></div>`); }
+function ptManage(w){
+  const k = ptKid(w.sid), nm = k ? ptFirst(k.name) : "", fromOpen = w.fd && ptOpen(w.from, w.fd), toOpen = w.status==="booked" && w.td && ptOpen(w.to, w.td), btns = [];
+  if(w.status==="owed"){
+    btns.push(`<button type="button" class="btn primary" data-pt="book|${w.id}">Book swap</button>`);
+    if(fromOpen) btns.push(`<button type="button" class="btn" data-pt="undo|${w.id}">Cancel – ${esc(nm)} will come on ${esc(ptD(w.fd))}</button>`);
+  } else {
+    if(toOpen) btns.push(`<button type="button" class="btn" data-pt="change|${w.id}">Change class</button>`);
+    if(fromOpen && toOpen) btns.push(`<button type="button" class="btn" data-pt="undo|${w.id}">Cancel swap – back to ${esc(ptD(w.fd))}</button>`);
+    else if(toOpen) btns.push(`<button type="button" class="btn" data-pt="toowed|${w.id}">Cancel this class (book another later)</button>`);
+  }
+  const toC = w.to && classById(w.to);
+  ptDialog(`<h2>${esc(nm)}'s swap</h2>
+    <div class="ptsum"><div><span class="small muted">Not coming</span><br><b>${w.fd?ptWhenH(w.from, w.fd):"A missed class"}</b></div>
+      <div><span class="small muted">Coming instead</span><br><b>${w.status==="booked"&&toC?ptWhenH(w.to, w.td):'<span style="color:var(--warn)">Not booked yet</span>'}</b></div></div>
+    ${w.status==="owed"?`<p class="small muted">Book the swap any time up to ${esc(ptByWhenOf(w.from, w.fd||w.wd))}.</p>`:""}
+    ${btns.length?`<div class="ptbtns">${btns.join("")}</div>`:'<p class="small muted">It is too late to change this swap.</p>'}
+    <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
+}
+function ptOuterHash(h){ /* on Carla's Apps Script link, also put #parent / #portal in the real address bar so it can be bookmarked */
+  try{ if(viaAppsScript() && window.google && google.script && google.script.history) google.script.history.push(null, null, h); }catch(e){}
+}
+function ptClick(el){
+  const p = el.dataset.pt.split("|"), k = p[0];
+  if(k==="reset"){ PT = null; closeAllDialogs(); render(); toast("Demo reset – back to what's in the sheet."); return; }
+  if(k==="rules"){ ptRules(); return; }
+  if(k==="termdates"){ ptTermDates(); return; }
+  if(k==="paid"){ ptPaid(); return; } /* Chris, 27-Nov */ /* Chris, 26-Nov 11:27 */
+  if(k==="parent"||k==="exit"){ ptOuterHash(k==="parent" ? "parent" : "portal"); return; } /* the link's own href changes the hash */
+  if(k==="login"){ const inp = $("#pt-q"); if(inp) PT._q = inp.value; const f = ptByEmail(PT._q);
+    if(!f){ PT._err = `We can't find <b>${esc(ptEmailNorm(PT._q))}</b>. Please use the email address you gave on the Google registration form, or contact Carla.`; render(); const i = $("#pt-q"); if(i) i.focus(); return; }
+    PT.fams = PT.fams.filter(x=>x.key!==f.key).concat([f]); PT.fam = f.key; PT._err = "";
+    PT.sid = null; render(); window.scrollTo(0,0); return; } /* then "Select child" – one card for most, several for families */
+  if(k==="logout"){ PT.fam = null; PT.sid = null; PT._q = ""; PT._err = ""; closeAllDialogs(); render(); return; }
+  if(k==="kids"){ PT.sblk = null; PT.sid = null; render(); return; }
+  if(k==="sblk"){ PT.sblk = p[1]||null; render(); window.scrollTo(0,0); return; } /* child's page: pick a half term / back */
+  if(k==="snext"){ PT.snext = !PT.snext; render(); return; } /* show next half term's classes – the button goes (no Hide, Chris 03-Dec 05:13) */
+  if(k==="kid"){ PT.sblk = null; PT.snext = false; PT.sid = p[1]; render(); window.scrollTo(0,0); return; }
+  if(k==="all"){ PT.all[p[1]] = !PT.all[p[1]]; render(); return; }
+  if(k==="swap"){ const kid = ptKid(p[1]); ptPickReset();
+    if(ptUsed(kid.ref)>=PT_LIMIT){ ptDialog(`<h2>No swaps left</h2><p>${esc(ptFirst(kid.name))} has used both swaps this term. Please contact Carla if you need to miss this class.</p><div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
+    ptPicker(kid, "swap", p[2], p[3]); return; }
+  if(k==="pnav"){ const [ , blk, wk, mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), blk: blk===""?null:blk, wk: wk||null}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* keeps pk.next */
+  if(k==="pknext"){ const [ , mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), next:!(PT._pk||{}).next}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* show next half term's weeks */ /* move between the picker's steps */
+  if(k==="pback"){ const [ , mode, sid, cid, ref] = p; ptPicker(ptKid(sid), mode, cid, ref); return; } /* Back from Check and confirm: same step as before */
+  if(k==="more"){ PT._more = true; ptPicker(ptKid(p[2]), p[1], p[3], p[4]); return; }
+  if(k==="manage"){ ptManage(PT.swaps.find(w=>w.id===p[1])); return; }
+  if(k==="bankgo"){ const ws = PT.swaps.filter(w=>w.sid===p[1] && w.status==="owed").sort((a,b)=>String(a.fd).localeCompare(String(b.fd)));
+    if(!ws.length) return; PT.sid = p[1]; render(); ptPickReset(); ptPicker(ptKid(p[1]), "book", ws[0].from, ws[0].id); return; } /* oldest banked swap first */
+  if(k==="book"||k==="change"){ const w = PT.swaps.find(x=>x.id===p[1]); ptPickReset(); ptPicker(ptKid(w.sid), k, w.from, w.id); return; }
+  if(k==="later"){ const kid = ptKid(p[1]); ptConfirm(`<b>${esc(ptFirst(kid.name))}</b> won't come on <b>${ptWhenH(p[2], p[3])}</b>. The swap will be banked – book a class for it any time up to ${esc(ptByWhenOf(p[2], p[3]))}.${isFinite(PT_LIMIT)?`<br><span class="small muted">This uses ${ptUsed(kid.ref)+1} of ${PT_LIMIT} swaps this term.</span>`:""}`, "Confirm", `dolater|${kid.ref}|${p[2]}|${p[3]}`, `pback|swap|${kid.ref}|${p[2]}|${p[3]}`); return; }
+  if(k==="pick"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid), w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref);
+    const from = mode==="swap" ? ptWhen(own, ref) : (w.fd ? ptWhen(w.from, w.fd) : "the missed class");
+    ptConfirm(`<b>${esc(ptFirst(kid.name))}</b> will come to <b>${ptWhenH(cid, iso)}</b> instead of <b>${esc(from)}</b>.${mode==="swap" && isFinite(PT_LIMIT)?`<br><span class="small muted">This uses ${ptUsed(kid.ref)+1} of ${PT_LIMIT} swaps this term.</span>`:""}`,
+      "Confirm swap", `do|${mode}|${sid}|${own}|${ref}|${cid}|${iso}`, `pback|${mode}|${sid}|${mode==="swap"?own:""}|${ref}`); return; }
+  if(k==="do"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid);
+    if(ptCount(cid, iso) >= ptMax(classById(cid)) || !ptOpen(cid, iso)){ toast("Sorry – that class is no longer available."); ptPicker(kid, mode, own, ref); return; }
+    if(mode==="swap") PT.swaps.push({id:"D"+PT.seq++, sid, eid:ptEidOf(kid, own), from:own, fd:ref, to:cid, td:iso, status:"booked"});
+    else Object.assign(PT.swaps.find(x=>x.id===ref), {to:cid, td:iso, status:"booked"});
+    const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref), fromH = mode==="swap" ? ptWhenH(own, ref) : (w && w.fd ? ptWhenH(w.from, w.fd) : "The missed class");
+    closeAllDialogs(); render(); ptCelebrate(fromH, ptWhenH(cid, iso)); return; } /* Chris, 24-Nov 22:12: a fun "Swap confirmed" pop-up + ding, then back to the child's classes */
+  if(k==="dolater"){ const kid = ptKid(p[1]); PT.swaps.push({id:"D"+PT.seq++, sid:kid.ref, eid:ptEidOf(kid, p[2]), from:p[2], fd:p[3], to:"", td:"", status:"owed"});
+    closeAllDialogs(); render(); toast(`Swap banked for ${ptFirst(kid.name)}.`); return; }
+  if(k==="undo"){ const w = PT.swaps.find(x=>x.id===p[1]), kid = ptKid(w.sid); ptConfirm(`Cancel this swap? <b>${esc(ptFirst(kid.name))}</b> will come to <b>${ptWhenH(w.from, w.fd)}</b> as usual.`, "Cancel swap", `doundo|${w.id}`, `manage|${w.id}`); return; }
+  if(k==="doundo"){ const w = PT.swaps.find(x=>x.id===p[1]); PT.swaps = PT.swaps.filter(x=>x.id!==p[1]); closeAllDialogs(); render(); if(w) ptCancelPop(w); return; }
+  if(k==="toowed"){ const w = PT.swaps.find(x=>x.id===p[1]); ptConfirm(`Cancel the class on <b>${ptWhenH(w.to, w.td)}</b>? It goes back to a banked swap you can book any time up to ${esc(ptByWhenOf(w.from, w.fd||w.wd))}.`, "Cancel class", `dotoowed|${w.id}`, `manage|${w.id}`); return; }
+  if(k==="dotoowed"){ const w = PT.swaps.find(x=>x.id===p[1]), was = Object.assign({}, w); Object.assign(w, {to:"", td:"", status:"owed"}); closeAllDialogs(); render(); ptToOwedPop(was); return; }
+}
+
+</script>
+<script>
+/* ---------- My Red Robin – the parents' app (started as Red Robin Swaps) (24-Nov-2026) ----------
+   The screens come from the Rocker's Portal tab (portal.js, unchanged). This file supplies what the Rocker would:
+   the family's data (from the bridge script that runs as Carla), the login by email (remembered on the phone),
+   "remember me" on this phone, and the add-to-home-screen help. Swaps are a DEMO for now: nothing is saved. */
+
+/* ----- small helpers the portal screens use (same as in the Rocker) ----- */
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n = parseFloat(String(v ?? "").replace(/[£,\s]/g,"")); return isFinite(n) ? n : 0; };
+function isoDate(v){ const s = String(v||"").trim(); let m;
+  if((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return new Date(+m[1], +m[2]-1, +m[3]);
+  if((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return new Date(+m[3], +m[2]-1, +m[1]);
+  return null; }
+function toIso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+const isAdultClass = c => /^adult/i.test(String((c||{}).Group||""));
+const isWorkshop = c => /^workshop/i.test(String((c||{}).Type||""));
+function shortDay(d){ const s = String(d||"").trim(); return /^(mon|tue|wed|thu|fri|sat|sun)[a-z]*day$/i.test(s) ? s.slice(0,3) : s; }
+function classLabel(c){ if(!c) return ""; return [shortDay(c.Day), c.Time].filter(x=>String(x||"").trim()).join(" "); }
+function classById(id){ return S.classes.find(c=>c.ClassID===id); }
+function capOf(cid){ const c = classById(cid), n = num(c && c.Capacity) || num(c && c.Max); return n>0 ? n : 0; } /* bridge v12 sends each class's Max (students + 3 up to 17; adults 16) */
+function termDates(){ return APP.data && APP.data.termEnd ? {End: APP.data.termEnd} : null; }
+function isPhone(){ return window.matchMedia("(max-width:600px)").matches; }
+function openDialog(html){ const m = $("#modal"), layer = document.createElement("div"); layer.className = "overlay";
+  layer.innerHTML = `<div class="dialog" role="dialog" aria-modal="true">${html}</div>`;
+  layer.addEventListener("click", e=>{ if(e.target===layer) closeDialog(); }); m.appendChild(layer);
+  const f = layer.querySelector("button.primary, button"); f && f.focus({preventScroll:true}); }
+function closeDialog(){ const l = $("#modal").lastElementChild; if(l) l.remove(); if(APP.pend && !$("#modal").children.length){ const d = APP.pend; APP.pend = null; freshData(d, true); } }
+function closeAllDialogs(){ $("#modal").innerHTML = ""; }
+function toast(t){ document.querySelectorAll(".toast").forEach(x=>x.remove());
+  const d = document.createElement("div"); d.className = "banner info toast"; d.setAttribute("role","status");
+  d.style.cssText = "position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2)";
+  d.textContent = t; document.body.appendChild(d); setTimeout(()=>d.remove(), 3200); }
+function render(){ $("#main").innerHTML = viewPortal() + (APP.stale && APP.state==="in" ? `<div class="rrupd" role="status">Checking for the latest spaces…</div>` : ""); }
+
+let S = { classes:[], settings:{}, term:"", parent:true, byRef:new Map(), enrol:[] };
+const APP = { data:null, state:"start", msg:"", installEvt:null };
+/* TEST VERSION (08-Dec-2026): the copy at /test/ keeps its sign-ins under its own names, so trying it can't sign anyone
+   out of the normal app on the same phone or mix up what each remembers. */
+const PFX = CONFIG.test ? "rrtest-" : "rrswaps-";
+const STORE = PFX+"code";
+const store = { get(){ try{ return localStorage.getItem(STORE)||""; }catch(e){ return ""; } },
+  set(v){ try{ v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); }catch(e){} } };
+
+/* ONE-TIME MEANS ONE-TIME (Chris, 03-Dec-2026 11:12): once an email has been confirmed with a code on this phone, its link code
+   is kept here – even after Log out – so typing that email again signs straight back in with no new code. */
+const TRUST = PFX+"trusted";
+const trusted = { get(email){ try{ return (JSON.parse(localStorage.getItem(TRUST)||"{}")||{})[email]||""; }catch(e){ return ""; } },
+  set(email, code){ try{ const o = JSON.parse(localStorage.getItem(TRUST)||"{}")||{}; o[email] = code; localStorage.setItem(TRUST, JSON.stringify(o)); }catch(e){} },
+  drop(email){ try{ const o = JSON.parse(localStorage.getItem(TRUST)||"{}")||{}; delete o[email]; localStorage.setItem(TRUST, JSON.stringify(o)); }catch(e){} } };
+/* ----- talking to the bridge ----- */
+async function api1(params){
+  const u = new URL(CONFIG.api); Object.entries(params).forEach(([k,v])=>u.searchParams.set(k, v));
+  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 45000); /* was 25 s (30-Nov): a slow first load could time out */
+  try{ const r = await fetch(u, {signal:ctl.signal, redirect:"follow"}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+async function api(params){ /* reading a family is safe to try twice; a change is never sent twice */
+  try{ return await api1(params); }
+  catch(e){ if(params.action!=="family") throw e; await new Promise(r=>setTimeout(r, 1500)); return await api1(params); }
+}
+/* FASTER LOGIN (Chris, 30-Nov): the family's last answer is kept on their phone, shown straight away next time, and
+   replaced as soon as the fresh one arrives. Swaps are always checked again by the bridge when saved, so old numbers can't
+   overbook a class. Cleared on Log out. */
+const SNAP = PFX+"snap";
+const snap = { get(code){ try{ const o = JSON.parse(localStorage.getItem(SNAP)||"null"); return o && o.code===code && Date.now()-o.at < 14*864e5 ? o.d : null; }catch(e){ return null; } },
+  set(d){ try{ localStorage.setItem(SNAP, JSON.stringify({code:d.code, at:Date.now(), d})); }catch(e){} },
+  clear(){ try{ localStorage.removeItem(SNAP); }catch(e){} } };
+function useData(d){
+  d.family.kids.forEach(k=>{ if(!k.terms) k.terms = [d.term]; }); /* bridge v1 doesn't send the student's terms: this term only */
+  APP.data = d; S.classes = d.classes; S.settings = {CurrentTerm:d.term}; S.term = d.term;
+  PT = null; ptInit(); APP.state = "in";
+  if(APP.viewAs){ APP.ask = false; return; } /* Carla viewing as a family: nothing about them is remembered on this phone */
+  if(!APP.asked){ APP.ask = wantInstall(); APP.asked = true; } /* once per visit */
+  store.set(d.code); if(!APP.stale) snap.set(d);
+  /* NO PERSONAL LINKS (Chris, 30-Nov 12:36): families log in with their email once and the phone remembers them.
+     The code is only a remembered login: it goes in the address only on iPhones/iPads, where "Add to Home Screen" needs it,
+     and a code in the address is only accepted inside the home-screen app – a copied or forwarded link just shows the login. */
+  const u = new URL(location.href), want = phoneKind()==="ios" ? d.code : null;
+  if((u.searchParams.get("c")||null)!==want){ want ? u.searchParams.set("c", want) : u.searchParams.delete("c"); history.replaceState(null, "", u); }
+  personalManifest(d.code);
+}
+/* Home-screen icon opens logged in (Chris, 28-Nov: a tester on the home screen had to type her email again).
+   The manifest had no start_url, so a phone could save the address from BEFORE login (no ?c=). On iPhones the home-screen
+   app can't see Safari's saved login, so it needs the code in its address. After login we point the page at a manifest made
+   on the spot whose start_url carries their code (all addresses absolute; same id, so it's the same app). iPhone/iPad only –
+   on Android the installed app shares Chrome's saved login, and Chrome's install button is left exactly as it was. */
+const MANIFEST0 = (document.querySelector('link[rel="manifest"]')||{}).href || "";
+function personalManifest(code){
+  const link = document.querySelector('link[rel="manifest"]'); if(!link || phoneKind()!=="ios") return;
+  if(!code){ if(MANIFEST0) link.href = MANIFEST0; return; }
+  const base = new URL("./", location.href).href, start = new URL(base); start.searchParams.set("c", code);
+  const m = { name:"My Red Robin", short_name:"My Red Robin", description:"Red Robin Art Academy for families: swap your classes.",
+    id: base, scope: base, start_url: start.href, display:"standalone", orientation:"portrait", background_color:"#ffffff", theme_color:"#c0353b",
+    icons:[{src:base+"icons/icon-192.png", sizes:"192x192", type:"image/png"}, {src:base+"icons/icon-512.png", sizes:"512x512", type:"image/png"},
+           {src:base+"icons/maskable-512.png", sizes:"512x512", type:"image/png", purpose:"maskable"}] };
+  link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(m));
+}
+async function loadByCode(code, email){ /* email: signing back in with a code remembered for that email (TRUST) */
+  const old = APP.state!=="in" && snap.get(code);
+  if(APP.state==="in" && APP.data) APP.stale = true; /* coming back to the app: refresh quietly behind the screen */
+  else if(old){ try{ APP.stale = true; useData(old); render(); }catch(e){ console.error(e); APP.stale = false; APP.data = null; } }
+  if(!APP.stale){ APP.state = "loading"; render(); }
+  let d; const gen = APP.gen||0;
+  try{ d = await api({action:"family", code}); }
+  catch(e){ if(APP.stale){ APP.stale = false; render(); toast("Couldn't get the latest spaces – please check your internet."); return; }
+    APP.state = "out"; APP.msg = "Couldn't connect. Please check your internet and try again."; APP.retry = code; render(); return; }
+  if((APP.gen||0)!==gen) return; /* a swap was saved meanwhile – that answer is newer */
+  const wasStale = APP.stale; APP.stale = false;
+  if(d.ok){ try{ freshData(d, wasStale); return; }
+    catch(e){ console.error(e); forget(); APP.state = "out"; APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; render(); return; } }
+  if(APP.viewAs){ adminBack(d.error==="admin" ? "" : "That family couldn't be opened just now. Please try again."); if(d.error==="admin") adminSignedOut(); return; }
+  if(email){ trusted.drop(email); forget(); APP.state = "out"; APP.msg = ""; render(); loginByEmail(email); return; } /* the remembered code no longer works: ask for an emailed code as normal */
+  forget(); APP.state = "out"; APP.msg = d.error==="badcode" ? "That link isn't working any more. Please type your email instead." : "Something went wrong. Please type your email to log in.";
+  render();
+}
+/* fresh data in: keep the child they were looking at; if a pop-up is open, wait until it closes */
+function freshData(d, keep){
+  if(keep && $("#modal").children.length){ APP.pend = d; render(); return; }
+  const at = keep && PT ? {fam:PT.fam, sid:PT.sid} : null;
+  useData(d);
+  if(at && PT){ if(PT.fams.some(f=>f.key===at.fam)) PT.fam = at.fam; if(at.sid) PT.sid = at.sid; }
+  render();
+}
+async function loginByEmail(email){
+  const b = $("#pt-go"); if(b){ b.disabled = true; b.textContent = "Logging in…"; }
+  const known = trusted.get(ptEmailNorm(email)); if(known){ APP.msg = ""; loadByCode(known, ptEmailNorm(email)); return; } /* confirmed on this phone before: no code needed */
+  let d;
+  try{ d = await api({action:"family", email:ptEmailNorm(email)}); }catch(e){ d = null; }
+  if(!d) APP.msg = "Couldn't connect. Please check your internet and try again.";
+  else if(d.ok){ try{ PT && (PT._err = ""); useData(d); render(); window.scrollTo(0,0); return; }
+    catch(e){ console.error(e); forget(); APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; } }
+  else if(d.error==="code"){ APP.state = "otp"; APP.otpTo = d.to || ptEmailNorm(email); APP.otpMsg = ""; APP.otpAdmin = !!d.admin; render(); const o = $("#rr-otp"); if(o) o.focus(); return; } /* v18: a code was emailed */
+  else {
+    APP.msg = d.error==="busy" ? "Too many tries just now. Please wait a few minutes and try again."
+      : d.error==="codelimit" ? "Too many codes asked for. Please wait an hour and try again, or contact Carla."
+      : d.error==="server" ? "Sorry – something went wrong on our side. Please try again in a minute."
+      : `We can't find <b>${esc(ptEmailNorm(email))}</b>. Please use the email address you gave on the Google registration form, or contact Carla.`; }
+  APP.state = "out"; render(); const i = $("#pt-q"); if(i) i.focus();
+  if(d && !d.ok && (d.error==="notfound" || !d.error)) formNeeded(email); /* 03-Dec 10:58: not found = usually no Google registration form yet */
+}
+function formNeeded(email){ /* pop-up when the email isn't on a registration form (Chris, 03-Dec-2026 10:58) */
+  ptDialog(`<h2>Registration form needed</h2>
+    <p>Please fill out the <b>Google registration form</b> (link provided in welcome email) to access this app.</p>
+    <p>Then sign in here with the same email address you put on the form. Carla may need a day or so to add you.</p>
+    <p class="small muted">Already filled it in? Check you're using the email address you gave on the form (<b>${esc(ptEmailNorm(email))}</b> isn't on it), or contact Carla.</p>
+    <div class="ptfoot"><button type="button" class="btn primary" data-close>OK</button></div>`);
+}
+/* ----- ONE-TIME EMAIL CODE (bridge v18, 03-Dec-2026): after the email, type the 6-digit code that was emailed -----
+   Only the first time on each phone: after that the saved link code signs them in, as before. */
+function otpScreen(){
+  return `<div class="ptlogin rrotp">${ptLogo()}<h3>Check your email</h3>
+    <p class="small muted rrotpto">We've sent a 6-digit code to <b>${esc(APP.otpTo||"")}</b>. It can take a minute to arrive – if it's not there, check your spam folder.</p>
+    <label class="ptlbl" for="rr-otp">Your code</label>
+    <div class="ptsearch"><input id="rr-otp" class="ptsel rrotpin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" value=""></div>
+    ${APP.otpMsg?`<p class="ptnone">${APP.otpMsg}</p>`:""}
+    ${APP.otpAdmin?`<label class="rrkeep"><input type="checkbox" id="rr-keep"${APP.keep?" checked":""}> Keep me signed in on this device for 30 days</label>`:""}
+    <button type="button" id="rr-otpgo" class="btn primary ptbig" data-rr="otpgo" disabled>Sign in</button>
+    <div class="rrotplinks"><button type="button" class="ptlink" data-rr="otpresend">Send a new code</button><button type="button" class="ptlink" data-rr="otpback">Use a different email</button></div>
+    <p class="rrver">Version ${esc(CONFIG.version)}</p></div>`;
+}
+const otpDigits = v=>String(v||"").replace(/\D/g,"");
+async function verifyOtp(){
+  const i = $("#rr-otp"), otp = otpDigits(i && i.value); if(otp.length!==6 || APP.otpBusy) return;
+  APP.otpBusy = true; const b = $("#rr-otpgo"); if(b){ b.disabled = true; b.textContent = "Signing in…"; }
+  const k = $("#rr-keep"); APP.keep = !!(k && k.checked);
+  let d; try{ d = await api1({action:"verify", email:APP.otpTo, otp, remember:APP.keep?"1":""}); }catch(e){ d = null; }
+  APP.otpBusy = false;
+  if(d && d.ok && d.adm){ APP.otpTo = ""; APP.otpAdmin = false; adminIn(d); return; } /* Carla: view as any parent */
+  if(d && d.ok){ try{ PT && (PT._err = ""); if(d.code) trusted.set(APP.otpTo, d.code); APP.otpTo = ""; useData(d); render(); window.scrollTo(0,0); return; }
+    catch(e){ console.error(e); forget(); APP.state = "out"; APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; render(); return; } }
+  APP.otpMsg = !d ? "Couldn't connect. Please check your internet and try again."
+    : d.error==="wrongcode" ? "That code isn't right. Please check it and try again."
+    : d.error==="expired" ? "That code has run out. Tap <b>Send a new code</b>."
+    : d.error==="busy" ? "Too many tries just now. Please wait a few minutes and try again."
+    : "Something went wrong. Please try again.";
+  render(); const o = $("#rr-otp"); if(o) o.focus();
+}
+async function resendOtp(){
+  APP.otpMsg = "Sending…"; render();
+  let d; try{ d = await api1({action:"family", email:APP.otpTo}); }catch(e){ d = null; }
+  APP.otpMsg = !d ? "Couldn't connect. Please check your internet and try again."
+    : d.error==="code" ? ((APP.otpAdmin = !!d.admin), d.again ? "We sent a code less than a minute ago – please check your email (and spam)." : "A new code is on its way.")
+    : d.error==="codelimit" ? "Too many codes asked for. Please wait an hour and try again, or contact Carla."
+    : "Something went wrong. Please try again.";
+  render(); const o = $("#rr-otp"); if(o) o.focus();
+}
+document.addEventListener("input", ev=>{ if(!ev.target || ev.target.id!=="rr-otp") return; const b = $("#rr-otpgo"); if(b) b.disabled = otpDigits(ev.target.value).length!==6;
+  if(otpDigits(ev.target.value).length===6 && ev.inputType!=="deleteContentBackward") verifyOtp(); }); /* pasted or autofilled: sign in straight away */
+document.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target && ev.target.id==="rr-otp"){ ev.preventDefault(); verifyOtp(); } });
+function forget(){ store.set(""); snap.clear(); APP.stale = false; APP.pend = null; APP.data = null; PT = null; const u = new URL(location.href); u.searchParams.delete("c"); history.replaceState(null, "", u); personalManifest(""); }
+
+/* ----- CARLA VIEWING AS A PARENT (bridge v22, Chris 08-Dec-2026) -----
+   Carla signs in with her own email and the emailed code like anyone else. The bridge then gives this phone an admin key
+   (12 hours, or 30 days with "Keep me signed in" – only then is it kept after the app is closed) and the list of parents.
+   She types part of a parent's name, a child's name or an email, picks one, and sees the app exactly as that family does,
+   with a strip at the top saying so. Her swaps are real; the bridge logs them as "Carla as …". Nothing about the family is
+   remembered on her phone, and the parents list is only held while the app is open. */
+const ADMK = PFX+"admin";
+const adminKey = { get(){ try{ return localStorage.getItem(ADMK) || sessionStorage.getItem(ADMK) || ""; }catch(e){ return ""; } },
+  set(v, keep){ try{ localStorage.removeItem(ADMK); sessionStorage.removeItem(ADMK); if(v) (keep ? localStorage : sessionStorage).setItem(ADMK, v); }catch(e){} } };
+function adminIn(d){ /* the emailed code was right and this is Carla */
+  APP.adm = d.adm; adminKey.set(d.adm, d.remember); APP.parents = d.parents || []; APP.admMsg = ""; APP.admQ = "";
+  forget(); APP.viewAs = ""; APP.state = "admin"; render(); window.scrollTo(0,0); const i = $("#rr-as"); if(i) i.focus();
+}
+async function adminResume(){
+  APP.adm = adminKey.get(); APP.state = "loading"; render();
+  let d; try{ d = await api({action:"parents", adm:APP.adm}); }catch(e){ d = null; }
+  if(d && d.ok){ APP.parents = d.parents || []; APP.state = "admin"; APP.admMsg = ""; render(); return; }
+  if(!d){ APP.state = "admin"; APP.parents = APP.parents || []; APP.admMsg = "Couldn't connect. Please check your internet and reload."; render(); return; }
+  adminSignedOut();
+}
+function adminSignedOut(){ /* the admin key has run out or was refused: back to the normal login */
+  adminKey.set(""); APP.adm = ""; APP.parents = null; APP.viewAs = ""; forget(); APP.state = "out";
+  APP.msg = "Please sign in again with your email."; render();
+}
+async function adminLogout(){
+  const t = APP.adm; closeAllDialogs(); adminKey.set(""); APP.adm = ""; APP.parents = null; APP.viewAs = ""; forget(); APP.state = "out"; APP.msg = ""; render();
+  try{ await api1({action:"adminout", adm:t}); }catch(e){}
+}
+function adminBack(msg){ /* from a family back to the search box */
+  APP.viewAs = ""; APP.data = null; PT = null; APP.stale = false; APP.pend = null; APP.state = "admin"; APP.admMsg = msg || "";
+  render(); window.scrollTo(0,0); const i = $("#rr-as"); if(i){ i.focus(); i.select(); }
+}
+async function openAs(email){
+  if(APP.admBusy) return; APP.admBusy = true;
+  const pick = (APP.parents||[]).find(x=>x.email===email);
+  APP.state = "loading"; render();
+  let d; try{ d = await api({action:"family", as:email, adm:APP.adm}); }catch(e){ d = null; }
+  APP.admBusy = false;
+  if(d && d.ok){ try{ APP.viewAs = email; PT && (PT._err = ""); useData(d); render(); window.scrollTo(0,0); return; }
+    catch(e){ console.error(e); APP.viewAs = ""; adminBack("Sorry – something went wrong showing that family."); return; } }
+  if(d && d.error==="admin"){ adminSignedOut(); return; }
+  adminBack(!d ? "Couldn't connect. Please check your internet and try again."
+    : d.error==="notfound" ? `${esc(pick ? pick.label : email)} has no class place this term or next, so they can't sign in.`
+    : "Something went wrong. Please try again.");
+}
+function adminMatches(q){
+  const words = ptEmailNorm(q).split(/\s+/).filter(Boolean); if(!words.length) return [];
+  return (APP.parents||[]).filter(x=>{ const hay = [x.label, x.parent, x.email].concat(x.kids||[]).join(" ").toLowerCase(); return words.every(w=>hay.includes(w)); });
+}
+function adminList(){
+  const q = APP.admQ||"", hits = adminMatches(q), max = 12;
+  if(!q.trim()) return `<p class="small muted rradmhint">${(APP.parents||[]).length} parents can sign in. Start typing to find one.</p>`;
+  if(!hits.length) return `<p class="ptnone">Nobody matches “${esc(q)}”.</p>`;
+  return `<div class="rradmlist" role="listbox">${hits.slice(0, max).map(x=>`<button type="button" class="rradmopt" role="option" data-rr="as|${esc(x.email)}">
+      <span class="rradmname">${esc(x.parent || x.label)}${x.parent ? ` <span class="muted">· ${esc(x.label)}</span>` : ""}</span>
+      <span class="rradmsub">${esc((x.kids||[]).join(", "))}</span><span class="rradmsub">${esc(x.email)}</span></button>`).join("")}</div>`
+    + (hits.length > max ? `<p class="small muted rradmhint">${hits.length - max} more – keep typing to narrow it down.</p>` : "");
+}
+function adminScreen(){
+  return `<div class="ptlogin rradm">${ptLogo()}<h3>View as a parent</h3>
+    <p class="small muted" style="text-align:left;align-self:stretch;margin:0 0 10px">You'll see the app exactly as they do, and anything you do is saved for them (and logged as you).</p>
+    <label class="ptlbl" for="rr-as">Parent, child or email</label>
+    <div class="ptsearch"><input id="rr-as" class="ptsel" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Start typing…" value="${esc(APP.admQ||"")}"></div>
+    ${APP.admMsg?`<p class="ptnone">${APP.admMsg}</p>`:""}
+    <div id="rr-aslist" style="align-self:stretch">${adminList()}</div>
+    <div class="rrotplinks"><span></span><button type="button" class="ptlink" data-rr="adminout">Sign out</button></div>
+    <p class="rrver">Version ${esc(CONFIG.version)}</p></div>`;
+}
+document.addEventListener("input", ev=>{ if(!ev.target || ev.target.id!=="rr-as") return;
+  APP.admQ = ev.target.value; if(APP.admMsg){ APP.admMsg = ""; const m = document.querySelector(".rradm .ptnone"); if(m) m.remove(); }
+  const l = $("#rr-aslist"); if(l) l.innerHTML = adminList(); });
+document.addEventListener("keydown", ev=>{ if(ev.key!=="Enter" || !ev.target || ev.target.id!=="rr-as") return; ev.preventDefault();
+  const hits = adminMatches(APP.admQ||""); if(hits.length===1) openAs(hits[0].email); });
+
+/* ----- the portal screens, fed from the bridge instead of the Rocker ----- */
+function ptInit(){
+  const d = APP.data || {family:{kids:[]}, swaps:[]};
+  /* swaps last one term (Chris, 26-Nov 09:42): last term's banked (owed) swaps are cleared, so don't show them */
+  d.swaps = (d.swaps||[]).filter(w=>!(w.status==="owed" && w.cur===false));
+  PT = { fam:"me", sid:null, all:{}, seq:1, _more:false, _q:"", _err:"", swaps: d.swaps.map(w=>({...w})),
+    fams: [{key:"me", label:d.family.label, adult:d.family.adult, test:d.family.test, kids:d.family.kids}] };
+  APP.orig = d.swaps.map(w=>({...w}));
+}
+function ptSessions(cid){ return ((APP.data && APP.data.sessions[cid]) || []).slice(); }
+function ptTermEnd(){ return (APP.data && APP.data.termEnd) || ""; }
+function ptCount(cid, iso){ /* places on that date: the sheet's count (all families' swaps included), with this family's changes made here */
+  const base = ((APP.data && APP.data.counts[cid]) || {})[iso] || 0;
+  const part = list => list.reduce((n, w)=> n + (w.status==="booked" && w.to===cid && w.td===iso ? 1 : 0) - (w.from===cid && w.fd===iso ? 1 : 0), 0);
+  return base - part(APP.orig || []) + part(PT.swaps);
+}
+function standalone(){ return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
+function phoneKind(){ const ua = navigator.userAgent || "";
+  if(/iPhone|iPad|iPod/i.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1)) return "ios";
+  if(/Android/i.test(ua)) return "android"; return "computer"; }
+function browserKind(){ /* which browser on the phone, so the home-screen steps match what they see (Chris, 25-Nov 09:46) */
+  const ua = navigator.userAgent || "";
+  if(/FBAN|FBAV|Instagram|Line\/|GSA\/|; wv\)|LinkedInApp|Snapchat/i.test(ua)) return "inapp";   /* a link opened inside another app */
+  if(/CriOS/i.test(ua)) return "chrome";
+  if(/FxiOS|Firefox/i.test(ua)) return "firefox";
+  if(/EdgiOS|EdgA|Edg\//i.test(ua)) return "edge";
+  if(/SamsungBrowser/i.test(ua)) return "samsung";
+  return phoneKind()==="ios" ? "safari" : "chrome";
+}
+/* Straight after login, a screen of its own asking them to put the app on their home screen (Chris, 25-Nov 10:34).
+   Simple rule (Chris, 25-Nov 19:52): opened from the home-screen icon → never; opened any other way on a phone → every visit,
+   nothing remembered. "Not now" goes through to their children for this visit. Never on a computer (no home screen). */
+function wantInstall(){ return !CONFIG.test && !standalone() && phoneKind()!=="computer"; } /* never on the test copy */
+function installScreen(){
+  return ptTop("Class swaps") + `<div class="ptbody rrask">
+    <img src="../icons/icon-192.png" alt="" width="96" height="96">
+    <h2>Put My Red Robin on your home screen</h2>
+    <p>Next time, just tap the robin – no need to find this link or log in again.</p>
+    <button type="button" class="btn primary ptbig" data-rr="install">Show me how</button>
+    <button type="button" class="ptlink rrnot" data-rr="noinstall">Not now</button></div>`;
+}
+function installHelp(){
+  const k = phoneKind();
+  const SHARE = `<svg class="rrico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+  const LINES = `<svg class="rrico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>`;
+  const DOTS = `<svg class="rrico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>`;
+  const PLUS = `<svg class="rrico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`;
+  const step = (n, html) => `<li><span class="rrn">${n}</span><span>${html}</span></li>`;
+  let body;
+  const br = browserKind(), here = k==="ios" ? "Safari" : "Chrome";
+  const ol = (...xs) => `<ol class="rrsteps">${xs.map((x,i)=>step(i+1, x)).join("")}</ol>`;
+  if(br==="inapp" && k!=="computer") body = `<p>This page has opened inside another app. To add it to your home screen, first open it in <b>${here}</b>:</p>`
+    + ol(`Tap the menu (${LINES}, ${DOTS} or ⋯) in a top or bottom corner.`, `Choose <b>Open in ${here}</b> (or Open in browser).`, `Then tap <b>Show me how</b> again.`);
+  else if(k==="ios" && br==="chrome") body = ol(`Tap the <b>Share</b> button ${SHARE} at the top, next to the web address. (Or tap ⋯ at the bottom, then <b>Share</b>.)`,
+      `Scroll down and tap <b>Add to Home Screen</b> ${PLUS}. (Can't see it? Tap <b>View More</b> first.)`, `Tap <b>Add</b>. Done!`);
+  else if(k==="ios" && br!=="safari") body = ol(`Tap the <b>menu button</b> (${LINES} or ⋯) at the bottom of the screen, next to the web address.`, `Tap <b>Share</b> ${SHARE}.`,
+      `Tap <b>Add to Home Screen</b> ${PLUS}, then <b>Add</b>.`) + `<p class="small muted">If you can't find it, open this page in <b>Safari</b> instead – it's easiest there.</p>`;
+  else if(k==="ios") body = ol(`Tap the <b>menu button</b> ${LINES} at the bottom of the screen, next to the web address.`, `Tap <b>Share</b> ${SHARE}.`,
+      `Scroll down and tap <b>Add to Home Screen</b> ${PLUS}. (Can't see it? Tap <b>View More</b> first.)`, `Tap <b>Add</b>. Done!`)
+    + `<p class="small muted">If you can already see the Share button ${SHARE} at the bottom of the screen, just tap that and skip step 1.</p>`;
+  else if(k==="android" && APP.installEvt) body = `<p>Tap the button and then <b>Install</b>.</p><button type="button" class="btn primary ptbig" data-rr="doinstall">Add to home screen</button>`;
+  else if(k==="android" && br==="samsung") body = ol(`Tap the <b>menu button</b> ${LINES} at the bottom of the screen.`, `Tap <b>Add page to</b>, then <b>Home screen</b>.`, `Tap <b>Add</b>. Done!`);
+  else if(k==="android" && br==="firefox") body = ol(`Tap the <b>menu button</b> ${DOTS} in the corner of the screen, next to the web address.`, `Tap <b>Add to Home screen</b> (or <b>Install</b>).`, `Tap <b>Add</b>. Done!`);
+  else if(k==="android" && br==="edge") body = ol(`Tap the <b>menu button</b> ⋯ at the bottom of the screen.`, `Tap <b>Add to phone</b> (or <b>Add to Home screen</b>).`, `Tap <b>Add</b> or <b>Install</b>. Done!`);
+  else if(k==="android") body = ol(`Tap the <b>menu button</b> ${DOTS} at the top of the screen, next to the web address.`, `Tap <b>Add to Home screen</b> (or <b>Install app</b>).`, `Tap <b>Add</b> or <b>Install</b>. Done!`);
+  else body = APP.installEvt
+    ? `<p>Click the button and then <b>Install</b>. You'll get a My Red Robin icon on your computer.</p><button type="button" class="btn primary ptbig" data-rr="doinstall">Install on this computer</button>`
+    : `<p>In Chrome or Edge, click the install icon at the right of the address bar. In Safari: <b>File › Add to Dock</b>. Or simply bookmark this page.</p><p class="small muted">The easiest way is on your phone: open the link from the email there.</p>`;
+  ptDialog(`<div class="rrhelp"><img src="../icons/icon-192.png" alt="" width="64" height="64"><h2>Add to your home screen</h2>${body}
+    <button type="button" class="btn ptbig" data-rr="helpdone">Close</button></div>`);
+}
+
+/* login screen: the Rocker's, plus the app's own messages, a loading state and the version */
+const _ptLogin = ptLogin;
+ptLogin = function(){
+  if(PT) PT._err = APP.msg; else PT = {_q:"", _err:APP.msg};
+  let html = _ptLogin();
+  if(APP.retry) html = html.replace('<button type="button" id="pt-go"', `<button type="button" class="btn ptbig" data-rr="retry" style="margin-bottom:8px">Try again</button><button type="button" id="pt-go"`);
+  return html.replace(/<\/div>\s*$/, `<p class="rrver">Version ${esc(CONFIG.version)}</p></div>`);
+};
+function viewPortal(){
+  if(APP.state==="loading" || APP.state==="start") return `<div class="ptwrap"><div class="ptphone"><div class="ptlogin rrload">${ptLogo()}<h3>Red Robin Art Academy</h3><p class="small muted">Loading your classes…</p><div class="rrspin" aria-hidden="true"></div></div></div></div>`;
+  let screen = !APP.data ? (APP.state==="otp" ? otpScreen() : APP.state==="admin" ? adminScreen() : ptLogin()) : APP.ask ? installScreen() : !PT.sid ? ptChildren() : ptStudent();
+  if(APP.data){
+    const top = (CONFIG.demo ? `<div class="rrdemo">Preview – swaps made here are not saved yet</div>` : "")
+      + (APP.viewAs ? `<div class="rradmbar" role="status"><span>Carla – viewing as <b>${esc(APP.data.family.label)}</b></span><span class="rradmacts"><button type="button" class="ptlink" data-rr="admswitch">Switch</button><button type="button" class="ptlink" data-rr="adminout">Sign out</button></span></div>` : "");
+    screen = screen.replace('<div class="ptbody">', '<div class="ptbody">' + top);
+  }
+  return (CONFIG.test ? `<div class="rrtestbar">TEST VERSION – swaps made here are real</div>` : "") + `<div class="ptwrap"><div class="ptphone">${screen}</div></div>`;
+}
+function ptLogo(){ return `<img src="../icons/logo-thin.png" alt="" width="72" height="72" class="ptlogo">`; }
+
+const _ptClick = ptClick;
+ptClick = function(el){
+  const k = el.dataset.pt.split("|")[0];
+  if(k==="login"){ const i = $("#pt-q"); const v = i ? i.value : ""; if(PT) PT._q = v; APP.msg = ""; if(ptEmailOk(v)) loginByEmail(v); return; }
+  if(k==="logout" && APP.viewAs){ closeAllDialogs(); adminBack(""); return; } /* Carla: back to her search */
+  if(k==="logout"){ closeAllDialogs(); forget(); APP.state = "out"; APP.msg = ""; APP.retry = null; render(); return; }
+  if(k==="reset"||k==="parent"||k==="exit") return;
+  if(SAVES[k] && saving()) return saveChange(el, k, el.dataset.pt.split("|"));
+  return _ptClick(el);
+};
+/* ----- saving swaps for real (25-Nov-2026, Chris: "make the link live") -----
+   Every confirmed change goes to the bridge first; it checks everything again (space, dates, the family's own child)
+   and writes the Swaps tab. Only when it says OK does the family see "Swap confirmed!". Test families stay a demo. */
+const SAVES = {do:1, dolater:1, doundo:1, dotoowed:1};
+function saving(){ return !CONFIG.demo && APP.data; }
+async function saveChange(el, k, p){
+  let req, done;
+  if(k==="do"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid);
+    if(mode==="swap"){ req = {op:"swap", eid:ptEidOf(kid, own), from:own, fd:ref, to:cid, td:iso}; }
+    else req = {op:"book", id:ref, to:cid, td:iso};
+    const w = mode==="swap" ? null : PT.swaps.find(x=>x.id===ref), fromH = mode==="swap" ? ptWhenH(own, ref) : (w && w.fd ? ptWhenH(w.from, w.fd) : "The missed class"), toH = ptWhenH(cid, iso);
+    done = ()=>ptCelebrate(fromH, toH); }
+  if(k==="dolater"){ const kid = ptKid(p[1]); req = {op:"later", eid:ptEidOf(kid, p[2]), from:p[2], fd:p[3]}; done = ()=>toast(`Swap banked for ${ptFirst(kid.name)}.`); }
+  if(k==="doundo"){ const w = Object.assign({}, PT.swaps.find(x=>x.id===p[1])); req = {op:"cancel", id:p[1]}; done = ()=>ptCancelPop(w); }
+  if(k==="dotoowed"){ const w = Object.assign({}, PT.swaps.find(x=>x.id===p[1])); req = {op:"toowed", id:p[1]}; done = ()=>ptToOwedPop(w); }
+  const btns = [...document.querySelectorAll("#modal button")], label = el.textContent;
+  btns.forEach(b=>b.disabled = true); el.textContent = "Saving…";
+  const undoBusy = ()=>{ btns.forEach(b=>b.disabled = false); el.textContent = label; };
+  try{
+    const r = await api(Object.assign({action:"change", code:APP.data.code}, APP.viewAs ? {adm:APP.adm} : {}, req));
+    if(r.ok){ closeAllDialogs(); refreshFrom(r.data); done(); return; }
+    if(r.error==="admin"){ closeAllDialogs(); adminSignedOut(); toast("Your sign-in has run out – nothing was saved. Please sign in again."); return; }
+    if(r.error==="badcode"){ closeAllDialogs(); forget(); APP.state = "out"; APP.msg = "Please log in again."; render(); return; }
+    closeAllDialogs(); toast(r.error==="unknown" ? "Saving isn't switched on yet – nothing was saved. Please try again later." : (r.message || "Sorry – that couldn't be saved. Please try again."));
+    refreshQuietly();
+  }catch(e){ undoBusy(); toast("Couldn't connect – nothing was saved. Please check your internet and try again."); }
+}
+function refreshFrom(d){ if(!d || !d.ok) return; APP.gen = (APP.gen||0)+1; APP.stale = false; APP.pend = null; const sid = PT && PT.sid, all = PT && PT.all, sblk = PT && PT.sblk; useData(d); if(PT){ PT.sid = sid; PT.all = all || {}; PT.sblk = sblk; } $("#main").innerHTML = viewPortal(); }
+async function refreshQuietly(){ try{ const d = await api({action:"family", code:APP.data.code}); refreshFrom(d); }catch(e){} }
+function rrClick(el){
+  const k = el.dataset.rr;
+  if(k==="install") installHelp();
+  if(k==="noinstall"){ closeAllDialogs(); APP.ask = false; render(); window.scrollTo(0,0); }   /* this visit only – asks again next time */
+  if(k==="helpdone"){ closeAllDialogs(); if(APP.ask){ APP.ask = false; render(); window.scrollTo(0,0); } }
+  if(k==="doinstall" && APP.installEvt){ APP.installEvt.prompt(); APP.installEvt.userChoice.finally(()=>{ APP.installEvt = null; APP.ask = false; closeAllDialogs(); render(); }); }
+  if(k==="otpgo") verifyOtp();
+  if(k==="otpresend") resendOtp();
+  if(k==="otpback"){ APP.state = "out"; APP.otpTo = ""; APP.otpMsg = ""; APP.msg = ""; render(); const i = $("#pt-q"); if(i) i.focus(); }
+  if(k==="admswitch"){ closeAllDialogs(); adminBack(""); }
+  if(k==="adminout") adminLogout();
+  if(k.startsWith("as|")) openAs(k.slice(3));
+  if(k==="retry"){ const c = APP.retry; APP.retry = null; APP.msg = ""; loadByCode(c); }
+}
+
+document.addEventListener("click", ev=>{
+  const r = ev.target.closest("[data-rr]"); if(r){ ev.preventDefault(); rrClick(r); return; }
+  const p = ev.target.closest("[data-pt]"); if(p){ ev.preventDefault(); ptClick(p); return; }
+  if(ev.target.closest("[data-close]")){ ev.preventDefault(); closeDialog(); }
+});
+document.addEventListener("keydown", ev=>{ if(ev.key==="Escape") closeDialog(); });
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); APP.installEvt = e; });
+window.addEventListener("appinstalled", ()=>{ APP.installEvt = null; APP.ask = false; closeAllDialogs(); render(); });
+/* coming back to the app after a while: fetch fresh numbers (only when nothing is open) */
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(APP.data && hiddenAt && Date.now()-hiddenAt > 20*60e3 && !$("#modal").children.length) loadByCode(APP.data.code); });
+if(!CONFIG.test && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+(function start(){
+  const u = new URL(location.href), homeApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+  if(adminKey.get()){ adminResume(); return; } /* Carla, still signed in on this device */
+  const code = (store.get() || (homeApp ? u.searchParams.get("c") : "") || "").trim(); /* a link with ?c= only works in the home-screen app */
+  if(!homeApp && u.searchParams.has("c") && !store.get()){ u.searchParams.delete("c"); history.replaceState(null, "", u); }
+  if(code) loadByCode(code); else { APP.state = "out"; render(); }
+})();
+
+/* Class picker: tag each date heading and its classes with the weekday, and show just the time on each class (26-Nov) */
+(function(){
+  if(typeof ptDialog!=="function") return;
+  const orig = ptDialog;
+  ptDialog = function(html){ orig(html); try{ document.querySelectorAll(".ptopts").forEach(box=>{ let dow = "";
+    for(const el of box.children){ if(el.classList.contains("ptday")) dow = el.textContent.trim().slice(0,3); if(dow) el.dataset.dow = dow;
+      /* the date is in the heading, so each class shows just its time (Chris, 26-Nov) */
+      const t = el.querySelector(".ptot"), n = t && t.firstChild; if(n && n.nodeType===3) n.textContent = n.textContent.replace(/^.*·\s*/, ""); } }); }catch(e){} };
+})();
+
+</script>
+</body>
+</html>
