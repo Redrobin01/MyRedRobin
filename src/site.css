@@ -411,3 +411,19 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .rrotp .rrotpin{font-size:1.5rem;letter-spacing:.25em;text-align:center;font-weight:700}
 .rrotp .rrotplinks{display:flex;justify-content:space-between;gap:12px;align-self:stretch;margin-top:14px}
 .rrotp .rrotplinks .ptlink{font-size:.9rem}
+/* Carla viewing as a parent (bridge v22, 08-Dec-2026) */
+.rradmbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--info-soft,#e4eefb);color:var(--ink);border:1px solid var(--line);font-size:.85rem;padding:8px 12px;border-radius:12px;margin-bottom:12px}
+.rradmbar b{font-weight:700}
+.rradmacts{display:flex;gap:14px;flex:none}
+.rradmacts .ptlink{font-size:.85rem}
+.rradm .rradmhint{text-align:left;margin:8px 0 0}
+.rradmlist{display:flex;flex-direction:column;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.rradmopt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;background:none;border:0;border-top:1px solid var(--line);padding:10px 12px;cursor:pointer;color:var(--ink)}
+.rradmopt:first-child{border-top:0}
+.rradmopt:hover,.rradmopt:focus-visible{background:var(--accent-soft)}
+.rradmname{font-weight:700;font-size:.95rem}
+.rradmsub{font-size:.8rem;color:var(--muted);word-break:break-all}
+.rrkeep{display:flex;align-items:center;gap:8px;align-self:stretch;text-align:left;font-size:.9rem;margin:2px 0 12px}
+.rrkeep input{width:20px;height:20px;flex:none}
+/* the test copy at /test/ */
+.rrtestbar{position:sticky;top:0;z-index:40;background:#7a1fa2;color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-align:center;padding:5px 10px calc(5px)}

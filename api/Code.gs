@@ -65,6 +65,13 @@
 //      Deploy, then copy the "Web app URL" (ends in /exec) and send it to Chris.
 //   After a code change: Deploy > Manage deployments > pencil > Version: New version > Deploy (same URL).
 //
+// v22 (08-Dec-2026): CARLA CAN VIEW AS ANY PARENT, AND NO MORE TEST FAMILIES (Chris, 10:42-10:46).
+//   An admin email (Settings tab, row "AdminEmails", several separated by ";"; carla@redrobinart.co.uk if the row is missing)
+//   signs in with the emailed code like anyone else, then gets an ADMIN SESSION: a random key kept in this script's
+//   properties (12 hours, or 30 days if "Keep me signed in" was ticked). With it the app can list the parents
+//   (action=parents), open any family (action=family&as=email) and make real swaps as them. Everything Carla does that
+//   way is logged in AppLog as Source "App (Carla)" and Family "Carla as …", and her Swaps rows say "(Carla as family)".
+//   The made-up test families (test1@ … test4@redrobin.test) and the Chris/Carla test inboxes are gone.
 // v21 (04-Dec-2026): ACTIVITY LOG (Chris, 16:54). Every sign-in step and every swap action (including ones that fail) adds a
 //   row to the AppLog tab, shown in the Rocker's Swaps › Log: code requested, unknown email, wrong / expired code, signed
 //   in, swapped, banked, booked a banked swap, changed a booking, cancelled. Just opening the app is NOT logged. Test
@@ -74,28 +81,81 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v21 (04-Dec-2026)';
-const TEST_DOMAIN   = '@redrobin.test';
+const VERSION = 'bridge v22 (08-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
 const OTP_ON        = true;
 const OTP_MINS      = 15;
-// Real inboxes that sign in as made-up families, so Chris and Carla can try the code emails (never saved, like test1@ …)
-const TEST_EMAILS   = { 'chrisbterry@gmail.com': 'test1', 'carla.redrobinart@gmail.com': 'test2', 'carla@redrobinart.co.uk': 'test2', 'carlaterry232@gmail.com': 'test2' };
-function isTestEmail_(e) { e = String(e || ''); return e.slice(-TEST_DOMAIN.length) === TEST_DOMAIN || !!TEST_EMAILS[e]; }                                // test1@ … test4@ - made-up families for trying things out
+// ---------------- admin: Carla viewing as a parent (v22) ----------------
+
+const ADMIN_DEFAULT = 'carla@redrobinart.co.uk';
+const ADMIN_HOURS = 12, ADMIN_REMEMBER_DAYS = 30;
+function admins_() {   // Settings › AdminEmails (";" between several); the default if the row is missing or blank
+  let v = '';
+  try { (static_().Settings || []).forEach(function (r) { if (String(r.Setting || '').trim() === 'AdminEmails') v = String(r.Value || ''); }); } catch (e) {}
+  const list = String(v || ADMIN_DEFAULT).split(/[;,\s]+/).map(normEmail_).filter(function (e) { return e.indexOf('@') > 0; });
+  return list.length ? list : [ADMIN_DEFAULT];
+}
+function isAdmin_(email) { return admins_().indexOf(normEmail_(email)) >= 0; }
+function adminStart_(email, remember) {   // a new admin session after the emailed code was right
+  const token = newCode_() + newCode_(), days = remember ? ADMIN_REMEMBER_DAYS : ADMIN_HOURS / 24;
+  PropertiesService.getScriptProperties().setProperty('adm_' + token, JSON.stringify({ email: email, exp: Date.now() + days * 864e5 }));
+  adminTidy_();
+  return token;
+}
+function admin_(token) {   // the admin's email if the session key is good (still an admin, not run out), else ''
+  token = String(token || '').trim(); if (!/^[a-z0-9]{32}$/.test(token)) return '';
+  let s = null; try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty('adm_' + token) || 'null'); } catch (e) {}
+  if (!s || !s.email || !(s.exp > Date.now()) || !isAdmin_(s.email)) return '';
+  return s.email;
+}
+function adminTidy_() {   // forget sessions that have run out
+  try { const props = PropertiesService.getScriptProperties(), all = props.getProperties(), now = Date.now();
+    Object.keys(all).forEach(function (k) { if (k.indexOf('adm_') !== 0) return; let s = null; try { s = JSON.parse(all[k]); } catch (e) {} if (!s || !(s.exp > now)) props.deleteProperty(k); });
+  } catch (e) {}
+}
+function adminOut_(p) {
+  const token = String(p.adm || '').trim(), who = admin_(token);
+  if (/^[a-z0-9]{32}$/.test(token)) try { PropertiesService.getScriptProperties().deleteProperty('adm_' + token); } catch (e) {}
+  if (who) log_(who, '', '', 'Signed out', 'Carla signed out of view-as', 'OK', 'App (Carla)');
+  return { ok: true };
+}
+function adminCut_() { return { ok: false, error: 'admin', message: 'Please sign in again.' }; }
+// Everyone who can sign in now (a place this term or next), one row per email, for Carla's search box
+function parents_(p) {
+  const who = admin_(p.adm); if (!who) return adminCut_();
+  const d = data_(), by = {};
+  d.students.forEach(function (s) {
+    if (!(d.enrolByRef[s.ref] || d.nextByRef[s.ref])) return;
+    s.emails.forEach(function (e) { if (e.indexOf('@') < 0) return; (by[e] = by[e] || {}); by[e][s.name] = s.adult; });
+  });
+  const names = {};   // the parent's own name, from the household card in the Rocker (Contacts: Name/Email and Name2/Email2)
+  try { const sh = db_().getSheetByName('Contacts');
+    if (sh) objects_(sh.getDataRange().getDisplayValues()).forEach(function (c) {
+      if (String(c.Archived || '').trim()) return;
+      [[c.Email, c.Name], [c.Email2, c.Name2]].forEach(function (x) { const e = normEmail_(x[0]); if (e && String(x[1] || '').trim() && !names[e]) names[e] = String(x[1]).trim(); });
+    });
+  } catch (e) {}
+  const list = Object.keys(by).map(function (e) {
+    const kids = Object.keys(by[e]).sort(), adult = kids.every(function (k) { return by[e][k]; });
+    return { email: e, parent: names[e] || '', kids: kids, label: kids.length === 1 && adult ? kids[0] : surname_(kids[0]) + ' family' };
+  }).sort(function (a, b) { return a.label.localeCompare(b.label) || a.email.localeCompare(b.email); });
+  return { ok: true, version: VERSION, admin: who, parents: list };
+}
 
 // ---------------- activity log (v21) ----------------
 
 const LOG_TAB  = 'AppLog';
 const LOG_HEAD = ['When', 'Source', 'Test', 'Email', 'Family', 'Child', 'Event', 'Details', 'Result'];
 // One row in AppLog. Never throws: a problem with the log must not stop a family signing in or swapping.
-function log_(email, family, child, event, details, result) {
+// v22: source is "App" (a family) or "App (Carla)" (Carla viewing as a family); the Test column is no longer filled in.
+function log_(email, family, child, event, details, result, source) {
   try {
     const ss = db_(); let sh = ss.getSheetByName(LOG_TAB);
     if (!sh) { sh = ss.insertSheet(LOG_TAB); sh.getRange(1, 1, 1, LOG_HEAD.length).setValues([LOG_HEAD]); sh.setFrozenRows(1); sh.getRange('A2:A').setNumberFormat('@'); }   // When kept as text
     email = normEmail_(email);
-    sh.appendRow([Utilities.formatDate(new Date(), 'Europe/London', 'dd-MMM-yyyy HH:mm:ss'), 'App', isTestEmail_(email) ? 'TEST' : '',
+    sh.appendRow([Utilities.formatDate(new Date(), 'Europe/London', 'dd-MMM-yyyy HH:mm:ss'), source || 'App', '',
       email, family || '', child || '', event, details || '', result || 'OK']);
   } catch (e) { try { Logger.log('log_ failed: ' + e); } catch (e2) {} }
 }
@@ -117,6 +177,8 @@ function doGet(e) {
     else if (p.action === 'family') out = family_(p);
     else if (p.action === 'verify') out = verify_(p);
     else if (p.action === 'change') out = change_(p);
+    else if (p.action === 'parents') out = parents_(p);        // v22: Carla's search list
+    else if (p.action === 'adminout') out = adminOut_(p);      // v22: Carla signs out
     else out = { ok: false, error: 'unknown' };
   } catch (err) {
     out = { ok: false, error: 'server', message: String(err && err.message || err) };
@@ -135,24 +197,33 @@ function setup() {
 // ---------------- the family answer ----------------
 
 function family_(p, verified) {
-  const code = String(p.code || '').trim(), email = normEmail_(p.email);
-  if (!code && !email) return { ok: false, error: 'missing' };
+  const code = String(p.code || '').trim(), email = normEmail_(p.email), as = normEmail_(p.as);
+  // v22: Carla opening a family from her search box (needs a good admin session)
+  let admin = '';
+  if (as) { admin = admin_(p.adm); if (!admin) return adminCut_(); }
+  if (!code && !email && !as) return { ok: false, error: 'missing' };
+  // v22: an admin email always gets an emailed code (even if it's also a family's email); the right code starts an admin session (verify_)
+  if (email && !code && !verified && isAdmin_(email)) { if (!slowDown_()) return { ok: false, error: 'busy' }; return sendOtp_(email, null, true); }
   if (email && !slowDown_()) return { ok: false, error: 'busy' };
-  let who = email;
+  let who = as || email;
   if (code) {
     const row = links_().filter(function (r) { return r.code === code; })[0];
     if (!row) return { ok: false, error: 'badcode' };
     who = row.email;
   }
   let d = data_();
-  const isTest = isTestEmail_(who);
-  let fam = isTest ? testFamily_(d, who) : realFamily_(d, who);
-  if (!fam && !isTest && email) { d = data_(true); fam = realFamily_(d, who); }   // v7: a new registration since the 5-minute store was made
-  if (!fam) { if (email) { failed_(); log_(email, '', '', 'Unknown email', 'Not on a registration form or household card', 'Not found'); } return { ok: false, error: code ? 'badcode' : 'notfound' }; }
-  // v18: an email sign-in needs the code emailed to that address first (made-up @redrobin.test families have no inbox, so they skip it)
-  if (OTP_ON && email && !code && !verified && who.slice(-TEST_DOMAIN.length) !== TEST_DOMAIN) return sendOtp_(email, fam);
-  if (email && !code) log_(email, fam.label, kidNames_(fam), 'Signed in', verified ? 'Code accepted' : 'Made-up test family (no code needed)', 'OK');   // v21
-  const myCode = code || codeFor_(who);
+  let fam = realFamily_(d, who);
+  if (!fam && (email || as)) { d = data_(true); fam = realFamily_(d, who); }   // v7: a new registration since the 5-minute store was made
+  if (!fam) {
+    if (as) return { ok: false, error: 'notfound' };
+    if (email) { failed_(); log_(email, '', '', 'Unknown email', 'Not on a registration form or household card', 'Not found'); }
+    return { ok: false, error: code ? 'badcode' : 'notfound' };
+  }
+  // v18: an email sign-in needs the code emailed to that address first
+  if (OTP_ON && email && !code && !verified) return sendOtp_(email, fam);
+  if (email && !code) log_(email, fam.label, kidNames_(fam), 'Signed in', 'Code accepted', 'OK');   // v21
+  if (as) log_(who, 'Carla as ' + fam.label, kidNames_(fam), 'Viewed as family', 'Opened by ' + admin, 'OK', 'App (Carla)');   // v22
+  const myCode = code || codeFor_(who, as ? 'Made when Carla viewed as this family' : '');
   const used = {}; fam.kids.forEach(function (k) { k.enr.concat(k.next || []).forEach(function (x) { used[x.cid] = 1; }); });
   const groups = {}; Object.keys(used).forEach(function (cid) { groups[groupOf_(d.byId[cid])] = 1; });
   const refs = {}; fam.kids.forEach(function (k) { refs[k.ref] = 1; });
@@ -174,7 +245,7 @@ function family_(p, verified) {
   });
   return {
     ok: true, version: VERSION, code: myCode, term: d.term, termEnd: d.termEnd, termDates: d.termDates, carry: d.carry, blocks: d.blocks,
-    family: { label: fam.label, adult: fam.adult, test: !!fam.test, kids: fam.kids },
+    family: { label: fam.label, adult: fam.adult, kids: fam.kids }, viewAs: !!as,
     classes: classes.map(function (c) { return { ClassID: c.ClassID, Term: c.Term, Type: c.Type, Day: c.Day, Time: c.Time, Group: c.Group, Fee: c.Fee, Weeks: c.Weeks, Capacity: c.Capacity, Max: maxFor_(d, c), Sort: c.Sort }; }),
     sessions: sessions, counts: counts, swaps: swaps, pay: pay_(d, fam)
   };
@@ -185,17 +256,11 @@ function family_(p, verified) {
 // One line per place this term: { ref, cid, fee, paid, status: paid|half|owing, toPay (full fee − paid), half, skip }
 function pay_(d, fam) {
   const td = d.td || {}, halfEnd = iso_(td.HalfTermEnd), inBlockOne = !!halfEnd && d.today <= halfEnd;   // Block One and half term itself
-  const test = { 0: 'paid', 1: 'half', 2: 'owing' };
   return fam.kids.reduce(function (out, k, i) {
     (k.enr || []).forEach(function (x) {
       const c = d.byId[x.cid]; if (!c) return;
       const fee = num_(c.Fee), half = Math.round(fee / 2 * 100) / 100, wk = num_(c.Weeks);
       const skip = isAdultClass_(c) && wk > 1 ? Math.round(fee / wk * 100) / 100 : 0;   // adults' one free skip a term
-      if (fam.test) {   // made-up figures, so every look can be tried
-        const st = fam.adult ? 'paid' : test[i % 3], paid = st === 'paid' ? fee - skip : st === 'half' ? half : 0;
-        out.push({ ref: k.ref, cid: x.cid, fee: fee, paid: paid, status: st === 'half' && !inBlockOne ? 'owing' : st, toPay: st === 'paid' ? 0 : fee - paid, half: half, skip: skip, blockOne: inBlockOne });
-        return;
-      }
       const e = d.enrolById[x.eid] || {}, paid = Math.round((d.paid[x.eid] || 0) * 100) / 100;
       const tick = String(e.FullyPaid || '').trim().toLowerCase(), old = num_(e.FeeDue);
       let st;
@@ -220,30 +285,6 @@ function realFamily_(d, email) {
   return { label: kids.length === 1 && adult ? kids[0].name : surname_(kids[0].name) + ' family', adult: adult, kids: kids };
 }
 
-// The same made-up families as the Portal tab in the Rocker, placed in real classes (they don't change class sizes)
-function testFamily_(d, email) {
-  if (TEST_EMAILS[email]) email = TEST_EMAILS[email] + TEST_DOMAIN;   // v18: Chris's and Carla's own inboxes sign in as a made-up family
-  const cs = d.classes.slice().sort(function (a, b) { return num_(a.Sort) - num_(b.Sort); });
-  const kidsC = cs.filter(function (c) { return !isAdultClass_(c); }), adC = cs.filter(isAdultClass_);
-  const short = kidsC.filter(function (c) { return mins_(c) === 90; }), long = kidsC.filter(function (c) { return mins_(c) > 90; })[0] || kidsC[kidsC.length - 1];
-  const at = function (arr, i) { return arr.length ? arr[i % arr.length] : null; };
-  const fams = {
-    test1: ['Test family 1', false, [['Alfie Test', at(short, 0)], ['Bella Test', long]], 1],
-    test2: ['Test family 2', false, [['Cara Test', at(short, 2)]], 2],
-    test3: ['Test family 3', false, [['Eddie Test', at(short, 1)], ['Flora Test', at(short, 3)], ['George Test', at(short, 4)]], 4],
-    test4: ['Dan Test', true, [['Dan Test', at(adC, 0)]], 3]
-  };
-  const f = fams[email.split('@')[0]]; if (!f) return null;
-  const kids = f[2].filter(function (k) { return k[1]; }).map(function (k, i) {
-    const nx = d.all.filter(function (c) { return d.nextTerm && c.Term === d.nextTerm && c.Day === k[1].Day && c.Time === k[1].Time && c.Group === k[1].Group; })[0];   // v16 (02-Dec-2026): BANKED SWAPS WITH NO MISSED DATE (Chris, 08:10). Carla banks swaps families say they already have
-//   (from before the app) in the Rocker with the missed date "Not known" (FromDate blank). Families see them and can book
-//   (and later change) a class with them; the window (this half term or the next) counts from the day it was banked (Created).
-// v15: the same class next term
-    return { ref: 'T' + f[3] + i, name: k[0], adult: f[1], enr: [{ eid: 'TE' + f[3] + i, cid: k[1].ClassID }], next: nx ? [{ eid: 'TN' + f[3] + i, cid: nx.ClassID }] : [], terms: nx ? [d.term, d.nextTerm] : [d.term] };
-  });
-  return kids.length ? { label: f[0], adult: f[1], test: true, kids: kids } : null;
-}
-
 // ---------------- saving a swap (v3) ----------------
 
 const SWAP_HEAD = ['SwapID', 'Term', 'EnrolmentID', 'Ref', 'Name', 'FromClass', 'FromDate', 'ToClass', 'ToDate', 'Status', 'Note', 'Created'];
@@ -257,14 +298,14 @@ function maxFor_(d, c) {   // the most people in this class on one date (swaps i
 // v21: every change is logged (AppLog), whether it worked or not
 const OP_NAMES_ = { swap: 'Swapped', later: 'Banked a swap', book: 'Booked a banked swap', toowed: 'Cancelled booking – back to banked', cancel: 'Cancelled a swap' };
 function change_(p) {
-  const L = { email: '', fam: '', child: '', event: OP_NAMES_[String(p.op || '')] || ('Change: ' + String(p.op || '?')), details: '' };
+  const L = { email: '', fam: '', child: '', event: OP_NAMES_[String(p.op || '')] || ('Change: ' + String(p.op || '?')), details: '', src: '' };
   let out;
   try { out = changeCore_(p, L); }
-  catch (err) { log_(L.email, L.fam, L.child, L.event, L.details, 'Error: ' + String(err && err.message || err)); throw err; }
-  log_(L.email, L.fam, L.child, L.event, L.details, out.ok ? 'OK' : (out.error === 'test' ? 'Not saved (test family)' : out.error === 'badcode' ? 'Sign-in not recognised' : (out.message || out.error)));
+  catch (err) { log_(L.email, L.fam, L.child, L.event, L.details, 'Error: ' + String(err && err.message || err), L.src); throw err; }
+  log_(L.email, L.fam, L.child, L.event, L.details, out.ok ? 'OK' : (out.error === 'admin' ? 'Carla\'s sign-in had run out' : out.error === 'badcode' ? 'Sign-in not recognised' : (out.message || out.error)), L.src);
   return out;
 }
-// What the family asked for, from the request itself (used for test families and for failures before a row is found)
+// What the family asked for, from the request itself (used for failures before a row is found)
 function describe_(d, p, fam) {
   const kid = ((fam || {}).kids || []).filter(function (k) { return k.enr.concat(k.next || []).some(function (x) { return x.eid === p.eid; }); })[0];
   const enr = kid && kid.enr.concat(kid.next || []).filter(function (x) { return x.eid === p.eid; })[0];
@@ -279,15 +320,15 @@ function changeCore_(p, L) {
   const row = code && links_().filter(function (r) { return r.code === code; })[0];
   if (!row) { L.details = 'Unknown sign-in link'; return { ok: false, error: 'badcode' }; }
   L.email = row.email;
-  if (isTestEmail_(row.email)) {
-    try { const d0 = data_(), tf = testFamily_(d0, normEmail_(row.email)), ds = describe_(d0, p, tf); L.fam = tf ? tf.label : ''; L.child = ds.child; L.details = ds.details; } catch (e) {}
-    return { ok: false, error: 'test', message: 'Test families are never saved.' };
-  }
+  // v22: a change sent with Carla's admin key is made by Carla as the family; a key that has run out saves nothing
+  const admin = p.adm ? admin_(p.adm) : '';
+  if (p.adm) { L.src = 'App (Carla)'; if (!admin) return adminCut_(); }
+  const by = admin ? ' by Carla' : '';
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     const d = data_(), fam = realFamily_(d, row.email);
     if (!fam) { L.details = 'Email no longer matches a current student'; return { ok: false, error: 'badcode' }; }
-    L.fam = fam.label; const ds = describe_(d, p, fam); L.child = ds.child; L.details = ds.details;
+    L.fam = (admin ? 'Carla as ' : '') + fam.label; const ds = describe_(d, p, fam); L.child = ds.child; L.details = ds.details;
     const kids = {}; fam.kids.forEach(function (k) { kids[k.ref] = k; });
     const sh = db_().getSheetByName('Swaps');
     if (!sh) throw new Error('No Swaps tab in the database.');
@@ -328,7 +369,7 @@ function changeCore_(p, L) {
       if (d.allSwaps.some(function (w) { return w.eid === p.eid && w.fd === fd; })) return fail('dup', 'That class has already been swapped.');
       if (op === 'swap') { const why = checkTarget(kid, from, fd, p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why); }
       sh.appendRow([newSwapId_(), d.byId[from].Term, p.eid, kid.ref, kid.name, from, ukDate_(fd), op === 'swap' ? p.to : '', op === 'swap' ? ukDate_(p.td) : '',
-        op === 'swap' ? 'Booked' : 'Owed', 'My Red Robin app', stamp]);
+        op === 'swap' ? 'Booked' : 'Owed', admin ? 'My Red Robin app (Carla as family)' : 'My Red Robin app', stamp]);
     } else if (op === 'book' || op === 'toowed' || op === 'cancel') {
       const w = find(p.id); if (!w) return fail('gone', 'That swap has changed – please refresh.');
       const kid = kids[String(w.Ref).trim()], fd = iso_(w.FromDate), td = iso_(w.ToDate);
@@ -340,15 +381,15 @@ function changeCore_(p, L) {
         else L.details = 'Missing ' + missed + ' → in ' + now;
         if (/^booked/i.test(w.Status) && td && started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be changed.');
         const why = checkTarget(kid, w.FromClass, fd || iso_(w.Created), p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why);
-        sh.getRange(w._row, 8, 1, 4).setValues([[p.to, ukDate_(p.td), 'Booked', noteAdd_(w.Note, 'changed in the app ' + stamp)]]);
+        sh.getRange(w._row, 8, 1, 4).setValues([[p.to, ukDate_(p.td), 'Booked', noteAdd_(w.Note, 'changed in the app' + by + ' ' + stamp)]]);
       } else if (op === 'toowed') {
         L.details = 'Missing ' + missed + ': no longer coming ' + was + ' – banked again';
         if (!/^booked/i.test(w.Status) || started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be cancelled.');
-        sh.getRange(w._row, 8, 1, 4).setValues([['', '', 'Owed', noteAdd_(w.Note, 'class cancelled in the app ' + stamp)]]);
+        sh.getRange(w._row, 8, 1, 4).setValues([['', '', 'Owed', noteAdd_(w.Note, 'class cancelled in the app' + by + ' ' + stamp)]]);
       } else {
         L.details = 'Missing ' + missed + (was ? ' (was coming ' + was + ')' : ' (banked)') + ' – now coming to their own class';
         if (started(w.FromClass, fd) || (/^booked/i.test(w.Status) && td && started(w.ToClass, td))) return fail('closed', 'Too late to cancel this swap.');
-        sh.getRange(w._row, 10, 1, 2).setValues([['Cancelled', noteAdd_(w.Note, 'cancelled in the app ' + stamp)]]);
+        sh.getRange(w._row, 10, 1, 2).setValues([['Cancelled', noteAdd_(w.Note, 'cancelled in the app' + by + ' ' + stamp)]]);
       }
     } else return fail('bad', 'Unknown change.');
     SpreadsheetApp.flush();
@@ -538,14 +579,14 @@ function links_() {
     .filter(function (r) { return r.email && r.code; });
 }
 
-function codeFor_(email) {
+function codeFor_(email, note) {
   const have = links_().filter(function (r) { return r.email === email; })[0];
   if (have) return have.code;
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const again = links_().filter(function (r) { return r.email === email; })[0]; if (again) return again.code;
     const code = newCode_();
-    SpreadsheetApp.openById(DB_ID).getSheetByName(LINKS_TAB).appendRow([email, code, Utilities.formatDate(new Date(), 'Europe/London', 'dd-MMM-yyyy HH:mm'), 'Logged in by email']);
+    SpreadsheetApp.openById(DB_ID).getSheetByName(LINKS_TAB).appendRow([email, code, Utilities.formatDate(new Date(), 'Europe/London', 'dd-MMM-yyyy HH:mm'), note || 'Logged in by email']);
     return code;
   } finally { lock.releaseLock(); }
 }
@@ -594,19 +635,19 @@ function makeLinks() {
 
 // ---------------- one-time email code (v18) ----------------
 
-function sendOtp_(email, fam) {
+function sendOtp_(email, fam, admin) {   // v22: admin = Carla's own sign-in (the app then offers "Keep me signed in")
   const c = CacheService.getScriptCache(), key = 'otp_' + email, now = Date.now();
-  const have = JSON.parse(c.get(key) || 'null'), lbl = (fam || {}).label || '', kn = kidNames_(fam);
-  if (have && now - have.at < 60000) { log_(email, lbl, kn, 'Code requested', 'Asked again within a minute – the code already sent still works', 'Not resent'); return { ok: false, error: 'code', to: email, again: true }; }   // one sent in the last minute: use that one
+  const have = JSON.parse(c.get(key) || 'null'), lbl = admin ? 'Carla (admin)' : (fam || {}).label || '', kn = kidNames_(fam), src = admin ? 'App (Carla)' : '';
+  if (have && now - have.at < 60000) { log_(email, lbl, kn, 'Code requested', 'Asked again within a minute – the code already sent still works', 'Not resent', src); return { ok: false, error: 'code', to: email, again: true, admin: !!admin }; }   // one sent in the last minute: use that one
   const n = Number(c.get('otpn_' + email) || 0);
-  if (n >= 5) { log_(email, lbl, kn, 'Code requested', 'More than 5 codes in an hour', 'Blocked'); return { ok: false, error: 'codelimit' }; }
+  if (n >= 5) { log_(email, lbl, kn, 'Code requested', 'More than 5 codes in an hour', 'Blocked', src); return { ok: false, error: 'codelimit' }; }
   const otp = String(Math.floor(100000 + Math.random() * 900000));
   const pretty = otp.slice(0, 3) + ' ' + otp.slice(3);
   mailCode_(email, pretty);   // v20: sent through Carla's own Gmail (see mailCode_ below), not MailApp
   c.put(key, JSON.stringify({ c: otp, t: 0, at: now }), OTP_MINS * 60);
   c.put('otpn_' + email, String(n + 1), 3600);
-  log_(email, lbl, kn, 'Code requested', 'Code emailed', 'OK');
-  return { ok: false, error: 'code', to: email };
+  log_(email, lbl, kn, 'Code requested', 'Code emailed', 'OK', src);
+  return { ok: false, error: 'code', to: email, admin: !!admin };
 }
 
 function verify_(p) {
@@ -623,6 +664,11 @@ function verify_(p) {
     return { ok: false, error: 'wrongcode' };
   }
   c.remove(key);
+  if (isAdmin_(email)) {   // v22: Carla – an admin session, and the list of parents for her search box
+    const remember = String(p.remember || '') === '1', adm = adminStart_(email, remember);
+    log_(email, 'Carla (admin)', '', 'Signed in', 'Code accepted – can view as any parent (' + (remember ? ADMIN_REMEMBER_DAYS + ' days on this device' : ADMIN_HOURS + ' hours') + ')', 'OK', 'App (Carla)');
+    const out = parents_({ adm: adm }); out.adm = adm; out.remember = remember; return out;
+  }
   return family_({ email: email }, true);
 }
 
