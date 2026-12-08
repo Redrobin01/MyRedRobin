@@ -202,7 +202,7 @@ function ptStudent(){
   /* NEXT HALF TERM BEHIND A BUTTON AGAIN (Chris, 03-Dec-2026 09:01): at the start of a term both half terms would list 5-6 classes each.
      The button toggles them open and closed. Opens by itself when there's nothing left this half term. */
   const open = !!nextG && (!!PT.snext || !curG);
-  const body = `<div class="ptask">Choose a class to swap from below</div>
+  const body = `<div class="ptask">Choose a class to swap or bank from below</div>
     ${curG ? `<div class="ptlist ptfirst">${curG.rows.map(r=>r.html).join("")}</div>` : (ptStartsH(k) ? `<p class="ptnone ptkstartp">Welcome! ${k.adult?"Your":esc(ptFirst(k.name))+"'s"} classes start on <b>${esc(ptStartsH(k).replace(/^Starts /,""))}</b>.</p>` : '<p class="small muted ptnone">No more classes this half term.</p>')}
     ${nextG ? `<button type="button" class="ptnextbtn${open ? " open" : ""}" data-pt="snext" aria-expanded="${open}"><span>Choose a class from next half term</span></button>
       ${open ? `${nextG.b ? `<div class="ptcurn ptnextn">${esc(nextG.b.name)}</div>` : ""}<div class="ptlist">${nextG.rows.map(r=>r.html).join("")}</div>` : ""}` : ""}`;

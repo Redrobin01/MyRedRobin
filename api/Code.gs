@@ -65,12 +65,16 @@
 //      Deploy, then copy the "Web app URL" (ends in /exec) and send it to Chris.
 //   After a code change: Deploy > Manage deployments > pencil > Version: New version > Deploy (same URL).
 //
+// v21 (04-Dec-2026): ACTIVITY LOG (Chris, 16:54). Every sign-in step and every swap action (including ones that fail) adds a
+//   row to the AppLog tab, shown in the Rocker's Swaps › Log: code requested, unknown email, wrong / expired code, signed
+//   in, swapped, banked, booked a banked swap, changed a booking, cancelled. Just opening the app is NOT logged. Test
+//   families are logged too, marked TEST (their swaps are still never saved). Logging never stops the app working.
 
 const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Robin Database
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v20 (03-Dec-2026)';
+const VERSION = 'bridge v21 (04-Dec-2026)';
 const TEST_DOMAIN   = '@redrobin.test';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
@@ -80,6 +84,28 @@ const OTP_MINS      = 15;
 // Real inboxes that sign in as made-up families, so Chris and Carla can try the code emails (never saved, like test1@ …)
 const TEST_EMAILS   = { 'chrisbterry@gmail.com': 'test1', 'carla.redrobinart@gmail.com': 'test2', 'carla@redrobinart.co.uk': 'test2', 'carlaterry232@gmail.com': 'test2' };
 function isTestEmail_(e) { e = String(e || ''); return e.slice(-TEST_DOMAIN.length) === TEST_DOMAIN || !!TEST_EMAILS[e]; }                                // test1@ … test4@ - made-up families for trying things out
+
+// ---------------- activity log (v21) ----------------
+
+const LOG_TAB  = 'AppLog';
+const LOG_HEAD = ['When', 'Source', 'Test', 'Email', 'Family', 'Child', 'Event', 'Details', 'Result'];
+// One row in AppLog. Never throws: a problem with the log must not stop a family signing in or swapping.
+function log_(email, family, child, event, details, result) {
+  try {
+    const ss = db_(); let sh = ss.getSheetByName(LOG_TAB);
+    if (!sh) { sh = ss.insertSheet(LOG_TAB); sh.getRange(1, 1, 1, LOG_HEAD.length).setValues([LOG_HEAD]); sh.setFrozenRows(1); sh.getRange('A2:A').setNumberFormat('@'); }   // When kept as text
+    email = normEmail_(email);
+    sh.appendRow([Utilities.formatDate(new Date(), 'Europe/London', 'dd-MMM-yyyy HH:mm:ss'), 'App', isTestEmail_(email) ? 'TEST' : '',
+      email, family || '', child || '', event, details || '', result || 'OK']);
+  } catch (e) { try { Logger.log('log_ failed: ' + e); } catch (e2) {} }
+}
+// "Wed 09-Dec 4.30pm" for a class on a date (yyyy-mm-dd)
+function clsLbl_(d, cid, iso) {
+  const c = (d.byId || {})[cid] || {}, m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return [c.Day, c.Time].filter(String).join(' ') || String(cid || '');
+  const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getUTCDay()] + ' ' + m[3] + '-' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1] + (c.Time ? ' ' + c.Time : '');
+}
 
 // ---------------- web entry points ----------------
 
@@ -122,9 +148,10 @@ function family_(p, verified) {
   const isTest = isTestEmail_(who);
   let fam = isTest ? testFamily_(d, who) : realFamily_(d, who);
   if (!fam && !isTest && email) { d = data_(true); fam = realFamily_(d, who); }   // v7: a new registration since the 5-minute store was made
-  if (!fam) { if (email) failed_(); return { ok: false, error: code ? 'badcode' : 'notfound' }; }
+  if (!fam) { if (email) { failed_(); log_(email, '', '', 'Unknown email', 'Not on a registration form or household card', 'Not found'); } return { ok: false, error: code ? 'badcode' : 'notfound' }; }
   // v18: an email sign-in needs the code emailed to that address first (made-up @redrobin.test families have no inbox, so they skip it)
-  if (OTP_ON && email && !code && !verified && who.slice(-TEST_DOMAIN.length) !== TEST_DOMAIN) return sendOtp_(email);
+  if (OTP_ON && email && !code && !verified && who.slice(-TEST_DOMAIN.length) !== TEST_DOMAIN) return sendOtp_(email, fam);
+  if (email && !code) log_(email, fam.label, kidNames_(fam), 'Signed in', verified ? 'Code accepted' : 'Made-up test family (no code needed)', 'OK');   // v21
   const myCode = code || codeFor_(who);
   const used = {}; fam.kids.forEach(function (k) { k.enr.concat(k.next || []).forEach(function (x) { used[x.cid] = 1; }); });
   const groups = {}; Object.keys(used).forEach(function (cid) { groups[groupOf_(d.byId[cid])] = 1; });
@@ -181,6 +208,8 @@ function pay_(d, fam) {
   }, []);
 }
 
+function kidNames_(fam) { return ((fam || {}).kids || []).map(function (k) { return k.name; }).join(', '); }
+
 function realFamily_(d, email) {
   // v17 (Chris, 03-Dec-2026): students with a place next term only (new starters) can sign in too – they see when their classes start
   const kids = d.students.filter(function (s) { return s.emails.indexOf(email) >= 0 && (d.enrolByRef[s.ref] || d.nextByRef[s.ref]); })
@@ -225,15 +254,40 @@ function maxFor_(d, c) {   // the most people in this class on one date (swaps i
   return Math.min((d.base[c.ClassID] || 0) + 3, MAX_.Children);
 }
 
+// v21: every change is logged (AppLog), whether it worked or not
+const OP_NAMES_ = { swap: 'Swapped', later: 'Banked a swap', book: 'Booked a banked swap', toowed: 'Cancelled booking – back to banked', cancel: 'Cancelled a swap' };
 function change_(p) {
+  const L = { email: '', fam: '', child: '', event: OP_NAMES_[String(p.op || '')] || ('Change: ' + String(p.op || '?')), details: '' };
+  let out;
+  try { out = changeCore_(p, L); }
+  catch (err) { log_(L.email, L.fam, L.child, L.event, L.details, 'Error: ' + String(err && err.message || err)); throw err; }
+  log_(L.email, L.fam, L.child, L.event, L.details, out.ok ? 'OK' : (out.error === 'test' ? 'Not saved (test family)' : out.error === 'badcode' ? 'Sign-in not recognised' : (out.message || out.error)));
+  return out;
+}
+// What the family asked for, from the request itself (used for test families and for failures before a row is found)
+function describe_(d, p, fam) {
+  const kid = ((fam || {}).kids || []).filter(function (k) { return k.enr.concat(k.next || []).some(function (x) { return x.eid === p.eid; }); })[0];
+  const enr = kid && kid.enr.concat(kid.next || []).filter(function (x) { return x.eid === p.eid; })[0];
+  const from = (enr && enr.cid) || p.from || '';
+  const out = from && p.fd ? clsLbl_(d, from, String(p.fd)) : '';
+  const inn = p.to && p.td ? clsLbl_(d, p.to, String(p.td)) : '';
+  return { child: kid ? kid.name : '', details: p.op === 'swap' ? 'Out ' + out + ' → in ' + inn : p.op === 'later' ? 'Missing ' + out + ' – banked' : inn ? 'To ' + inn : '' };
+}
+
+function changeCore_(p, L) {
   const code = String(p.code || '').trim();
   const row = code && links_().filter(function (r) { return r.code === code; })[0];
-  if (!row) return { ok: false, error: 'badcode' };
-  if (isTestEmail_(row.email)) return { ok: false, error: 'test', message: 'Test families are never saved.' };
+  if (!row) { L.details = 'Unknown sign-in link'; return { ok: false, error: 'badcode' }; }
+  L.email = row.email;
+  if (isTestEmail_(row.email)) {
+    try { const d0 = data_(), tf = testFamily_(d0, normEmail_(row.email)), ds = describe_(d0, p, tf); L.fam = tf ? tf.label : ''; L.child = ds.child; L.details = ds.details; } catch (e) {}
+    return { ok: false, error: 'test', message: 'Test families are never saved.' };
+  }
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     const d = data_(), fam = realFamily_(d, row.email);
-    if (!fam) return { ok: false, error: 'badcode' };
+    if (!fam) { L.details = 'Email no longer matches a current student'; return { ok: false, error: 'badcode' }; }
+    L.fam = fam.label; const ds = describe_(d, p, fam); L.child = ds.child; L.details = ds.details;
     const kids = {}; fam.kids.forEach(function (k) { kids[k.ref] = k; });
     const sh = db_().getSheetByName('Swaps');
     if (!sh) throw new Error('No Swaps tab in the database.');
@@ -278,14 +332,21 @@ function change_(p) {
     } else if (op === 'book' || op === 'toowed' || op === 'cancel') {
       const w = find(p.id); if (!w) return fail('gone', 'That swap has changed – please refresh.');
       const kid = kids[String(w.Ref).trim()], fd = iso_(w.FromDate), td = iso_(w.ToDate);
+      const missed = fd ? clsLbl_(d, w.FromClass, fd) : 'missed class not known', was = td ? clsLbl_(d, w.ToClass, td) : '';   // v21: for the log
+      L.child = kid ? kid.name : w.Name;
       if (op === 'book') {
+        const now = p.to && p.td ? clsLbl_(d, p.to, String(p.td)) : '';
+        if (/^booked/i.test(w.Status)) { L.event = 'Changed a booking'; L.details = 'Missing ' + missed + ': ' + was + ' → ' + now; }
+        else L.details = 'Missing ' + missed + ' → in ' + now;
         if (/^booked/i.test(w.Status) && td && started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be changed.');
         const why = checkTarget(kid, w.FromClass, fd || iso_(w.Created), p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why);
         sh.getRange(w._row, 8, 1, 4).setValues([[p.to, ukDate_(p.td), 'Booked', noteAdd_(w.Note, 'changed in the app ' + stamp)]]);
       } else if (op === 'toowed') {
+        L.details = 'Missing ' + missed + ': no longer coming ' + was + ' – banked again';
         if (!/^booked/i.test(w.Status) || started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be cancelled.');
         sh.getRange(w._row, 8, 1, 4).setValues([['', '', 'Owed', noteAdd_(w.Note, 'class cancelled in the app ' + stamp)]]);
       } else {
+        L.details = 'Missing ' + missed + (was ? ' (was coming ' + was + ')' : ' (banked)') + ' – now coming to their own class';
         if (started(w.FromClass, fd) || (/^booked/i.test(w.Status) && td && started(w.ToClass, td))) return fail('closed', 'Too late to cancel this swap.');
         sh.getRange(w._row, 10, 1, 2).setValues([['Cancelled', noteAdd_(w.Note, 'cancelled in the app ' + stamp)]]);
       }
@@ -533,17 +594,18 @@ function makeLinks() {
 
 // ---------------- one-time email code (v18) ----------------
 
-function sendOtp_(email) {
+function sendOtp_(email, fam) {
   const c = CacheService.getScriptCache(), key = 'otp_' + email, now = Date.now();
-  const have = JSON.parse(c.get(key) || 'null');
-  if (have && now - have.at < 60000) return { ok: false, error: 'code', to: email, again: true };   // one sent in the last minute: use that one
+  const have = JSON.parse(c.get(key) || 'null'), lbl = (fam || {}).label || '', kn = kidNames_(fam);
+  if (have && now - have.at < 60000) { log_(email, lbl, kn, 'Code requested', 'Asked again within a minute – the code already sent still works', 'Not resent'); return { ok: false, error: 'code', to: email, again: true }; }   // one sent in the last minute: use that one
   const n = Number(c.get('otpn_' + email) || 0);
-  if (n >= 5) return { ok: false, error: 'codelimit' };
+  if (n >= 5) { log_(email, lbl, kn, 'Code requested', 'More than 5 codes in an hour', 'Blocked'); return { ok: false, error: 'codelimit' }; }
   const otp = String(Math.floor(100000 + Math.random() * 900000));
   const pretty = otp.slice(0, 3) + ' ' + otp.slice(3);
   mailCode_(email, pretty);   // v20: sent through Carla's own Gmail (see mailCode_ below), not MailApp
   c.put(key, JSON.stringify({ c: otp, t: 0, at: now }), OTP_MINS * 60);
   c.put('otpn_' + email, String(n + 1), 3600);
+  log_(email, lbl, kn, 'Code requested', 'Code emailed', 'OK');
   return { ok: false, error: 'code', to: email };
 }
 
@@ -552,9 +614,10 @@ function verify_(p) {
   if (!email || !otp) return { ok: false, error: 'missing' };
   if (!slowDown_()) return { ok: false, error: 'busy' };
   const c = CacheService.getScriptCache(), key = 'otp_' + email, have = JSON.parse(c.get(key) || 'null');
-  if (!have) return { ok: false, error: 'expired' };
+  if (!have) { log_(email, '', '', 'Code entered', 'No code waiting (over ' + OTP_MINS + ' minutes old, or never sent)', 'Expired'); return { ok: false, error: 'expired' }; }
   if (have.c !== otp) {
     failed_(); have.t++;
+    log_(email, '', '', 'Code entered', 'Wrong code (try ' + have.t + ' of 5)' + (have.t >= 5 ? ' – code cancelled' : ''), 'Wrong code');
     if (have.t >= 5) { c.remove(key); return { ok: false, error: 'expired' }; }
     c.put(key, JSON.stringify(have), Math.max(60, OTP_MINS * 60 - Math.round((Date.now() - have.at) / 1000)));
     return { ok: false, error: 'wrongcode' };
