@@ -65,6 +65,10 @@
 //      Deploy, then copy the "Web app URL" (ends in /exec) and send it to Chris.
 //   After a code change: Deploy > Manage deployments > pencil > Version: New version > Deploy (same URL).
 //
+// v25 (09-Dec-2026): CARLA'S OWN DEVICES DON'T NEED A CODE (Carla, 11:17). When Carla signs in with a code and ticks "Keep me
+// signed in", that device is given a device key (kept 1 year, renewed every time it's used). Typing her email on that device
+// again – even after Sign out – starts her admin session straight away, no code. New or unticked devices still get a code.
+// To make every device ask for a code again, run forgetDevices() from the editor.
 // v24 (09-Dec-2026): THE SAME TAP ARRIVING TWICE (Carla). The app (0.19.1) sends a reference (rid) with each change; if the same
 // reference arrives again within 10 minutes it gets the first answer instead of a confusing error, and AppLog says "Same tap
 // arrived twice – the repeat was ignored". Older apps send no rid and work exactly as before.
@@ -86,7 +90,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v24 (09-Dec-2026)';
+const VERSION = 'bridge v25 (09-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
@@ -95,7 +99,17 @@ const OTP_MINS      = 15;
 // ---------------- admin: Carla viewing as a parent (v22) ----------------
 
 const ADMIN_DEFAULT = 'carla@redrobinart.co.uk';
-const ADMIN_HOURS = 12, ADMIN_REMEMBER_DAYS = 90;   // v22b: was 30
+const ADMIN_HOURS = 12, ADMIN_REMEMBER_DAYS = 90; // v22b: was 30
+const DEVICE_DAYS = 365; // v25: Carla's own devices skip the emailed code
+function devStart_(email) { const t = newCode_() + newCode_(); PropertiesService.getScriptProperties().setProperty('dev_' + t, JSON.stringify({ email: email, exp: Date.now() + DEVICE_DAYS * 864e5 })); return t; }
+function devOk_(token, email) { // a device key for this admin email that hasn't run out (renewed when used)
+  token = String(token || '').trim(); if (!/^[a-z0-9]{32}$/.test(token)) return false;
+  const props = PropertiesService.getScriptProperties(); let s = null; try { s = JSON.parse(props.getProperty('dev_' + token) || 'null'); } catch (e) {}
+  if (!s || s.email !== email || !(s.exp > Date.now()) || !isAdmin_(email)) return false;
+  try { s.exp = Date.now() + DEVICE_DAYS * 864e5; props.setProperty('dev_' + token, JSON.stringify(s)); } catch (e) {}
+  return true;
+}
+function forgetDevices() { const props = PropertiesService.getScriptProperties(), all = props.getProperties(); let n = 0; Object.keys(all).forEach(function (k) { if (k.indexOf('dev_') === 0) { props.deleteProperty(k); n++; } }); Logger.log(n + ' devices forgotten – every device will ask for a code again.'); }
 function admins_() {   // Settings › AdminEmails (";" between several); the default if the row is missing or blank
   let v = '';
   try { (static_().Settings || []).forEach(function (r) { if (String(r.Setting || '').trim() === 'AdminEmails') v = String(r.Value || ''); }); } catch (e) {}
@@ -117,7 +131,7 @@ function admin_(token) {   // the admin's email if the session key is good (stil
 }
 function adminTidy_() {   // forget sessions that have run out
   try { const props = PropertiesService.getScriptProperties(), all = props.getProperties(), now = Date.now();
-    Object.keys(all).forEach(function (k) { if (k.indexOf('adm_') !== 0) return; let s = null; try { s = JSON.parse(all[k]); } catch (e) {} if (!s || !(s.exp > now)) props.deleteProperty(k); });
+    Object.keys(all).forEach(function (k) { if (k.indexOf('adm_') !== 0 && k.indexOf('dev_') !== 0) return; let s = null; try { s = JSON.parse(all[k]); } catch (e) {} if (!s || !(s.exp > now)) props.deleteProperty(k); });
   } catch (e) {}
 }
 function adminOut_(p) {
@@ -208,7 +222,14 @@ function family_(p, verified) {
   if (as) { admin = admin_(p.adm); if (!admin) return adminCut_(); }
   if (!code && !email && !as) return { ok: false, error: 'missing' };
   // v22: an admin email always gets an emailed code (even if it's also a family's email); the right code starts an admin session (verify_)
-  if (email && !code && !verified && isAdmin_(email)) { if (!slowDown_()) return { ok: false, error: 'busy' }; return sendOtp_(email, null, true); }
+  if (email && !code && !verified && isAdmin_(email)) {
+    if (devOk_(p.dev, email)) { // v25: one of Carla's own devices – no code needed
+      const adm = adminStart_(email, true);
+      log_(email, 'Carla (admin)', '', 'Signed in', 'Her own device – no code needed (can view as any parent, ' + ADMIN_REMEMBER_DAYS + ' days on this device)', 'OK', 'App (Carla)');
+      const out = parents_({ adm: adm }); out.adm = adm; out.remember = true; return out;
+    }
+    if (!slowDown_()) return { ok: false, error: 'busy' }; return sendOtp_(email, null, true);
+  }
   if (email && !slowDown_()) return { ok: false, error: 'busy' };
   let who = as || email;
   if (code) {
@@ -722,7 +743,7 @@ function verify_(p) {
   if (isAdmin_(email)) {   // v22: Carla – an admin session, and the list of parents for her search box
     const remember = String(p.remember || '') === '1', adm = adminStart_(email, remember);
     log_(email, 'Carla (admin)', '', 'Signed in', 'Code accepted – can view as any parent (' + (remember ? ADMIN_REMEMBER_DAYS + ' days on this device' : ADMIN_HOURS + ' hours') + ')', 'OK', 'App (Carla)');
-    const out = parents_({ adm: adm }); out.adm = adm; out.remember = remember; return out;
+    const out = parents_({ adm: adm }); out.adm = adm; out.remember = remember; if (remember) out.dev = devStart_(email); return out; // v25: device key
   }
   return family_({ email: email }, true);
 }

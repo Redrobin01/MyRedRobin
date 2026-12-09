@@ -1054,7 +1054,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxyaggjhmZ-3uJBdG-NtpO4OZSeZJlTCWYSbH5VxcTY1L39p0suIb7J2Hw5iXur7gs/exec", "version": "0.19.1", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxyaggjhmZ-3uJBdG-NtpO4OZSeZJlTCWYSbH5VxcTY1L39p0suIb7J2Hw5iXur7gs/exec", "version": "0.19.3", "demo": false};
 </script>
 <script>
 
@@ -1462,6 +1462,13 @@ function ptClick(el){
   if(k==="kid"){ PT.sblk = null; PT.snext = false; PT.sid = p[1]; render(); window.scrollTo(0,0); return; }
   if(k==="all"){ PT.all[p[1]] = !PT.all[p[1]]; render(); return; }
   if(k==="swap"){ const kid = ptKid(p[1]); ptPickReset();
+    /* Carla, 09-Dec-2026: a child with a banked swap – check they don't mean to use it (Swap › means "missing this class") */
+    const owedN = PT.swaps.filter(w=>w.sid===kid.ref && w.status==="owed").length, nm = esc(ptFirst(kid.name));
+    if(owedN && p[4]!=="1"){ ptDialog(`<h2>${nm} already has ${owedN>1?`${owedN} banked swaps`:"a banked swap"}</h2>
+      <p>Do you want to use ${owedN>1?"one":"it"}? Tapping <b>Swap</b> here means ${nm} will miss <b>${ptWhenH(p[2], p[3])}</b>.</p>
+      <div class="ptbtns"><button type="button" class="btn primary" data-pt="bankgo|${esc(kid.ref)}">Use banked swap</button>
+      <button type="button" class="btn" data-pt="swap|${esc(kid.ref)}|${esc(p[2])}|${esc(p[3])}|1">No – ${nm} will miss ${esc(ptD(p[3]))}</button></div>
+      <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
     if(ptUsed(kid.ref)>=PT_LIMIT){ ptDialog(`<h2>No swaps left</h2><p>${esc(ptFirst(kid.name))} has used both swaps this term. Please contact Carla if you need to miss this class.</p><div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
     ptPicker(kid, "swap", p[2], p[3]); return; }
   if(k==="pnav"){ const [ , blk, wk, mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), blk: blk===""?null:blk, wk: wk||null}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* keeps pk.next */
@@ -1621,8 +1628,9 @@ async function loginByEmail(email){
   const b = $("#pt-go"); if(b){ b.disabled = true; b.textContent = "Logging in…"; }
   const known = trusted.get(ptEmailNorm(email)); if(known){ APP.msg = ""; loadByCode(known, ptEmailNorm(email)); return; } /* confirmed on this phone before: no code needed */
   let d;
-  try{ d = await api({action:"family", email:ptEmailNorm(email)}); }catch(e){ d = null; }
+  try{ d = await api(Object.assign({action:"family", email:ptEmailNorm(email)}, devKey.get(ptEmailNorm(email)) ? {dev:devKey.get(ptEmailNorm(email))} : {})); }catch(e){ d = null; }
   if(!d) APP.msg = "Couldn't connect. Please check your internet and try again.";
+  else if(d.ok && d.adm){ APP.msg = ""; adminIn(d); return; } /* v25: Carla on her own device – no code */
   else if(d.ok){ try{ PT && (PT._err = ""); useData(d); render(); window.scrollTo(0,0); return; }
     catch(e){ console.error(e); forget(); APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; } }
   else if(d.error==="code"){ APP.state = "otp"; APP.otpTo = d.to || ptEmailNorm(email); APP.otpMsg = ""; APP.otpAdmin = !!d.admin; render(); const o = $("#rr-otp"); if(o) o.focus(); return; } /* v18: a code was emailed */
@@ -1649,7 +1657,7 @@ function otpScreen(){
     <label class="ptlbl" for="rr-otp">Your code</label>
     <div class="ptsearch"><input id="rr-otp" class="ptsel rrotpin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" value=""></div>
     ${APP.otpMsg?`<p class="ptnone">${APP.otpMsg}</p>`:""}
-    ${APP.otpAdmin?`<label class="rrkeep"><input type="checkbox" id="rr-keep"${APP.keep?" checked":""}> Keep me signed in on this device for 90 days</label>`:""}
+    ${APP.otpAdmin?`<label class="rrkeep"><input type="checkbox" id="rr-keep"${APP.keep?" checked":""}> This is my own device – keep me signed in and don't ask for a code again</label>`:""}
     <button type="button" id="rr-otpgo" class="btn primary ptbig" data-rr="otpgo" disabled>Sign in</button>
     <div class="rrotplinks"><button type="button" class="ptlink" data-rr="otpresend">Send a new code</button><button type="button" class="ptlink" data-rr="otpback">Use a different email</button></div>
     <p class="rrver">Version ${esc(CONFIG.version)}</p></div>`;
@@ -1661,7 +1669,7 @@ async function verifyOtp(){
   const k = $("#rr-keep"); APP.keep = !!(k && k.checked);
   let d; try{ d = await api1({action:"verify", email:APP.otpTo, otp, remember:APP.keep?"1":""}); }catch(e){ d = null; }
   APP.otpBusy = false;
-  if(d && d.ok && d.adm){ APP.otpTo = ""; APP.otpAdmin = false; adminIn(d); return; } /* Carla: view as any parent */
+  if(d && d.ok && d.adm){ if(d.dev) devKey.set(APP.otpTo, d.dev); APP.otpTo = ""; APP.otpAdmin = false; adminIn(d); return; } /* Carla: view as any parent */
   if(d && d.ok){ try{ PT && (PT._err = ""); if(d.code) trusted.set(APP.otpTo, d.code); APP.otpTo = ""; useData(d); render(); window.scrollTo(0,0); return; }
     catch(e){ console.error(e); forget(); APP.state = "out"; APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; render(); return; } }
   APP.otpMsg = !d ? "Couldn't connect. Please check your internet and try again."
@@ -1692,6 +1700,11 @@ function forget(){ store.set(""); snap.clear(); APP.stale = false; APP.pend = nu
    with a strip at the top saying so. Her swaps are real; the bridge logs them as "Carla as …". Nothing about the family is
    remembered on her phone, and the parents list is only held while the app is open. */
 const ADMK = PFX+"admin";
+/* 09-Dec-2026 (bridge v25, Carla): a device where Carla ticked "Keep me signed in" keeps a device key, even after Sign out,
+   so typing her email here again signs her straight in with no code. */
+const DEVK = PFX+"admdev";
+const devKey = { get(email){ try{ return (JSON.parse(localStorage.getItem(DEVK)||"{}")||{})[email]||""; }catch(e){ return ""; } },
+  set(email, t){ try{ const o = JSON.parse(localStorage.getItem(DEVK)||"{}")||{}; o[email] = t; localStorage.setItem(DEVK, JSON.stringify(o)); }catch(e){} } };
 const adminKey = { get(){ try{ return localStorage.getItem(ADMK) || sessionStorage.getItem(ADMK) || ""; }catch(e){ return ""; } },
   set(v, keep){ try{ localStorage.removeItem(ADMK); sessionStorage.removeItem(ADMK); if(v) (keep ? localStorage : sessionStorage).setItem(ADMK, v); }catch(e){} } };
 function adminIn(d){ /* the emailed code was right and this is Carla */
