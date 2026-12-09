@@ -1884,6 +1884,7 @@ async function saveChange1(el, k, p){
   btns.forEach(b=>b.disabled = true); el.textContent = "Saving…";
   const undoBusy = ()=>{ btns.forEach(b=>b.disabled = false); el.textContent = label; };
   try{
+    req.rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); /* 09-Dec-2026: one reference per tap – the bridge (v24) ignores a repeat of it */
     const r = await api(Object.assign({action:"change", code:APP.data.code}, APP.viewAs ? {adm:APP.adm} : {}, req));
     if(r.ok){ closeAllDialogs(); refreshFrom(r.data); done(); return; }
     if(r.error==="admin"){ closeAllDialogs(); adminSignedOut(); toast("Your sign-in has run out – nothing was saved. Please sign in again."); return; }
