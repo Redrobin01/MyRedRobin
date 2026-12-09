@@ -65,6 +65,8 @@
 //      Deploy, then copy the "Web app URL" (ends in /exec) and send it to Chris.
 //   After a code change: Deploy > Manage deployments > pencil > Version: New version > Deploy (same URL).
 //
+// v23b (09-Dec-2026): v23 (children recognised by their Rocker student record) merged with v22b (90-day "Keep me signed in").
+// v22b (09-Dec-2026): "Keep me signed in" for Carla now lasts 90 days instead of 30 (Carla's request). Nothing else changed.
 // v22 (08-Dec-2026): CARLA CAN VIEW AS ANY PARENT, AND NO MORE TEST FAMILIES (Chris, 10:42-10:46).
 //   An admin email (Settings tab, row "AdminEmails", several separated by ";"; carla@redrobinart.co.uk if the row is missing)
 //   signs in with the emailed code like anyone else, then gets an ADMIN SESSION: a random key kept in this script's
@@ -81,7 +83,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v22 (08-Dec-2026)';
+const VERSION = 'bridge v23b (09-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
@@ -90,7 +92,7 @@ const OTP_MINS      = 15;
 // ---------------- admin: Carla viewing as a parent (v22) ----------------
 
 const ADMIN_DEFAULT = 'carla@redrobinart.co.uk';
-const ADMIN_HOURS = 12, ADMIN_REMEMBER_DAYS = 30;
+const ADMIN_HOURS = 12, ADMIN_REMEMBER_DAYS = 90;   // v22b: was 30
 function admins_() {   // Settings › AdminEmails (";" between several); the default if the row is missing or blank
   let v = '';
   try { (static_().Settings || []).forEach(function (r) { if (String(r.Setting || '').trim() === 'AdminEmails') v = String(r.Value || ''); }); } catch (e) {}
@@ -354,7 +356,8 @@ function changeCore_(p, L) {
       const sid = String(id || '').replace(/^R/, ''), vals = sh.getDataRange().getDisplayValues(), h = vals[0];
       for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === sid) {
         const o = {}; h.forEach(function (k, j) { o[k] = vals[i][j]; }); o._row = i + 1;
-        return kids[String(o.Ref).trim()] && /^(booked|owed)/i.test(o.Status) ? o : null;
+        o._kid = d.keyOfPlace(d.enrolById[o.EnrolmentID] || { Ref: o.Ref });   // v23
+        return kids[o._kid] && /^(booked|owed)/i.test(o.Status) ? o : null;
       }
       return null;
     };
@@ -368,11 +371,11 @@ function changeCore_(p, L) {
       if (!isSession(from, fd) || started(from, fd)) return fail('closed', 'That class has already started, so it can\'t be swapped.');
       if (d.allSwaps.some(function (w) { return w.eid === p.eid && w.fd === fd; })) return fail('dup', 'That class has already been swapped.');
       if (op === 'swap') { const why = checkTarget(kid, from, fd, p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why); }
-      sh.appendRow([newSwapId_(), d.byId[from].Term, p.eid, kid.ref, kid.name, from, ukDate_(fd), op === 'swap' ? p.to : '', op === 'swap' ? ukDate_(p.td) : '',
+      sh.appendRow([newSwapId_(), d.byId[from].Term, p.eid, String((d.enrolById[p.eid] || {}).Ref || '').trim() || kid.ref, kid.name, from, ukDate_(fd), op === 'swap' ? p.to : '', op === 'swap' ? ukDate_(p.td) : '',
         op === 'swap' ? 'Booked' : 'Owed', admin ? 'My Red Robin app (Carla as family)' : 'My Red Robin app', stamp]);
     } else if (op === 'book' || op === 'toowed' || op === 'cancel') {
       const w = find(p.id); if (!w) return fail('gone', 'That swap has changed – please refresh.');
-      const kid = kids[String(w.Ref).trim()], fd = iso_(w.FromDate), td = iso_(w.ToDate);
+      const kid = kids[w._kid], fd = iso_(w.FromDate), td = iso_(w.ToDate);
       const missed = fd ? clsLbl_(d, w.FromClass, fd) : 'missed class not known', was = td ? clsLbl_(d, w.ToClass, td) : '';   // v21: for the log
       L.child = kid ? kid.name : w.Name;
       if (op === 'book') {
@@ -441,13 +444,15 @@ function data_(fresh) {
   });
   Object.keys(sessions).forEach(function (k) { sessions[k] = sessions[k].filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(); });
   const base = {}, enrolByRef = {}, enrolById = {}, termsByRef = {}, ownByRef = {}, nextByRef = {};
+  const keys = st.keys || { ref: {}, pid: {} };   // v23: a place belongs to a Rocker student (PersonID first, then its Ref)
+  const keyOfPlace = function (e) { e = e || {}; const r = String(e.Ref || '').trim(); return keys.pid[String(e.PersonID || '').trim()] || keys.ref[r] || r; };
   const nextT = (carry[term] || {}).next || '';   // v15: next term's places too, so a family can swap ahead (Chris, 01-Dec)
   tab('Enrolments').forEach(function (e) {
     if (!byId[e.ClassID]) return;
     enrolById[e.EnrolmentID] = e;
     if (/^left/i.test(e.Status)) return;
     base[e.ClassID] = (base[e.ClassID] || 0) + 1;                                         // places taken, any term – Absent students still hold their place, like the Rocker (Chris, 25-Nov 20:03)
-    const ref = String(e.Ref || '').trim(); if (!ref) return;
+    const ref = keyOfPlace(e); if (!ref) return;
     (termsByRef[ref] = termsByRef[ref] || {})[e.Term] = 1;
     (ownByRef[ref] = ownByRef[ref] || {})[e.ClassID] = 1;                                     // v11: their own classes in any term (not a swap target)                                   // terms they're active in: swaps can only go there
     if (e.Term !== term) { if (nextT && e.Term === nextT) (nextByRef[ref] = nextByRef[ref] || []).push({ eid: e.EnrolmentID, cid: e.ClassID }); return; }
@@ -461,7 +466,7 @@ function data_(fresh) {
     if (!r.SwapID || /^cancel/i.test(r.Status) || !e || !byId[r.FromClass]) return;
     const booked = /^booked/i.test(r.Status), owed = /^owed/i.test(r.Status);
     if (!booked && !owed) return; if (booked && !byId[r.ToClass]) return;
-    const w = { id: 'R' + r.SwapID, eid: r.EnrolmentID, sid: String(e.Ref).trim(), from: r.FromClass, fd: iso_(r.FromDate) || '',
+    const w = { id: 'R' + r.SwapID, eid: r.EnrolmentID, sid: keyOfPlace(e), from: r.FromClass, fd: iso_(r.FromDate) || '',
       to: booked ? r.ToClass : '', td: booked ? (iso_(r.ToDate) || '') : '', status: booked ? 'booked' : 'owed', real: true, cur: e.Term === term };
     w.wd = w.fd || iso_(r.Created);                                                                // v16: a banked swap with no missed date counts from the day it was banked
     const win = window_(blocks, w.wd); w.by = win ? win.by : '';                                  // v13: usable up to the end of the next half term
@@ -472,7 +477,7 @@ function data_(fresh) {
     if (w.cur || (booked && w.td >= today)) swaps.push(w);   // v6: last term's banked swaps are cleared
   });
   const paid = st.paid || {};   // v10: money paid per EnrolmentID
-  return { carry: carry, blocks: blocks, td: td, paid: paid, enrolById: enrolById, term: term, termEnd: termEnd, termDates: termDates, today: today, classes: classes, all: all, byId: byId, sessions: sessions, base: base, enrolByRef: enrolByRef, termsByRef: termsByRef, ownByRef: ownByRef, swaps: swaps, allSwaps: allSwaps, swapDelta: swapDelta, students: st.students, nextByRef: nextByRef, nextTerm: nextT };
+  return { carry: carry, blocks: blocks, td: td, paid: paid, enrolById: enrolById, term: term, termEnd: termEnd, termDates: termDates, today: today, classes: classes, all: all, byId: byId, sessions: sessions, base: base, enrolByRef: enrolByRef, termsByRef: termsByRef, ownByRef: ownByRef, swaps: swaps, allSwaps: allSwaps, swapDelta: swapDelta, students: st.students, nextByRef: nextByRef, nextTerm: nextT, keyOfPlace: keyOfPlace };
 }
 
 // Every student on the two registration forms, with the emails on their row. Columns are found by their heading.
@@ -511,8 +516,38 @@ function students_() {
       });
     });
   } catch (e) { Logger.log('Contacts emails not read: ' + e); }
+  // v23 (Carla, 08-Dec-2026): children are recognised by their Rocker student record, not by a registration-form row.
+  // Every form a student has filled in counts as theirs (emails merged), the household card's emails count, and a student
+  // with no form at all can sign in through the card. Places and swaps are matched to the student through
+  // Enrolments.PersonID (P + the StudentID's number, or the student's OldPersonID) or, failing that, the place's Ref.
+  KEYS_ = { ref: {}, pid: {} };
+  try {
+    const tabRows2 = function (name) { const sh = db_().getSheetByName(name); return sh ? objects_(sh.getDataRange().getDisplayValues()) : []; };
+    const gone2 = function (v) { return !!String(v || '').trim(); };
+    const cardEm = {};
+    tabRows2('Contacts').forEach(function (c) { if (c.ContactID && !gone2(c.Archived)) cardEm[c.ContactID] = [c.Email, c.Email2].map(normEmail_).filter(function (e) { return e.indexOf('@') > 0; }); });
+    const formBy = {}; out.forEach(function (o) { formBy[o.ref] = o; });
+    const usedForm = {}, merged = [];
+    tabRows2('Students').forEach(function (r) {
+      const key = String(r.StudentID || '').trim(); if (!key || gone2(r.Archived)) return;
+      const refs = String(r.Refs || '').split(/[,;\s]+/).map(function (x) { return x.trim(); }).filter(String)
+        .filter(function (x) { if (KEYS_.ref[x]) { Logger.log('Ref ' + x + ' is on two students: ' + KEYS_.ref[x] + ', ' + key); return false; } return true; });
+      const forms = refs.map(function (x) { return formBy[x]; }).filter(Boolean);
+      const emails = [];
+      forms.forEach(function (o) { usedForm[o.ref] = 1; o.emails.forEach(function (e) { if (emails.indexOf(e) < 0) emails.push(e); }); });
+      (cardEm[r.ContactID] || []).forEach(function (e) { if (emails.indexOf(e) < 0) emails.push(e); });
+      refs.forEach(function (x) { KEYS_.ref[x] = key; });
+      KEYS_.pid['P' + key.replace(/^\D+/, '')] = key; if (String(r.OldPersonID || '').trim()) KEYS_.pid[String(r.OldPersonID).trim()] = key;
+      const fName = forms.map(function (o) { return o.name; }).sort(function (x, y) { return y.length - x.length; })[0];   // the fullest name on their forms
+      merged.push({ ref: key, name: fName || String(r.Name || '').trim() || key,   // the name as on their (first) form, as before; the Rocker's name only if there's no form
+        adult: /adult/i.test(r.Type) || !!(forms[0] && forms[0].adult), emails: emails, refs: refs });
+    });
+    // forms not linked to any Rocker student still work as before (keyed by their form row)
+    return merged.concat(out.filter(function (o) { return !usedForm[o.ref]; }));
+  } catch (e) { Logger.log('Rocker students not read – using the forms only: ' + e); KEYS_ = { ref: {}, pid: {} }; }
   return out;
 }
+let KEYS_ = { ref: {}, pid: {} };
 
 // ---------------- personal links ----------------
 
@@ -530,11 +565,12 @@ function static_(fresh) {
   const cache = CacheService.getScriptCache(), stamp = fresh ? stamp_() : stampCached_();
   if (!fresh) {
     const got = cacheGet_(cache, 'static');
-    if (got && got.paid && (stamp ? got.stamp === stamp : got.stamp === '')) return (STATIC_ = got);   // unchanged since it was read
+    if (got && got.paid && got.keys && (stamp ? got.stamp === stamp : got.stamp === '')) return (STATIC_ = got);   // unchanged since it was read
   }
   const st = { stamp: stamp };
   STATIC_TABS.forEach(function (name) { const sh = db_().getSheetByName(name); st[name] = sh ? objects_(sh.getDataRange().getDisplayValues()) : []; });
   st.students = students_();
+  st.keys = KEYS_;   // v23
   st.paid = {};   // v10: only the totals per place are kept, not the payment rows
   const psh = db_().getSheetByName('Payments');
   if (psh) objects_(psh.getDataRange().getDisplayValues()).forEach(function (r) { if (r.EnrolmentID) st.paid[r.EnrolmentID] = (st.paid[r.EnrolmentID] || 0) + num_(r.Amount); });
