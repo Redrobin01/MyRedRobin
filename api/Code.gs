@@ -90,7 +90,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v25 (09-Dec-2026)';
+const VERSION = 'bridge v26 (09-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
@@ -579,7 +579,7 @@ function students_() {
       refs.forEach(function (x) { KEYS_.ref[x] = key; });
       KEYS_.pid['P' + key.replace(/^\D+/, '')] = key; if (String(r.OldPersonID || '').trim()) KEYS_.pid[String(r.OldPersonID).trim()] = key;
       const fName = forms.map(function (o) { return o.name; }).sort(function (x, y) { return y.length - x.length; })[0];   // the fullest name on their forms
-      merged.push({ ref: key, name: fName || String(r.Name || '').trim() || key,   // the name as on their (first) form, as before; the Rocker's name only if there's no form
+      merged.push({ ref: key, name: String(r.Name || '').trim() || fName || key,   // v26 (Carla, 09-Dec-2026): the name on their Rocker student record; their fullest form name only if the record has none
         adult: /adult/i.test(r.Type) || !!(forms[0] && forms[0].adult), emails: emails, refs: refs });
     });
     // forms not linked to any Rocker student still work as before (keyed by their form row)
