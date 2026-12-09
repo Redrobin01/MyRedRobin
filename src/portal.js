@@ -372,7 +372,7 @@ function ptManage(w){
   } else {
     if(toOpen) btns.push(`<button type="button" class="btn" data-pt="change|${w.id}">Change class</button>`);
     if(fromOpen && toOpen) btns.push(`<button type="button" class="btn" data-pt="undo|${w.id}">Cancel swap – back to ${esc(ptD(w.fd))}</button>`);
-    else if(toOpen) btns.push(`<button type="button" class="btn" data-pt="toowed|${w.id}">Cancel this class (book another later)</button>`);
+    if(toOpen) btns.push(`<button type="button" class="btn" data-pt="toowed|${w.id}">Cancel this class (bank for later)</button>`); /* Carla, 09-Dec-2026: offered even when the original class is still ahead */
   }
   const toC = w.to && classById(w.to);
   ptDialog(`<h2>${esc(nm)}'s swap</h2>
