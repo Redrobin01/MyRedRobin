@@ -65,6 +65,9 @@
 //      Deploy, then copy the "Web app URL" (ends in /exec) and send it to Chris.
 //   After a code change: Deploy > Manage deployments > pencil > Version: New version > Deploy (same URL).
 //
+// v24 (09-Dec-2026): THE SAME TAP ARRIVING TWICE (Carla). The app (0.19.1) sends a reference (rid) with each change; if the same
+// reference arrives again within 10 minutes it gets the first answer instead of a confusing error, and AppLog says "Same tap
+// arrived twice – the repeat was ignored". Older apps send no rid and work exactly as before.
 // v23b (09-Dec-2026): v23 (children recognised by their Rocker student record) merged with v22b (90-day "Keep me signed in").
 // v22b (09-Dec-2026): "Keep me signed in" for Carla now lasts 90 days instead of 30 (Carla's request). Nothing else changed.
 // v22 (08-Dec-2026): CARLA CAN VIEW AS ANY PARENT, AND NO MORE TEST FAMILIES (Chris, 10:42-10:46).
@@ -83,7 +86,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v23b (09-Dec-2026)';
+const VERSION = 'bridge v24 (09-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
@@ -304,6 +307,7 @@ function change_(p) {
   let out;
   try { out = changeCore_(p, L); }
   catch (err) { log_(L.email, L.fam, L.child, L.event, L.details, 'Error: ' + String(err && err.message || err), L.src); throw err; }
+  if (L.repeat) { log_(L.email, L.fam, L.child, L.event, L.details, 'Same tap arrived twice – the repeat was ignored', L.src); return out; } // v24
   log_(L.email, L.fam, L.child, L.event, L.details, out.ok ? 'OK' : (out.error === 'admin' ? 'Carla\'s sign-in had run out' : out.error === 'badcode' ? 'Sign-in not recognised' : (out.message || out.error)), L.src);
   return out;
 }
@@ -326,80 +330,95 @@ function changeCore_(p, L) {
   const admin = p.adm ? admin_(p.adm) : '';
   if (p.adm) { L.src = 'App (Carla)'; if (!admin) return adminCut_(); }
   const by = admin ? ' by Carla' : '';
+  // v24 (09-Dec-2026): THE SAME TAP ARRIVING TWICE. A phone sometimes sends the same request twice in the same second; the
+  // second used to fail with a confusing message ("That class has already started…") even though the first had worked.
+  // The app now sends a reference (rid) with every confirmed tap; a repeat of the same reference gets the first one's answer.
+  const rid = String(p.rid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40), cache = CacheService.getScriptCache();
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  let res;
   try {
-    const d = data_(), fam = realFamily_(d, row.email);
-    if (!fam) { L.details = 'Email no longer matches a current student'; return { ok: false, error: 'badcode' }; }
-    L.fam = (admin ? 'Carla as ' : '') + fam.label; const ds = describe_(d, p, fam); L.child = ds.child; L.details = ds.details;
-    const kids = {}; fam.kids.forEach(function (k) { kids[k.ref] = k; });
-    const sh = db_().getSheetByName('Swaps');
-    if (!sh) throw new Error('No Swaps tab in the database.');
-    const op = String(p.op || '');
-    const fail = function (error, message) { return { ok: false, error: error, message: message }; };
-    const started = function (cid, iso) { return startsAt_(d.byId[cid], iso) <= nowLondon_(); };
-    const isSession = function (cid, iso) { return (d.sessions[cid] || []).indexOf(iso) >= 0; };
-    const places = function (cid, iso) { return (d.base[cid] || 0) + (d.swapDelta[cid + '|' + iso] || 0); };
-    const maxOf = function (c) { return maxFor_(d, c); };
-    const checkTarget = function (kid, fromCid, fd, to, td) {   // can this child come to class `to` on `td` instead?
-      const c = d.byId[to], own = d.byId[fromCid];
-      if (!c || !own || groupOf_(c) !== groupOf_(own)) return 'That class isn\'t available.';
-      if (noSwapTo_(c)) return 'That class isn\'t available for swaps.';   // the children's Sunday 3pm GCSE class (Chris, 25-Nov 19:57)
-      if (kid.enr.some(function (x) { return x.cid === to; }) || (kid.own || []).indexOf(to) >= 0) return 'That\'s already one of their own classes.';
-      if (!isSession(to, td) || started(to, td)) return 'That class has already started or isn\'t running.';
-      if ((kid.terms || []).indexOf(c.Term) < 0 && Object.keys(d.termsByRef[kid.ref] || {}).indexOf(c.Term) < 0) return 'They aren\'t booked into that term.';
-      const win = window_(d.blocks, fd);   // v13: this half term or the next
-      if (!win || td > win.by || (String(c.Term) !== String(own.Term) && String(c.Term) !== String(win.nextTerm))) return 'Swaps can be used up to ' + ukDate_(win ? win.by : '') + ' (this half term or the next).';
-      if (places(to, td) >= maxOf(c)) return 'full';
-      return '';
-    };
-    const find = function (id) {   // a swap in the Swaps tab that belongs to this family
-      const sid = String(id || '').replace(/^R/, ''), vals = sh.getDataRange().getDisplayValues(), h = vals[0];
-      for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === sid) {
-        const o = {}; h.forEach(function (k, j) { o[k] = vals[i][j]; }); o._row = i + 1;
-        o._kid = d.keyOfPlace(d.enrolById[o.EnrolmentID] || { Ref: o.Ref });   // v23
-        return kids[o._kid] && /^(booked|owed)/i.test(o.Status) ? o : null;
-      }
-      return null;
-    };
-    const stamp = Utilities.formatDate(new Date(), 'Europe/London', 'dd-MMM-yyyy HH:mm');
-    if (op === 'swap' || op === 'later') {
-      const placesOf = function (k) { return k.enr.concat(k.next || []); };   // v15: this term's or next term's place
-      const kid = fam.kids.filter(function (k) { return placesOf(k).some(function (x) { return x.eid === p.eid; }); })[0];
-      if (!kid) return fail('bad', 'That child isn\'t in this family.');
-      const enr = placesOf(kid).filter(function (x) { return x.eid === p.eid; })[0], from = enr.cid, fd = String(p.fd || '');
-      if (p.from && p.from !== from) return fail('bad', 'That isn\'t their class.');
-      if (!isSession(from, fd) || started(from, fd)) return fail('closed', 'That class has already started, so it can\'t be swapped.');
-      if (d.allSwaps.some(function (w) { return w.eid === p.eid && w.fd === fd; })) return fail('dup', 'That class has already been swapped.');
-      if (op === 'swap') { const why = checkTarget(kid, from, fd, p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why); }
-      sh.appendRow([newSwapId_(), d.byId[from].Term, p.eid, String((d.enrolById[p.eid] || {}).Ref || '').trim() || kid.ref, kid.name, from, ukDate_(fd), op === 'swap' ? p.to : '', op === 'swap' ? ukDate_(p.td) : '',
-        op === 'swap' ? 'Booked' : 'Owed', admin ? 'My Red Robin app (Carla as family)' : 'My Red Robin app', stamp]);
-    } else if (op === 'book' || op === 'toowed' || op === 'cancel') {
-      const w = find(p.id); if (!w) return fail('gone', 'That swap has changed – please refresh.');
-      const kid = kids[w._kid], fd = iso_(w.FromDate), td = iso_(w.ToDate);
-      const missed = fd ? clsLbl_(d, w.FromClass, fd) : 'missed class not known', was = td ? clsLbl_(d, w.ToClass, td) : '';   // v21: for the log
-      L.child = kid ? kid.name : w.Name;
-      if (op === 'book') {
-        const now = p.to && p.td ? clsLbl_(d, p.to, String(p.td)) : '';
-        if (/^booked/i.test(w.Status)) { L.event = 'Changed a booking'; L.details = 'Missing ' + missed + ': ' + was + ' → ' + now; }
-        else L.details = 'Missing ' + missed + ' → in ' + now;
-        if (/^booked/i.test(w.Status) && td && started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be changed.');
-        const why = checkTarget(kid, w.FromClass, fd || iso_(w.Created), p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why);
-        sh.getRange(w._row, 8, 1, 4).setValues([[p.to, ukDate_(p.td), 'Booked', noteAdd_(w.Note, 'changed in the app' + by + ' ' + stamp)]]);
-      } else if (op === 'toowed') {
-        L.details = 'Missing ' + missed + ': no longer coming ' + was + ' – banked again';
-        if (!/^booked/i.test(w.Status) || started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be cancelled.');
-        sh.getRange(w._row, 8, 1, 4).setValues([['', '', 'Owed', noteAdd_(w.Note, 'class cancelled in the app' + by + ' ' + stamp)]]);
-      } else {
-        L.details = 'Missing ' + missed + (was ? ' (was coming ' + was + ')' : ' (banked)') + ' – now coming to their own class';
-        if (started(w.FromClass, fd) || (/^booked/i.test(w.Status) && td && started(w.ToClass, td))) return fail('closed', 'Too late to cancel this swap.');
-        sh.getRange(w._row, 10, 1, 2).setValues([['Cancelled', noteAdd_(w.Note, 'cancelled in the app' + by + ' ' + stamp)]]);
-      }
-    } else return fail('bad', 'Unknown change.');
-    SpreadsheetApp.flush();
-    restamp_();
+    let prev = null; if (rid) try { prev = cache.get('rid_' + rid); } catch (e) {}
+    if (prev) { L.repeat = true; const o = JSON.parse(prev); res = o.res; L.fam = o.fam || ''; L.child = o.child || ''; L.details = o.details || ''; }
+    else {
+      res = changeLocked_(p, L, row, admin, by);
+      if (rid) try { cache.put('rid_' + rid, JSON.stringify({ res: res, fam: L.fam, child: L.child, details: L.details }), 600); } catch (e) {}
+    }
   } finally { lock.releaseLock(); }
-  const fresh = family_({ code: code });
-  return { ok: true, data: fresh };
+  if (!res.ok) return res;
+  return { ok: true, data: family_({ code: code }) };
+}
+// The change itself, made while holding the lock (v24: split out of changeCore_, otherwise unchanged)
+function changeLocked_(p, L, row, admin, by) {
+  const d = data_(), fam = realFamily_(d, row.email);
+  if (!fam) { L.details = 'Email no longer matches a current student'; return { ok: false, error: 'badcode' }; }
+  L.fam = (admin ? 'Carla as ' : '') + fam.label; const ds = describe_(d, p, fam); L.child = ds.child; L.details = ds.details;
+  const kids = {}; fam.kids.forEach(function (k) { kids[k.ref] = k; });
+  const sh = db_().getSheetByName('Swaps');
+  if (!sh) throw new Error('No Swaps tab in the database.');
+  const op = String(p.op || '');
+  const fail = function (error, message) { return { ok: false, error: error, message: message }; };
+  const started = function (cid, iso) { return startsAt_(d.byId[cid], iso) <= nowLondon_(); };
+  const isSession = function (cid, iso) { return (d.sessions[cid] || []).indexOf(iso) >= 0; };
+  const places = function (cid, iso) { return (d.base[cid] || 0) + (d.swapDelta[cid + '|' + iso] || 0); };
+  const maxOf = function (c) { return maxFor_(d, c); };
+  const checkTarget = function (kid, fromCid, fd, to, td) {   // can this child come to class `to` on `td` instead?
+    const c = d.byId[to], own = d.byId[fromCid];
+    if (!c || !own || groupOf_(c) !== groupOf_(own)) return 'That class isn\'t available.';
+    if (noSwapTo_(c)) return 'That class isn\'t available for swaps.';   // the children's Sunday 3pm GCSE class (Chris, 25-Nov 19:57)
+    if (kid.enr.some(function (x) { return x.cid === to; }) || (kid.own || []).indexOf(to) >= 0) return 'That\'s already one of their own classes.';
+    if (!isSession(to, td) || started(to, td)) return 'That class has already started or isn\'t running.';
+    if ((kid.terms || []).indexOf(c.Term) < 0 && Object.keys(d.termsByRef[kid.ref] || {}).indexOf(c.Term) < 0) return 'They aren\'t booked into that term.';
+    const win = window_(d.blocks, fd);   // v13: this half term or the next
+    if (!win || td > win.by || (String(c.Term) !== String(own.Term) && String(c.Term) !== String(win.nextTerm))) return 'Swaps can be used up to ' + ukDate_(win ? win.by : '') + ' (this half term or the next).';
+    if (places(to, td) >= maxOf(c)) return 'full';
+    return '';
+  };
+  const find = function (id) {   // a swap in the Swaps tab that belongs to this family
+    const sid = String(id || '').replace(/^R/, ''), vals = sh.getDataRange().getDisplayValues(), h = vals[0];
+    for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === sid) {
+      const o = {}; h.forEach(function (k, j) { o[k] = vals[i][j]; }); o._row = i + 1;
+      o._kid = d.keyOfPlace(d.enrolById[o.EnrolmentID] || { Ref: o.Ref });   // v23
+      return kids[o._kid] && /^(booked|owed)/i.test(o.Status) ? o : null;
+    }
+    return null;
+  };
+  const stamp = Utilities.formatDate(new Date(), 'Europe/London', 'dd-MMM-yyyy HH:mm');
+  if (op === 'swap' || op === 'later') {
+    const placesOf = function (k) { return k.enr.concat(k.next || []); };   // v15: this term's or next term's place
+    const kid = fam.kids.filter(function (k) { return placesOf(k).some(function (x) { return x.eid === p.eid; }); })[0];
+    if (!kid) return fail('bad', 'That child isn\'t in this family.');
+    const enr = placesOf(kid).filter(function (x) { return x.eid === p.eid; })[0], from = enr.cid, fd = String(p.fd || '');
+    if (p.from && p.from !== from) return fail('bad', 'That isn\'t their class.');
+    if (!isSession(from, fd) || started(from, fd)) return fail('closed', 'That class has already started, so it can\'t be swapped.');
+    if (d.allSwaps.some(function (w) { return w.eid === p.eid && w.fd === fd; })) return fail('dup', 'That class has already been swapped.');
+    if (op === 'swap') { const why = checkTarget(kid, from, fd, p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why); }
+    sh.appendRow([newSwapId_(), d.byId[from].Term, p.eid, String((d.enrolById[p.eid] || {}).Ref || '').trim() || kid.ref, kid.name, from, ukDate_(fd), op === 'swap' ? p.to : '', op === 'swap' ? ukDate_(p.td) : '',
+      op === 'swap' ? 'Booked' : 'Owed', admin ? 'My Red Robin app (Carla as family)' : 'My Red Robin app', stamp]);
+  } else if (op === 'book' || op === 'toowed' || op === 'cancel') {
+    const w = find(p.id); if (!w) return fail('gone', 'That swap has changed – please refresh.');
+    const kid = kids[w._kid], fd = iso_(w.FromDate), td = iso_(w.ToDate);
+    const missed = fd ? clsLbl_(d, w.FromClass, fd) : 'missed class not known', was = td ? clsLbl_(d, w.ToClass, td) : '';   // v21: for the log
+    L.child = kid ? kid.name : w.Name;
+    if (op === 'book') {
+      const now = p.to && p.td ? clsLbl_(d, p.to, String(p.td)) : '';
+      if (/^booked/i.test(w.Status)) { L.event = 'Changed a booking'; L.details = 'Missing ' + missed + ': ' + was + ' → ' + now; }
+      else L.details = 'Missing ' + missed + ' → in ' + now;
+      if (/^booked/i.test(w.Status) && td && started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be changed.');
+      const why = checkTarget(kid, w.FromClass, fd || iso_(w.Created), p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why);
+      sh.getRange(w._row, 8, 1, 4).setValues([[p.to, ukDate_(p.td), 'Booked', noteAdd_(w.Note, 'changed in the app' + by + ' ' + stamp)]]);
+    } else if (op === 'toowed') {
+      L.details = 'Missing ' + missed + ': no longer coming ' + was + ' – banked again';
+      if (!/^booked/i.test(w.Status) || started(w.ToClass, td)) return fail('closed', 'That class has already started, so it can\'t be cancelled.');
+      sh.getRange(w._row, 8, 1, 4).setValues([['', '', 'Owed', noteAdd_(w.Note, 'class cancelled in the app' + by + ' ' + stamp)]]);
+    } else {
+      L.details = 'Missing ' + missed + (was ? ' (was coming ' + was + ')' : ' (banked)') + ' – now coming to their own class';
+      if (started(w.FromClass, fd) || (/^booked/i.test(w.Status) && td && started(w.ToClass, td))) return fail('closed', 'Too late to cancel this swap.');
+      sh.getRange(w._row, 10, 1, 2).setValues([['Cancelled', noteAdd_(w.Note, 'cancelled in the app' + by + ' ' + stamp)]]);
+    }
+  } else return fail('bad', 'Unknown change.');
+  SpreadsheetApp.flush();
+  restamp_();
+  return { ok: true };
 }
 
 function startsAt_(c, iso) {   // "2026-11-30 16:30" for a class on that date
