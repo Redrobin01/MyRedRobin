@@ -1053,7 +1053,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxA3NRyeK-0ITj0Tkk9Llb96AWpTq_ugmwolVB7PPcwf5FVL0EsdXjhbx973WoPK1c/exec", "version": "0.19.1", "demo": false, "test": true};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxA3NRyeK-0ITj0Tkk9Llb96AWpTq_ugmwolVB7PPcwf5FVL0EsdXjhbx973WoPK1c/exec", "version": "0.19.2", "demo": false, "test": true};
 </script>
 <script>
 
@@ -1461,6 +1461,13 @@ function ptClick(el){
   if(k==="kid"){ PT.sblk = null; PT.snext = false; PT.sid = p[1]; render(); window.scrollTo(0,0); return; }
   if(k==="all"){ PT.all[p[1]] = !PT.all[p[1]]; render(); return; }
   if(k==="swap"){ const kid = ptKid(p[1]); ptPickReset();
+    /* Carla, 09-Dec-2026: a child with a banked swap – check they don't mean to use it (Swap › means "missing this class") */
+    const owedN = PT.swaps.filter(w=>w.sid===kid.ref && w.status==="owed").length, nm = esc(ptFirst(kid.name));
+    if(owedN && p[4]!=="1"){ ptDialog(`<h2>${nm} already has ${owedN>1?`${owedN} banked swaps`:"a banked swap"}</h2>
+      <p>Do you want to use ${owedN>1?"one":"it"}? Tapping <b>Swap</b> here means ${nm} will miss <b>${ptWhenH(p[2], p[3])}</b>.</p>
+      <div class="ptbtns"><button type="button" class="btn primary" data-pt="bankgo|${esc(kid.ref)}">Use banked swap</button>
+      <button type="button" class="btn" data-pt="swap|${esc(kid.ref)}|${esc(p[2])}|${esc(p[3])}|1">No – ${nm} will miss ${esc(ptD(p[3]))}</button></div>
+      <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
     if(ptUsed(kid.ref)>=PT_LIMIT){ ptDialog(`<h2>No swaps left</h2><p>${esc(ptFirst(kid.name))} has used both swaps this term. Please contact Carla if you need to miss this class.</p><div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`); return; }
     ptPicker(kid, "swap", p[2], p[3]); return; }
   if(k==="pnav"){ const [ , blk, wk, mode, sid, cid, ref] = p; PT._pk = {...(PT._pk||{}), blk: blk===""?null:blk, wk: wk||null}; ptPicker(ptKid(sid), mode, cid, ref); return; } /* keeps pk.next */
