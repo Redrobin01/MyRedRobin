@@ -154,7 +154,7 @@ function otpScreen(){
     <label class="ptlbl" for="rr-otp">Your code</label>
     <div class="ptsearch"><input id="rr-otp" class="ptsel rrotpin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" value=""></div>
     ${APP.otpMsg?`<p class="ptnone">${APP.otpMsg}</p>`:""}
-    ${APP.otpAdmin?`<label class="rrkeep"><input type="checkbox" id="rr-keep"${APP.keep?" checked":""}> Keep me signed in on this device for 30 days</label>`:""}
+    ${APP.otpAdmin?`<label class="rrkeep"><input type="checkbox" id="rr-keep"${APP.keep?" checked":""}> Keep me signed in on this device for 90 days</label>`:""}
     <button type="button" id="rr-otpgo" class="btn primary ptbig" data-rr="otpgo" disabled>Sign in</button>
     <div class="rrotplinks"><button type="button" class="ptlink" data-rr="otpresend">Send a new code</button><button type="button" class="ptlink" data-rr="otpback">Use a different email</button></div>
     <p class="rrver">Version ${esc(CONFIG.version)}</p></div>`;
@@ -192,7 +192,7 @@ function forget(){ store.set(""); snap.clear(); APP.stale = false; APP.pend = nu
 
 /* ----- CARLA VIEWING AS A PARENT (bridge v22, Chris 08-Dec-2026) -----
    Carla signs in with her own email and the emailed code like anyone else. The bridge then gives this phone an admin key
-   (12 hours, or 30 days with "Keep me signed in" – only then is it kept after the app is closed) and the list of parents.
+   (12 hours, or 90 days with "Keep me signed in" – only then is it kept after the app is closed) and the list of parents.
    She types part of a parent's name, a child's name or an email, picks one, and sees the app exactly as that family does,
    with a strip at the top saying so. Her swaps are real; the bridge logs them as "Carla as …". Nothing about the family is
    remembered on her phone, and the parents list is only held while the app is open. */
@@ -371,7 +371,12 @@ ptClick = function(el){
    and writes the Swaps tab. Only when it says OK does the family see "Swap confirmed!". Test families stay a demo. */
 const SAVES = {do:1, dolater:1, doundo:1, dotoowed:1};
 function saving(){ return !CONFIG.demo && APP.data; }
+let SAVING = false; /* 09-Dec-2026: a double tap sent the same change twice – ignore taps while one is being saved */
 async function saveChange(el, k, p){
+  if(SAVING) return; SAVING = true;
+  try{ return await saveChange1(el, k, p); } finally { SAVING = false; }
+}
+async function saveChange1(el, k, p){
   let req, done;
   if(k==="do"){ const [ , mode, sid, own, ref, cid, iso] = p, kid = ptKid(sid);
     if(mode==="swap"){ req = {op:"swap", eid:ptEidOf(kid, own), from:own, fd:ref, to:cid, td:iso}; }
