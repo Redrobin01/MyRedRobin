@@ -35,6 +35,9 @@
 //   place in the class numbers, so nothing else changes.
 // v8 (26-Nov-2026): sends the term dates (this term and later ones, from the TermDates tab) for the app's
 //   "Term dates" button: start, end, half term and any days off.
+// v29 (10-Dec-2026, Chris): no Refs and no P numbers. A registration form belongs to the student(s) in its "Student number"
+//   column; forms with none, or "Dismissed", don't sign anyone in. A place belongs to the student in its StudentID column.
+//   Swaps booked in the app leave the Ref column blank.
 // v28 (10-Dec-2026, Chris): a place's student can be given as S#### (new StudentID column) as well as the old P#### PersonID.
 // v7 (26-Nov-2026): FASTER. The sheets that rarely change (Settings, Classes, TermDates, Sessions, Enrolments and the
 //   two registration forms) are remembered, and only read again when Google Drive says one of the three spreadsheets
@@ -93,7 +96,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v28 (10-Dec-2026)';
+const VERSION = 'bridge v29 (10-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
@@ -401,7 +404,7 @@ function changeLocked_(p, L, row, admin, by) {
     const sid = String(id || '').replace(/^R/, ''), vals = sh.getDataRange().getDisplayValues(), h = vals[0];
     for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === sid) {
       const o = {}; h.forEach(function (k, j) { o[k] = vals[i][j]; }); o._row = i + 1;
-      o._kid = d.keyOfPlace(d.enrolById[o.EnrolmentID] || { Ref: o.Ref });   // v23
+      o._kid = d.keyOfPlace(d.enrolById[o.EnrolmentID]);   // v29: the swap's own place says whose it is
       return kids[o._kid] && /^(booked|owed)/i.test(o.Status) ? o : null;
     }
     return null;
@@ -416,7 +419,7 @@ function changeLocked_(p, L, row, admin, by) {
     if (!isSession(from, fd) || started(from, fd)) return fail('closed', 'That class has already started, so it can\'t be swapped.');
     if (d.allSwaps.some(function (w) { return w.eid === p.eid && w.fd === fd; })) return fail('dup', 'That class has already been swapped.');
     if (op === 'swap') { const why = checkTarget(kid, from, fd, p.to, p.td); if (why) return why === 'full' ? fail('full', 'Sorry – that class has just filled up.') : fail('bad', why); }
-    sh.appendRow([newSwapId_(), d.byId[from].Term, p.eid, String((d.enrolById[p.eid] || {}).Ref || '').trim() || kid.ref, kid.name, from, ukDate_(fd), op === 'swap' ? p.to : '', op === 'swap' ? ukDate_(p.td) : '',
+    sh.appendRow([newSwapId_(), d.byId[from].Term, p.eid, '', kid.name, from, ukDate_(fd), op === 'swap' ? p.to : '', op === 'swap' ? ukDate_(p.td) : '',
       op === 'swap' ? 'Booked' : 'Owed', admin ? 'My Red Robin app (Carla as family)' : 'My Red Robin app', stamp]);
   } else if (op === 'book' || op === 'toowed' || op === 'cancel') {
     const w = find(p.id); if (!w) return fail('gone', 'That swap has changed – please refresh.');
@@ -487,8 +490,7 @@ function data_(fresh) {
   });
   Object.keys(sessions).forEach(function (k) { sessions[k] = sessions[k].filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(); });
   const base = {}, enrolByRef = {}, enrolById = {}, termsByRef = {}, ownByRef = {}, nextByRef = {};
-  const keys = st.keys || { ref: {}, pid: {} };   // v23: a place belongs to a Rocker student (PersonID first, then its Ref)
-  const keyOfPlace = function (e) { e = e || {}; const r = String(e.Ref || '').trim(); return keys.pid[String(e.StudentID || e.PersonID || '').trim()] || keys.ref[r] || r; };   // v28: the place's StudentID (or the old PersonID column)
+  const keyOfPlace = function (e) { return String((e || {}).StudentID || '').trim().toUpperCase(); };   // v29 (Chris, 10-Dec-2026): a place belongs to the student in its StudentID column – no Ref, no P numbers
   const nextT = (carry[term] || {}).next || '';   // v15: next term's places too, so a family can swap ahead (Chris, 01-Dec)
   tab('Enrolments').forEach(function (e) {
     if (!byId[e.ClassID]) return;
@@ -523,74 +525,53 @@ function data_(fresh) {
   return { carry: carry, blocks: blocks, td: td, paid: paid, enrolById: enrolById, term: term, termEnd: termEnd, termDates: termDates, today: today, classes: classes, all: all, byId: byId, sessions: sessions, base: base, enrolByRef: enrolByRef, termsByRef: termsByRef, ownByRef: ownByRef, swaps: swaps, allSwaps: allSwaps, swapDelta: swapDelta, students: st.students, nextByRef: nextByRef, nextTerm: nextT, keyOfPlace: keyOfPlace };
 }
 
-// Every student on the two registration forms, with the emails on their row. Columns are found by their heading.
+// v29 (Chris, 10-Dec-2026): every Rocker student (Students tab, not archived) with the emails that can sign in for them:
+// the emails on each registration form whose "Student number" column names them ("S0640", or "S0154, S0155" for twins),
+// plus the emails on their household card (Contacts: Email and Email2). Forms with no student number, or "Dismissed",
+// are left out. No Refs and no P numbers. Columns are found by their heading.
 function students_() {
-  const out = [];
   const read = function (id, tabName) { const sh = SpreadsheetApp.openById(id).getSheetByName(tabName); return sh ? sh.getDataRange().getDisplayValues() : []; };
   const col = function (head, re, not) { for (let i = 0; i < head.length; i++) { const h = norm_(head[i]); if (re.test(h) && !(not && not.test(h))) return i; } return -1; };
+  const sidsOf = function (v) { return String(v || '').split(/\s*,\s*/).map(function (x) { return x.trim().toUpperCase(); }).filter(function (x) { return /^S\d+$/.test(x); }); };
+  const byS = {};   // student number -> what their forms say
+  const addForm = function (sids, name, adult, emails) {
+    sids.forEach(function (sid) {
+      const o = byS[sid] || (byS[sid] = { fname: '', adult: false, emails: [] });
+      if (name.length > o.fname.length) o.fname = name;   // the fullest name on their forms
+      if (adult) o.adult = true;
+      emails.forEach(function (e) { if (o.emails.indexOf(e) < 0) o.emails.push(e); });
+    });
+  };
   const kids = read(FORM_ID, 'Form Responses 1');
   if (kids.length) {
-    const h = kids[0], cN = col(h, /child.?s name/), c1 = col(h, /^parent 1 e ?mail/), c2 = col(h, /^parent 2 e ?mail/);
-    kids.forEach(function (r, i) {
-      if (i < 2 || cN < 0 || !String(r[cN] || '').trim()) return;           // row 1 headings, row 2 Carla's test entry
-      out.push({ ref: String(i - 2), name: String(r[cN]).trim(), adult: false, emails: [r[c1], r[c2]].map(normEmail_).filter(String) });
+    const h = kids[0], cN = col(h, /child.?s name/), c1 = col(h, /^parent 1 e ?mail/), c2 = col(h, /^parent 2 e ?mail/), cS = col(h, /^student number/);
+    if (cS >= 0) kids.forEach(function (r, i) {
+      if (i < 1 || cN < 0 || !String(r[cN] || '').trim()) return;           // row 1 headings
+      addForm(sidsOf(r[cS]), String(r[cN]).trim(), false, [r[c1], r[c2]].map(normEmail_).filter(String));
     });
   }
   const ads = read(ADULT_FORM_ID, 'Form responses 1');
   if (ads.length) {
-    const h = ads[0], cN = col(h, /^name/), cE = col(h, /^e ?mail$/), cOld = col(h, /e ?mail address/);
-    ads.forEach(function (r, i) {
+    const h = ads[0], cN = col(h, /^name/), cE = col(h, /^e ?mail$/), cOld = col(h, /e ?mail address/), cS = col(h, /^student number/);
+    if (cS >= 0) ads.forEach(function (r, i) {
       if (i < 1 || cN < 0 || !String(r[cN] || '').trim()) return;
-      out.push({ ref: 'A' + i, name: String(r[cN]).trim(), adult: true, emails: [r[cE], r[cOld]].map(normEmail_).filter(String) });
+      addForm(sidsOf(r[cS]), String(r[cN]).trim(), true, [r[cE], r[cOld]].map(normEmail_).filter(String));
     });
   }
-  // v19 (Chris, 03-Dec-2026): the emails on the student's household card in the Rocker (Contacts: Email and Email2 – the
-  // main and second person) can sign in too, as well as the ones on the registration form. Linked through Students.Refs.
-  try {
-    const tabRows = function (name) { const sh = db_().getSheetByName(name); return sh ? objects_(sh.getDataRange().getDisplayValues()) : []; };
-    const gone = function (v) { return !!String(v || '').trim(); };   // archived or deleted
-    const byC = {};
-    tabRows('Contacts').forEach(function (c) { if (c.ContactID && !gone(c.Archived)) byC[c.ContactID] = [c.Email, c.Email2].map(normEmail_).filter(function (e) { return e.indexOf('@') > 0; }); });
-    const byRef = {}; out.forEach(function (o) { (byRef[o.ref] = byRef[o.ref] || []).push(o); });
-    tabRows('Students').forEach(function (st) {
-      if (gone(st.Archived) || !byC[st.ContactID]) return;
-      String(st.Refs || '').split(/[,;\s]+/).filter(String).forEach(function (ref) {
-        (byRef[ref] || []).forEach(function (o) { byC[st.ContactID].forEach(function (e) { if (o.emails.indexOf(e) < 0) o.emails.push(e); }); });
-      });
-    });
-  } catch (e) { Logger.log('Contacts emails not read: ' + e); }
-  // v23 (Carla, 08-Dec-2026): children are recognised by their Rocker student record, not by a registration-form row.
-  // Every form a student has filled in counts as theirs (emails merged), the household card's emails count, and a student
-  // with no form at all can sign in through the card. Places and swaps are matched to the student through
-  // Enrolments.PersonID (P + the StudentID's number, or the student's OldPersonID) or, failing that, the place's Ref.
-  KEYS_ = { ref: {}, pid: {} };
-  try {
-    const tabRows2 = function (name) { const sh = db_().getSheetByName(name); return sh ? objects_(sh.getDataRange().getDisplayValues()) : []; };
-    const gone2 = function (v) { return !!String(v || '').trim(); };
-    const cardEm = {};
-    tabRows2('Contacts').forEach(function (c) { if (c.ContactID && !gone2(c.Archived)) cardEm[c.ContactID] = [c.Email, c.Email2].map(normEmail_).filter(function (e) { return e.indexOf('@') > 0; }); });
-    const formBy = {}; out.forEach(function (o) { formBy[o.ref] = o; });
-    const usedForm = {}, merged = [];
-    tabRows2('Students').forEach(function (r) {
-      const key = String(r.StudentID || '').trim(); if (!key || gone2(r.Archived)) return;
-      const refs = String(r.Refs || '').split(/[,;\s]+/).map(function (x) { return x.trim(); }).filter(String)
-        .filter(function (x) { if (KEYS_.ref[x]) { Logger.log('Ref ' + x + ' is on two students: ' + KEYS_.ref[x] + ', ' + key); return false; } return true; });
-      const forms = refs.map(function (x) { return formBy[x]; }).filter(Boolean);
-      const emails = [];
-      forms.forEach(function (o) { usedForm[o.ref] = 1; o.emails.forEach(function (e) { if (emails.indexOf(e) < 0) emails.push(e); }); });
-      (cardEm[r.ContactID] || []).forEach(function (e) { if (emails.indexOf(e) < 0) emails.push(e); });
-      refs.forEach(function (x) { KEYS_.ref[x] = key; });
-      KEYS_.pid['P' + key.replace(/^\D+/, '')] = key; KEYS_.pid[key] = key; if (String(r.OldPersonID || '').trim()) KEYS_.pid[String(r.OldPersonID).trim()] = key;   // v28: S#### too, ready for PersonID → StudentID
-      const fName = forms.map(function (o) { return o.name; }).sort(function (x, y) { return y.length - x.length; })[0];   // the fullest name on their forms
-      merged.push({ ref: key, name: String(r.Name || '').trim() || fName || key,   // v26 (Carla, 09-Dec-2026): the name on their Rocker student record; their fullest form name only if the record has none
-        adult: /adult/i.test(r.Type) || !!(forms[0] && forms[0].adult), emails: emails, refs: refs });
-    });
-    // forms not linked to any Rocker student still work as before (keyed by their form row)
-    return merged.concat(out.filter(function (o) { return !usedForm[o.ref]; }));
-  } catch (e) { Logger.log('Rocker students not read – using the forms only: ' + e); KEYS_ = { ref: {}, pid: {} }; }
+  const tabRows = function (name) { const sh = db_().getSheetByName(name); return sh ? objects_(sh.getDataRange().getDisplayValues()) : []; };
+  const gone = function (v) { return !!String(v || '').trim(); };   // archived or deleted
+  const cardEm = {};
+  tabRows('Contacts').forEach(function (c) { if (c.ContactID && !gone(c.Archived)) cardEm[c.ContactID] = [c.Email, c.Email2].map(normEmail_).filter(function (e) { return e.indexOf('@') > 0; }); });
+  const out = [];
+  tabRows('Students').forEach(function (r) {
+    const sid = String(r.StudentID || '').trim().toUpperCase(); if (!sid || gone(r.Archived)) return;
+    const f = byS[sid] || { fname: '', adult: false, emails: [] }, emails = f.emails.slice();
+    (cardEm[r.ContactID] || []).forEach(function (e) { if (emails.indexOf(e) < 0) emails.push(e); });
+    out.push({ ref: sid, name: String(r.Name || '').trim() || f.fname || sid,   // v26: the name on their Rocker student record; their fullest form name only if the record has none
+      adult: /adult/i.test(r.Type) || f.adult, emails: emails });
+  });
   return out;
 }
-let KEYS_ = { ref: {}, pid: {} };
 
 // ---------------- personal links ----------------
 
@@ -608,12 +589,11 @@ function static_(fresh) {
   const cache = CacheService.getScriptCache(), stamp = fresh ? stamp_() : stampCached_();
   if (!fresh) {
     const got = cacheGet_(cache, 'static');
-    if (got && got.paid && got.keys && (stamp ? got.stamp === stamp : got.stamp === '')) return (STATIC_ = got);   // unchanged since it was read
+    if (got && got.paid && got.v === 29 && (stamp ? got.stamp === stamp : got.stamp === '')) return (STATIC_ = got);   // unchanged since it was read
   }
-  const st = { stamp: stamp };
+  const st = { stamp: stamp, v: 29 };   // v29: anything cached by an older version is read again
   STATIC_TABS.forEach(function (name) { const sh = db_().getSheetByName(name); st[name] = sh ? objects_(sh.getDataRange().getDisplayValues()) : []; });
   st.students = students_();
-  st.keys = KEYS_;   // v23
   st.paid = {};   // v10: only the totals per place are kept, not the payment rows
   const psh = db_().getSheetByName('Payments');
   if (psh) objects_(psh.getDataRange().getDisplayValues()).forEach(function (r) { if (r.EnrolmentID) st.paid[r.EnrolmentID] = (st.paid[r.EnrolmentID] || 0) + num_(r.Amount); });
