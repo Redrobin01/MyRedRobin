@@ -35,6 +35,7 @@
 //   place in the class numbers, so nothing else changes.
 // v8 (26-Nov-2026): sends the term dates (this term and later ones, from the TermDates tab) for the app's
 //   "Term dates" button: start, end, half term and any days off.
+// v28 (10-Dec-2026, Chris): a place's student can be given as S#### (new StudentID column) as well as the old P#### PersonID.
 // v7 (26-Nov-2026): FASTER. The sheets that rarely change (Settings, Classes, TermDates, Sessions, Enrolments and the
 //   two registration forms) are remembered, and only read again when Google Drive says one of the three spreadsheets
 //   has changed since (the Drive advanced service, "see file details" only). The Swaps tab is always read fresh.
@@ -92,7 +93,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v27 (10-Dec-2026)';
+const VERSION = 'bridge v28 (10-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
@@ -487,7 +488,7 @@ function data_(fresh) {
   Object.keys(sessions).forEach(function (k) { sessions[k] = sessions[k].filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(); });
   const base = {}, enrolByRef = {}, enrolById = {}, termsByRef = {}, ownByRef = {}, nextByRef = {};
   const keys = st.keys || { ref: {}, pid: {} };   // v23: a place belongs to a Rocker student (PersonID first, then its Ref)
-  const keyOfPlace = function (e) { e = e || {}; const r = String(e.Ref || '').trim(); return keys.pid[String(e.PersonID || '').trim()] || keys.ref[r] || r; };
+  const keyOfPlace = function (e) { e = e || {}; const r = String(e.Ref || '').trim(); return keys.pid[String(e.StudentID || e.PersonID || '').trim()] || keys.ref[r] || r; };   // v28: the place's StudentID (or the old PersonID column)
   const nextT = (carry[term] || {}).next || '';   // v15: next term's places too, so a family can swap ahead (Chris, 01-Dec)
   tab('Enrolments').forEach(function (e) {
     if (!byId[e.ClassID]) return;
@@ -579,7 +580,7 @@ function students_() {
       forms.forEach(function (o) { usedForm[o.ref] = 1; o.emails.forEach(function (e) { if (emails.indexOf(e) < 0) emails.push(e); }); });
       (cardEm[r.ContactID] || []).forEach(function (e) { if (emails.indexOf(e) < 0) emails.push(e); });
       refs.forEach(function (x) { KEYS_.ref[x] = key; });
-      KEYS_.pid['P' + key.replace(/^\D+/, '')] = key; if (String(r.OldPersonID || '').trim()) KEYS_.pid[String(r.OldPersonID).trim()] = key;
+      KEYS_.pid['P' + key.replace(/^\D+/, '')] = key; KEYS_.pid[key] = key; if (String(r.OldPersonID || '').trim()) KEYS_.pid[String(r.OldPersonID).trim()] = key;   // v28: S#### too, ready for PersonID → StudentID
       const fName = forms.map(function (o) { return o.name; }).sort(function (x, y) { return y.length - x.length; })[0];   // the fullest name on their forms
       merged.push({ ref: key, name: String(r.Name || '').trim() || fName || key,   // v26 (Carla, 09-Dec-2026): the name on their Rocker student record; their fullest form name only if the record has none
         adult: /adult/i.test(r.Type) || !!(forms[0] && forms[0].adult), emails: emails, refs: refs });
