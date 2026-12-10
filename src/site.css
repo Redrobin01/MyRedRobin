@@ -427,3 +427,10 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 .rrkeep input{width:20px;height:20px;flex:none}
 /* the test copy at /test/ */
 .rrtestbar{position:sticky;top:0;z-index:40;background:#7a1fa2;color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-align:center;padding:5px 10px calc(5px)}
+
+/* Payment reminder (Carla, 10-Dec-2026): amount due in brackets under "Have I paid?", and a box at the top of its pop-up */
+.pttop .ptacts{align-items:center}
+.pttop .ptpaid.hasdue{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.pttop .ptpaid .ptdue{font-size:.72rem;font-weight:700;opacity:.95}
+.pydue{margin-top:10px;padding:10px 14px;border-radius:14px;border:2px solid var(--accent);background:#fff;color:var(--accent);display:flex;flex-direction:column;gap:3px}
+.pydue > div{font-weight:800;font-size:1.02rem} .pydue span{color:#58534c;font-size:.9rem}

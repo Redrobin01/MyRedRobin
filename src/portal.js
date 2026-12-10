@@ -117,7 +117,7 @@ function ptCarryNote(cid, fd, opts, mode){ /* the swap window, and a hint if nex
 /* ----- screens ----- */
 function ptLogo(){ const img = document.querySelector("header .logo"); return img ? `<img src="${img.src}" alt="" width="56" height="56" class="ptlogo">` : ""; }
 function ptTop(sub){ const f = PT.fam && ptFam();
-  return `<div class="pttop">${PT.fam?`<div class="ptbrand" aria-label="Red Robin"></div><div class="ptwho"><span>${esc(f?f.label:"")}</span><span class="ptacts">${typeof APP!=="undefined" && APP.data && APP.data.pay ? `<button type="button" class="ptout ptpaid" data-pt="paid">Have I paid?</button>` : ""}<button type="button" class="ptout pttd" data-pt="termdates">Term dates</button><button type="button" class="ptout" data-pt="logout">Log out</button></span></div>`:""}</div>${PT.fam?`<button type="button" class="pthow" data-pt="rules"><span class="pthi">i</span>How swaps work<span class="pthc">›</span></button>`:""}`; } /* logo only in the bar; How it works on its own strip (Chris, 26-Nov 10:07) */
+  return `<div class="pttop">${PT.fam?`<div class="ptbrand" aria-label="Red Robin"></div><div class="ptwho"><span>${esc(f?f.label:"")}</span><span class="ptacts">${typeof APP!=="undefined" && APP.data && APP.data.pay ? (()=>{ const due = ptDue(); return due ? `<button type="button" class="ptout ptpaid hasdue" data-pt="paid">Have I paid?<span class="ptdue">(${ptGbp(due.amount)} due)</span></button>` : `<button type="button" class="ptout ptpaid" data-pt="paid">Have I paid?</button>`; })() : ""}<button type="button" class="ptout pttd" data-pt="termdates">Term dates</button><button type="button" class="ptout" data-pt="logout">Log out</button></span></div>`:""}</div>${PT.fam?`<button type="button" class="pthow" data-pt="rules"><span class="pthi">i</span>How swaps work<span class="pthc">›</span></button>`:""}`; } /* logo only in the bar; How it works on its own strip (Chris, 26-Nov 10:07) */
 function ptEmailNorm(e){ return String(e||"").trim().toLowerCase(); }
 function ptEmailOk(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ptEmailNorm(e)); }
 function ptStEmails(ref){ /* the emails on a student's registration form row */
@@ -240,6 +240,25 @@ function ptTermDates(){ /* term dates from the TermDates tab (sent by the bridge
     : `<p class="muted">The term dates aren't available just now – please ask Carla.</p>`;
   ptDialog(`<h2>Term dates</h2>${body}<div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
+function ptGbp(n){ return "£"+(Math.round(n*100)%100 ? (+n).toFixed(2) : String(Math.round(n))); }
+/* PAYMENT REMINDER (Carla, 10-Dec-2026): payment is due at the start of each half term, with one week's grace. From day 8 of a
+   half term, the amount still due shows in brackets under "Have I paid?" (nothing once paid). Half Term 1 = half the term fee;
+   Half Term 2 = the whole term fee. In the first week of Half Term 2 only what's still owed for Half Term 1 counts.
+   Uses the bridge's existing pay list (v10); adults' free skip counts the same way as the bridge. */
+function ptDue(){
+  const d = (typeof APP!=="undefined" && APP.data) || {}, list = d.pay || [], t = (d.termDates||[]).find(x=>x.term===d.term);
+  if(!list.length || !t || !t.start) return null;
+  const add = (iso, n)=>{ const x = isoDate(iso); x.setDate(x.getDate()+n); return toIso(x); }, today = ptToday();
+  if(today < t.start) return null;
+  const start2 = t.halfEnd ? add(t.halfEnd, 1) : "", inTwo = !!start2 && today >= start2, from = inTwo ? start2 : t.start, graceOver = today >= add(from, 7);
+  const amount = list.reduce((n, x)=>{
+    if(x.status==="paid") return n;
+    const fee = +x.fee||0, half = +x.half||fee/2, skip = +x.skip||0, paid = +x.paid||0;
+    const need = !start2 ? (graceOver ? fee : 0) : inTwo ? (graceOver ? fee : half) : (graceOver ? half : 0);
+    return n + (need <= 0 || paid >= need - skip - 0.005 ? 0 : need - paid); }, 0);
+  if(amount < 0.005) return null;
+  return { amount: Math.round(amount*100)/100, half: !start2 ? 0 : (inTwo && graceOver) ? 2 : 1, from: (inTwo && !graceOver) ? t.start : from };
+}
 function ptPaid(){ /* "Have I paid?" (Chris, 27-Nov – from the adult testers): this term's fee for each of the family's places, from the bridge (v10) */
   const d = (typeof APP!=="undefined" && APP.data) || {}, list = d.pay || [], f = ptFam();
   const gbp = n=>"£"+(Math.round(n*100)%100 ? (+n).toFixed(2) : String(Math.round(n)));
@@ -258,7 +277,9 @@ function ptPaid(){ /* "Have I paid?" (Chris, 27-Nov – from the adult testers):
     return `<div class="pycard"><div class="pyh"><b>${esc(nm)}</b><span>${ptLblH(x.cid)}</span></div>${line}</div>`; }).join("");
   const owe = list.filter(x=>x.status==="owing").reduce((n,x)=>n+x.toPay, 0), later = list.filter(x=>x.status==="half").reduce((n,x)=>n+x.toPay, 0);
   const total = list.length>1 ? `<div class="pytot ${owe?"bad":"good"}"><div>${owe ? `Family total still to pay: <b>${gbp(owe)}</b>` : "✓ All paid up for now"}</div>${later?`<span>Plus ${gbp(later)} for Half Term 2</span>`:""}</div>` : "";
-  ptDialog(`<h2>Have I paid?</h2><p class="pyterm">${esc(termName)}</p>${cards || '<p class="muted">Nothing to show for this term.</p>'}${total}
+  const due = ptDue(), hn = due ? (due.half ? `Half Term ${due.half}` : "this term") : "";
+  const dueBox = due ? `<div class="pydue"><div><b>${gbp(due.amount)}</b> is due for ${hn}</div><span>Payment is due at the start of each half term${due.half?` (${hn} started on ${esc(long(due.from))})`:""}. Please pay this amount now if you haven't already.</span></div>` : "";
+  ptDialog(`<h2>Have I paid?</h2><p class="pyterm">${esc(termName)}</p>${dueBox}${cards || '<p class="muted">Nothing to show for this term.</p>'}${total}
     <p class="small muted pynote">Paid in the last few days? It can take a little while to show here. Any questions, please contact Carla.</p>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
 }
