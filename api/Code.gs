@@ -65,6 +65,8 @@
 //      Deploy, then copy the "Web app URL" (ends in /exec) and send it to Chris.
 //   After a code change: Deploy > Manage deployments > pencil > Version: New version > Deploy (same URL).
 //
+// v27 (10-Dec-2026): SIGN-IN PAUSE MUCH LESS LIKELY (Carla). Everyone's sign-in pauses only after 100 wrong emails or codes
+//   in 10 minutes from anywhere (was 30), so a busy launch can't lock all families out. Per-email limits unchanged.
 // v25 (09-Dec-2026): CARLA'S OWN DEVICES DON'T NEED A CODE (Carla, 11:17). When Carla signs in with a code and ticks "Keep me
 // signed in", that device is given a device key (kept 1 year, renewed every time it's used). Typing her email on that device
 // again – even after Sign out – starts her admin session straight away, no code. New or unticked devices still get a code.
@@ -90,7 +92,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v26 (09-Dec-2026)';
+const VERSION = 'bridge v27 (10-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
@@ -751,7 +753,7 @@ function verify_(p) {
 // Run once from the editor after pasting v18, so Google asks for permission to send email (then Deploy a new version).
 function allowEmail() { Logger.log('Emails left today: ' + MailApp.getRemainingDailyQuota()); }
 
-function slowDown_() { const n = Number(CacheService.getScriptCache().get('fails') || 0); return n < 30; }   // more than 30 misses in 10 minutes = pause
+function slowDown_() { const n = Number(CacheService.getScriptCache().get('fails') || 0); return n < 100; }   // v27: more than 100 misses in 10 minutes = pause (was 30)
 function failed_() { const c = CacheService.getScriptCache(), n = Number(c.get('fails') || 0) + 1; c.put('fails', String(n), 600); }
 
 // ---------------- small helpers ----------------
