@@ -278,7 +278,7 @@ function ptPaid(){ /* "Have I paid?" (Chris, 27-Nov – from the adult testers):
   const owe = list.filter(x=>x.status==="owing").reduce((n,x)=>n+x.toPay, 0), later = list.filter(x=>x.status==="half").reduce((n,x)=>n+x.toPay, 0);
   const total = list.length>1 ? `<div class="pytot ${owe?"bad":"good"}"><div>${owe ? `Family total still to pay: <b>${gbp(owe)}</b>` : "✓ All paid up for now"}</div>${later?`<span>Plus ${gbp(later)} for Half Term 2</span>`:""}</div>` : "";
   const due = ptDue(), hn = due ? (due.half ? `Half Term ${due.half}` : "this term") : "";
-  const dueBox = due ? `<div class="pydue"><div><b>${gbp(due.amount)}</b> is due for ${hn}</div><span>Payment is due at the start of each half term${due.half?` (${hn} started on ${esc(long(due.from))})`:""}. Please pay this amount now if you haven't already.</span></div>` : "";
+  const dueBox = due ? `<div class="pydue"><div><b>${gbp(due.amount)}</b> is due for ${hn}</div><span>Payment is due at the start of each half term${due.half?` (${hn} started on ${esc(long(due.from))})`:""}.</span></div>` : "";
   ptDialog(`<h2>Have I paid?</h2><p class="pyterm">${esc(termName)}</p>${dueBox}${cards || '<p class="muted">Nothing to show for this term.</p>'}${total}
     <p class="small muted pynote">Paid in the last few days? It can take a little while to show here. Any questions, please contact Carla.</p>
     <div class="ptfoot"><button type="button" class="btn" data-close>Close</button></div>`);
