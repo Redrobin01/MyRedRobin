@@ -1063,7 +1063,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxyaggjhmZ-3uJBdG-NtpO4OZSeZJlTCWYSbH5VxcTY1L39p0suIb7J2Hw5iXur7gs/exec", "version": "0.20.1", "demo": false};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxyaggjhmZ-3uJBdG-NtpO4OZSeZJlTCWYSbH5VxcTY1L39p0suIb7J2Hw5iXur7gs/exec", "version": "0.20.2", "demo": false};
 </script>
 <script>
 
@@ -1384,7 +1384,9 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const sun = m=>{ const d = isoDate(m); d.setDate(d.getDate()+6); return toIso(d); };
   const weeksOf = gr=>{ const ws = []; gr.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = ws.find(y=>y.m===m); if(!x) ws.push(x = {m, opts:[]}); x.opts.push(o); }); return ws; };
   const part = (gr, y)=>{ if(!gr.b || (y.m>=gr.b.start && sun(y.m)<=gr.b.end)) return ""; /* the half term starts or ends mid-week: say which days (Chris, 01-Dec 09:44) */
-    const ds = [...new Set(y.opts.slice().sort((a,b)=>a.dt-b.dt).map(o=>PT_DAY[isoDate(o.iso).getDay()]))];
+    const os = y.opts.slice().sort((a,b)=>a.dt-b.dt), ds = [...new Set(os.map(o=>PT_DAY[isoDate(o.iso).getDay()]))];
+    /* first week of a half term: "Classes start Sat 09-Jan" – "Sat & Sun only" under "Week beginning 04-Jan" confused parents (Carla, 12-Dec-2026) */
+    if(y.m<gr.b.start) return `<span class="ptsub">Classes start ${esc(ptD(os[0].iso))}</span>`;
     return `<span class="ptsub">${esc(ds.length>1 ? ds.slice(0,-1).join(", ")+" & "+ds[ds.length-1] : ds[0])} only</span>`; };
   const weekBtns = gr=>weeksOf(gr).map(y=>{ const n = free(y.opts); return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${gr.k}|${y.m}|${base}"><span class="ptot">Week beginning ${esc(dm(y.m))}${part(gr, y)}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
   const g = pk.blk!==null && pk.wk ? groups.find(x=>x.k===pk.blk) : null, x = g && weeksOf(g).find(y=>y.m===pk.wk);
