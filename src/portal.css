@@ -92,3 +92,4 @@ body.parentmode .ptwrap{margin:0}
 @keyframes ptdraw{to{stroke-dashoffset:0}}
 @keyframes ptfly{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-62px - var(--d)*10px)) scale(.6)}}
 @media (prefers-reduced-motion:reduce){.pttickc,.pttickc path,.ptburst i{animation:none}.pttickc path{stroke-dashoffset:0}}
+.ptlink:disabled{opacity:.45;cursor:default}

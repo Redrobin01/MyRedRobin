@@ -616,6 +616,7 @@ body.parentmode .ptwrap{margin:0}
 @keyframes ptdraw{to{stroke-dashoffset:0}}
 @keyframes ptfly{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-62px - var(--d)*10px)) scale(.6)}}
 @media (prefers-reduced-motion:reduce){.pttickc,.pttickc path,.ptburst i{animation:none}.pttickc path{stroke-dashoffset:0}}
+.ptlink:disabled{opacity:.45;cursor:default}
 
 /* My Red Robin – the app's own bits (the rest is the Rocker's styles) */
 html,body{background:var(--surface)}
@@ -1062,7 +1063,7 @@ button.ptbpill{border-radius:10px;font-size:.88rem;padding:7px 14px}
 <main id="main"></main>
 <div id="modal"></div>
 <script>
-const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxA3NRyeK-0ITj0Tkk9Llb96AWpTq_ugmwolVB7PPcwf5FVL0EsdXjhbx973WoPK1c/exec", "version": "0.20.1", "demo": false, "test": true};
+const CONFIG = {"api": "https://script.google.com/macros/s/AKfycbxA3NRyeK-0ITj0Tkk9Llb96AWpTq_ugmwolVB7PPcwf5FVL0EsdXjhbx973WoPK1c/exec", "version": "0.20.3", "demo": false, "test": true};
 </script>
 <script>
 
@@ -1383,7 +1384,9 @@ function ptPicker(kid, mode, cid, ref){ /* mode "swap" (ref = own date), "book" 
   const sun = m=>{ const d = isoDate(m); d.setDate(d.getDate()+6); return toIso(d); };
   const weeksOf = gr=>{ const ws = []; gr.opts.forEach(o=>{ const m = ptMonday(o.iso); let x = ws.find(y=>y.m===m); if(!x) ws.push(x = {m, opts:[]}); x.opts.push(o); }); return ws; };
   const part = (gr, y)=>{ if(!gr.b || (y.m>=gr.b.start && sun(y.m)<=gr.b.end)) return ""; /* the half term starts or ends mid-week: say which days (Chris, 01-Dec 09:44) */
-    const ds = [...new Set(y.opts.slice().sort((a,b)=>a.dt-b.dt).map(o=>PT_DAY[isoDate(o.iso).getDay()]))];
+    const os = y.opts.slice().sort((a,b)=>a.dt-b.dt), ds = [...new Set(os.map(o=>PT_DAY[isoDate(o.iso).getDay()]))];
+    /* first week of a half term: "Classes start Sat 09-Jan" – "Sat & Sun only" under "Week beginning 04-Jan" confused parents (Carla, 12-Dec-2026) */
+    if(y.m<gr.b.start) return `<span class="ptsub">Classes start ${esc(ptD(os[0].iso))}</span>`;
     return `<span class="ptsub">${esc(ds.length>1 ? ds.slice(0,-1).join(", ")+" & "+ds[ds.length-1] : ds[0])} only</span>`; };
   const weekBtns = gr=>weeksOf(gr).map(y=>{ const n = free(y.opts); return `<button type="button" class="ptopt ptstep${n?"":" none"}" data-pt="pnav|${gr.k}|${y.m}|${base}"><span class="ptot">Week beginning ${esc(dm(y.m))}${part(gr, y)}</span>${pill(n)}<span class="ptchev">›</span></button>`; }).join("");
   const g = pk.blk!==null && pk.wk ? groups.find(x=>x.k===pk.blk) : null, x = g && weeksOf(g).find(y=>y.m===pk.wk);
@@ -1654,6 +1657,10 @@ function freshData(d, keep){
   render();
 }
 async function loginByEmail(email){
+  if(APP.loginBusy) return; APP.loginBusy = true; /* 0.20.3: a second tap (or Enter + tap) while logging in is ignored */
+  try{ return await loginByEmail1(email); } finally{ APP.loginBusy = false; }
+}
+async function loginByEmail1(email){
   const b = $("#pt-go"); if(b){ b.disabled = true; b.textContent = "Logging in…"; }
   const known = trusted.get(ptEmailNorm(email)); if(known){ APP.msg = ""; loadByCode(known, ptEmailNorm(email)); return; } /* confirmed on this phone before: no code needed */
   let d;
@@ -1662,7 +1669,7 @@ async function loginByEmail(email){
   else if(d.ok && d.adm){ APP.msg = ""; adminIn(d); return; } /* v25: Carla on her own device – no code */
   else if(d.ok){ try{ PT && (PT._err = ""); useData(d); render(); window.scrollTo(0,0); return; }
     catch(e){ console.error(e); forget(); APP.msg = "Sorry – something went wrong showing your classes. Please tell Carla."; } }
-  else if(d.error==="code"){ APP.state = "otp"; APP.otpTo = d.to || ptEmailNorm(email); APP.otpMsg = ""; APP.otpAdmin = !!d.admin; render(); const o = $("#rr-otp"); if(o) o.focus(); return; } /* v18: a code was emailed */
+  else if(d.error==="code"){ APP.state = "otp"; APP.otpTo = d.to || ptEmailNorm(email); APP.otpMsg = ""; APP.otpAdmin = !!d.admin; APP.otpWait = Date.now() + 30000; render(); resendWait(); const o = $("#rr-otp"); if(o) o.focus(); return; } /* v18: a code was emailed */
   else {
     APP.msg = d.error==="busy" ? "Too many tries just now. Please wait a few minutes and try again."
       : d.error==="codelimit" ? "Too many codes asked for. Please wait an hour and try again, or contact Carla."
@@ -1708,14 +1715,22 @@ async function verifyOtp(){
     : "Something went wrong. Please try again.";
   render(); const o = $("#rr-otp"); if(o) o.focus();
 }
+/* 0.20.3 (13-Dec-2026): one tap at a time – "Send a new code" is greyed out while sending and for 30 s after, and the
+   bridge (v30) re-sends the SAME code while it's still valid, so any of the emails works. */
+function resendWait(){ const b = document.querySelector('[data-rr="otpresend"]'); if(!b) return;
+  const left = Math.ceil(((APP.otpWait||0) - Date.now())/1000); b.disabled = APP.otpSending || left > 0;
+  b.textContent = APP.otpSending ? "Sending…" : left > 0 ? `Send again (${left}s)` : "Send a new code"; }
+setInterval(resendWait, 1000);
 async function resendOtp(){
-  APP.otpMsg = "Sending…"; render();
+  if(APP.otpSending || (APP.otpWait||0) > Date.now()) return;
+  APP.otpSending = true; APP.otpMsg = "Sending…"; render(); resendWait();
   let d; try{ d = await api1({action:"family", email:APP.otpTo}); }catch(e){ d = null; }
+  APP.otpSending = false; APP.otpWait = Date.now() + 30000;
   APP.otpMsg = !d ? "Couldn't connect. Please check your internet and try again."
-    : d.error==="code" ? ((APP.otpAdmin = !!d.admin), d.again ? "We sent a code less than a minute ago – please check your email (and spam)." : "A new code is on its way.")
+    : d.error==="code" ? ((APP.otpAdmin = !!d.admin), d.again ? "We sent a code less than a minute ago – please check your email (and spam)." : (d.same ? "We've sent your code again – it's the same code as before, so any of the emails will work." : "A new code is on its way – please use the newest email."))
     : d.error==="codelimit" ? "Too many codes asked for. Please wait an hour and try again, or contact Carla."
     : "Something went wrong. Please try again.";
-  render(); const o = $("#rr-otp"); if(o) o.focus();
+  render(); resendWait(); const o = $("#rr-otp"); if(o) o.focus();
 }
 document.addEventListener("input", ev=>{ if(!ev.target || ev.target.id!=="rr-otp") return; const b = $("#rr-otpgo"); if(b) b.disabled = otpDigits(ev.target.value).length!==6;
   if(otpDigits(ev.target.value).length===6 && ev.inputType!=="deleteContentBackward") verifyOtp(); }); /* pasted or autofilled: sign in straight away */
