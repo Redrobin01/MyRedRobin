@@ -96,7 +96,7 @@ const DB_ID         = '1U6ra-LmwQIFJKGtI0f1nuP6sAnjama4Zq36TQalptYk'; // Red Rob
 const FORM_ID       = '1rasCtoX6Ox8ZBqulykS8HJN6GjzygfbSYYgqSmfvKzA'; // Children's registration form responses
 const ADULT_FORM_ID = '13Wk9b8XW0j5F9cLkwK7_6pi06fcCl2TOfMuYc9AVBec'; // Adults' registration form responses
 const LINKS_TAB     = 'PortalLinks';                                   // Email | Code | Created | Note
-const VERSION = 'bridge v29 (10-Dec-2026)';
+const VERSION = 'bridge v30 (13-Dec-2026)';
 // v18 (03-Dec-2026): ONE-TIME EMAIL CODE. Signing in with an email (not a saved link code) now emails a 6-digit code
 // that must be typed in. Phones already signed in keep working (they use their saved link code). Codes last 15 minutes,
 // 5 wrong tries kills a code, at most 5 codes per email an hour, a new code at most once a minute.
@@ -695,18 +695,28 @@ function makeLinks() {
 // ---------------- one-time email code (v18) ----------------
 
 function sendOtp_(email, fam, admin) {   // v22: admin = Carla's own sign-in (the app then offers "Keep me signed in")
-  const c = CacheService.getScriptCache(), key = 'otp_' + email, now = Date.now();
-  const have = JSON.parse(c.get(key) || 'null'), lbl = admin ? 'Carla (admin)' : (fam || {}).label || '', kn = kidNames_(fam), src = admin ? 'App (Carla)' : '';
-  if (have && now - have.at < 60000) { log_(email, lbl, kn, 'Code requested', 'Asked again within a minute – the code already sent still works', 'Not resent', src); return { ok: false, error: 'code', to: email, again: true, admin: !!admin }; }   // one sent in the last minute: use that one
-  const n = Number(c.get('otpn_' + email) || 0);
-  if (n >= 5) { log_(email, lbl, kn, 'Code requested', 'More than 5 codes in an hour', 'Blocked', src); return { ok: false, error: 'codelimit' }; }
-  const otp = String(Math.floor(100000 + Math.random() * 900000));
-  const pretty = otp.slice(0, 3) + ' ' + otp.slice(3);
-  mailCode_(email, pretty);   // v20: sent through Carla's own Gmail (see mailCode_ below), not MailApp
-  c.put(key, JSON.stringify({ c: otp, t: 0, at: now }), OTP_MINS * 60);
-  c.put('otpn_' + email, String(n + 1), 3600);
-  log_(email, lbl, kn, 'Code requested', 'Code emailed', 'OK', src);
-  return { ok: false, error: 'code', to: email, admin: !!admin };
+  // v30 (13-Dec-2026): ONE CODE AT A TIME. Two taps arriving together used to send two different codes (the code was only
+  // stored after the email went), and asking again later sent a new code that cancelled the first. Now, under a lock, the
+  // code is stored BEFORE the email is sent, and while a code is still valid asking again re-sends that SAME code (with a
+  // fresh 15 minutes), so whichever email the family opens, the code in it works.
+  const c = CacheService.getScriptCache(), key = 'otp_' + email;
+  const lbl = admin ? 'Carla (admin)' : (fam || {}).label || '', kn = kidNames_(fam), src = admin ? 'App (Carla)' : '';
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let otp, resend = false;
+  try {
+    const now = Date.now(), have = JSON.parse(c.get(key) || 'null');
+    if (have && now - have.at < 60000) { log_(email, lbl, kn, 'Code requested', 'Asked again within a minute – the code already sent still works', 'Not resent', src); return { ok: false, error: 'code', to: email, again: true, admin: !!admin }; }   // one sent in the last minute: use that one
+    const n = Number(c.get('otpn_' + email) || 0);
+    if (n >= 5) { log_(email, lbl, kn, 'Code requested', 'More than 5 codes in an hour', 'Blocked', src); return { ok: false, error: 'codelimit' }; }
+    resend = !!have;
+    otp = resend ? have.c : String(Math.floor(100000 + Math.random() * 900000));
+    c.put(key, JSON.stringify({ c: otp, t: resend ? have.t : 0, at: now }), OTP_MINS * 60);
+    c.put('otpn_' + email, String(n + 1), 3600);
+  } finally { lock.releaseLock(); }
+  try { mailCode_(email, otp.slice(0, 3) + ' ' + otp.slice(3)); }   // v20: sent through Carla's own Gmail (see mailCode_ below), not MailApp
+  catch (e) { if (!resend) c.remove(key); throw e; }
+  log_(email, lbl, kn, 'Code requested', resend ? 'Same code emailed again (the earlier one still works)' : 'Code emailed', 'OK', src);
+  return { ok: false, error: 'code', to: email, admin: !!admin, same: resend };
 }
 
 function verify_(p) {
